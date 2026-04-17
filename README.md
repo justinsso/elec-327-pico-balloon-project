@@ -1,6 +1,6 @@
 # elec-327-pico-balloon-project
 
-A lightweight, solar-powered HF picoballoon tracker built from scratch for ELEC 327 at Rice University. The board transmits GPS telemetry and sensor data via WSPR and JS8Call on the 20m and 10m amateur radio bands, leveraging the global network of amateur radio receivers to track the balloon's flight.
+A lightweight, solar-powered HF picoballoon tracker built from scratch for ELEC 327 at Rice University. The board transmits GPS telemetry and sensor data via WSPR and JS8Call on the 20m amateur radio bands, leveraging a global network of amateur radio receivers to track the balloon's flight.
 
 ## Team
 
