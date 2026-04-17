@@ -1,0 +1,73 @@
+/**
+ * These arguments were used when this file was generated. They will be automatically applied on subsequent loads
+ * via the GUI or CLI. Run CLI with '--help' for additional information on how to override these arguments.
+ * @cliArgs --device "MSPM0G110X" --part "Default" --package "VQFN-32(RHB)" --product "mspm0_sdk@2.10.00.04"
+ * @v2CliArgs --device "MSPM0G1107" --package "VQFN-32(RHB)" --product "mspm0_sdk@2.10.00.04"
+ * @versions {"tool":"1.26.2+4477"}
+ */
+
+/**
+ * Import the modules used in this configuration.
+ */
+const GPIO          = scripting.addModule("/ti/driverlib/GPIO", {}, false);
+const GPIO1         = GPIO.addInstance();
+const I2C           = scripting.addModule("/ti/driverlib/I2C", {}, false);
+const I2C1          = I2C.addInstance();
+const RTC           = scripting.addModule("/ti/driverlib/RTC");
+const ProjectConfig = scripting.addModule("/ti/project_config/ProjectConfig");
+
+/**
+ * Write custom configuration values to the imported modules.
+ */
+GPIO1.$name                                 = "GPIO_LEDS";
+GPIO1.port                                  = "PORTA";
+GPIO1.associatedPins.create(2);
+GPIO1.associatedPins[0].initialValue        = "SET";
+GPIO1.associatedPins[0].$name               = "CAP_MON_EN";
+GPIO1.associatedPins[0].assignedPin         = "0";
+GPIO1.associatedPins[0].ioStructure         = "OD";
+GPIO1.associatedPins[0].assignedPortSegment = "Lower";
+GPIO1.associatedPins[0].pin.$assign         = "PA0";
+GPIO1.associatedPins[1].$name               = "TX_PWR_EN";
+GPIO1.associatedPins[1].ioStructure         = "OD";
+GPIO1.associatedPins[1].initialValue        = "SET";
+GPIO1.associatedPins[1].assignedPin         = "1";
+GPIO1.associatedPins[1].pin.$assign         = "PA1";
+
+const Board = scripting.addModule("/ti/driverlib/Board", {}, false);
+
+I2C1.basicEnableController             = true;
+I2C1.basicControllerBusSpeed           = 400000;
+I2C1.$name                             = "I2C";
+I2C1.advAnalogGlitchFilter             = "DISABLED";
+I2C1.peripheral.sdaPin.$assign         = "PA10";
+I2C1.peripheral.sclPin.$assign         = "PA11";
+I2C1.sdaPinConfig.$name                = "ti_driverlib_gpio_GPIOPinGeneric0";
+I2C1.sdaPinConfig.hideOutputInversion  = scripting.forceWrite(false);
+I2C1.sdaPinConfig.onlyInternalResistor = scripting.forceWrite(false);
+I2C1.sdaPinConfig.passedPeripheralType = scripting.forceWrite("Digital");
+I2C1.sclPinConfig.$name                = "ti_driverlib_gpio_GPIOPinGeneric1";
+I2C1.sclPinConfig.hideOutputInversion  = scripting.forceWrite(false);
+I2C1.sclPinConfig.onlyInternalResistor = scripting.forceWrite(false);
+I2C1.sclPinConfig.passedPeripheralType = scripting.forceWrite("Digital");
+
+RTC.enableClock        = true;
+RTC.enableRTCOutputPin = false;
+RTC.enabledInterrupts  = ["INTERVAL_ALARM"];
+
+const SYSCTL                 = scripting.addModule("/ti/driverlib/SYSCTL", {}, false);
+SYSCTL.forceDefaultClkConfig = true;
+SYSCTL.clockTreeEn           = true;
+
+ProjectConfig.migrationCondition = true;
+
+/**
+ * Pinmux solution for unlocked pins/peripherals. This ensures that minor changes to the automatic solver in a future
+ * version of the tool will not impact the pinmux you originally saw.  These lines can be completely deleted in order to
+ * re-solve from scratch.
+ */
+Board.peripheral.$suggestSolution          = "DEBUGSS";
+Board.peripheral.swclkPin.$suggestSolution = "PA20";
+Board.peripheral.swdioPin.$suggestSolution = "PA19";
+I2C1.peripheral.$suggestSolution           = "I2C0";
+RTC.peripheral.$suggestSolution            = "RTC";

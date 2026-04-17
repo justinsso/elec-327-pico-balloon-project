@@ -1,6 +1,6 @@
 # elec-327-pico-balloon-project
 
-A lightweight, solar-powered HF picoballoon tracker built from scratch for ELEC 327 at Rice University. The board transmits GPS telemetry and sensor data via WSPR, FT8, and JS8Call on the 20m and 10m amateur radio bands, leveraging the global network of amateur radio receivers to track the balloon's flight.
+A lightweight, solar-powered HF picoballoon tracker built from scratch for ELEC 327 at Rice University. The board transmits GPS telemetry and sensor data via WSPR and JS8Call on the 20m and 10m amateur radio bands, leveraging the global network of amateur radio receivers to track the balloon's flight.
 
 ## Team
 
@@ -14,29 +14,27 @@ A lightweight, solar-powered HF picoballoon tracker built from scratch for ELEC 
 |---|---|---|
 | Microcontroller | TI MSPM0G3507 | Ultra-low power; drives all peripherals |
 | GPS | ATGM336H | Provides position fix and time sync |
-| RF Synthesizer | Si5351A | Generates WSPR/FT8/JS8Call signals on 20m & 10m |
+| RF Synthesizer | Si5351A | Generates WSPR/JS8Call signals on 20m |
 | Reference Clock | 25 MHz TCXO (0.5 ppm) | Frequency stability for accurate radio modes |
-| RF Amplifier | Class E (DMG2302UK MOSFET) | ~mW output; high efficiency switching amp |
-| RF Filters | 5th-order elliptic LC | Harmonics suppressed to −43 dBc on 20m and 10m |
-| Energy Storage | 2× Knowles 7F / 2.7V supercaps | Series config for higher voltage headroom |
-| Power Source | Polycrystalline solar panels | Direct connection with zener overvoltage protection |
-| Sensors | BME280 | Temperature, pressure, humidity |
+| RF Amplifier | Using buffer gates as amplifiers | 160mW output; 75% efficiency |
+| RF Filters | 4th-order inverse chebyshev LC | Harmonics suppressed to −43 dB below carrier on 20m |
+| Energy Storage | 1x Abracon 5F 5.5v supercap | 48J of useable energy (5.5v to 3.3v) |
+| Power Source | Polycrystalline solar panels | Connected through boost converter for MPPT and configuration flexibility |
+| Sensors | BME280, LTR390 | Temperature, pressure, humidity, ambient light, UVA |
 
 ## Radio Protocols
 
 - **WSPR** — Weak Signal Propagation Reporter; 2-minute frames, automatically decoded and logged to [WSPRnet](https://www.wsprnet.org) by stations worldwide
-- **FT8** — High-sensitivity FSK mode for telemetry
 - **JS8Call** — Extended messaging on top of FT8; used for richer telemetry packets
 
-Transmit bands: **20m (~14 MHz)** and **10m (~28 MHz)**
+Transmit band: **20m (~14 MHz)**
 
 ## Power Architecture
 
 The board is designed for perpetual solar-powered flight with no battery replacement:
 
-- Solar panels charge two supercapacitors directly
-- Bottom supercap (~2.7V) powers the low-power MCU, GPS backup, and sensors
-- Both supercaps in series (~5.4V) power the Si5351 and Class E PA during transmit
+- Solar panels charge one supercap through a boost converter
+- Supercap powers MCU during low power mode, and MCU gates power to sensors, GPS, and Si5351-based transmitter
 - MCU sleeps between transmit windows; GPS used for scheduled wake-ups via RTC
 
 ## Telemetry
@@ -44,10 +42,14 @@ The board is designed for perpetual solar-powered flight with no battery replace
 Each transmission includes:
 - GPS latitude, longitude, altitude
 - Barometric pressure
+- Humidity
 - Temperature
 - Solar panel voltage
 - Supercap voltage
+- power status (charging, discharging)
 - Uptime
+- Visible light level (future)
+- UVA level (future)
 
 ## BOM & Cost
 
@@ -70,9 +72,10 @@ Key parts:
 ## References
 
 - [Traquito Tracker](https://traquito.github.io/)
-- [Si5351 Library](https://github.com/etherkit/Si5351Arduino)
 - [FT8 Library in C](https://github.com/kgoba/ft8_lib)
 - [WSPR Telemetry Protocol](https://qrp-labs.com/flights/s4#protocol)
 - [Picoballoons by K9YO](https://sites.google.com/view/picoballoonsbyk9yo/transmitter)
 - [LC Filter Design Tool](https://markimicrowave.com/technical-resources/tools/lc-filter-design-tool/)
+- [NMEA Parser](https://github.com/kosma/minmea)
+- [JS8 Code](https://github.com/js8call/js8call/blob/main/JS8.cpp)
 
