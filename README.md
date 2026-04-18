@@ -1,6 +1,6 @@
 # elec-327-pico-balloon-project
 
-A lightweight, solar-powered HF picoballoon tracker built from scratch for ELEC 327 at Rice University. The board transmits GPS telemetry and sensor data via WSPR and JS8Call on the 20m and 10m amateur radio bands, leveraging the global network of amateur radio receivers to track the balloon's flight.
+A lightweight, solar-powered HF picoballoon tracker built from scratch for ELEC 327 at Rice University. The board transmits GPS telemetry and sensor data via WSPR and JS8Call on the 20m amateur radio bands, leveraging a global network of amateur radio receivers to track the balloon's flight.
 
 ## Team
 
@@ -16,7 +16,7 @@ A lightweight, solar-powered HF picoballoon tracker built from scratch for ELEC 
 | GPS | ATGM336H | Provides position fix and time sync |
 | RF Synthesizer | Si5351A | Generates WSPR/JS8Call signals on 20m |
 | Reference Clock | 25 MHz TCXO (0.5 ppm) | Frequency stability for accurate radio modes |
-| RF Amplifier | Using buffer gates as amplifiers | 160mW output; 75% efficiency |
+| RF Amplifier | Using buffer gates as amplifiers | 160mW output; 75% efficiency (unimplemented for now) |
 | RF Filters | 4th-order inverse chebyshev LC | Harmonics suppressed to −43 dB below carrier on 20m |
 | Energy Storage | 1x Abracon 5F 5.5v supercap | 48J of useable energy (5.5v to 3.3v) |
 | Power Source | Polycrystalline solar panels | Connected through boost converter for MPPT and configuration flexibility |
