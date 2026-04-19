@@ -7222,50 +7222,6 @@
 		)
 		(uuid "ffb39f17-8f88-49b9-8870-52a6bebe6810")
 	)
-	(global_label "LTR_VDD"
-		(shape input)
-		(at 88.265 334.01 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "000f1dbf-c1ea-4d6d-b85a-1ca97a9f1cf2")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 77.4179 334.01 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-				(hide yes)
-			)
-		)
-	)
-	(global_label "REFCLK"
-		(shape input)
-		(at 39.37 303.53 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "03747c76-c7b6-4fb4-bd06-90c38b3b61be")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 29.3091 303.53 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-				(hide yes)
-			)
-		)
-	)
 	(global_label "GPS_VDD"
 		(shape input)
 		(at 61.595 149.86 180)
@@ -7279,28 +7235,6 @@
 		(uuid "03ab6351-f035-4a2f-8476-2c8ae4093140")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 50.2641 149.86 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-				(hide yes)
-			)
-		)
-	)
-	(global_label "SOL_MON"
-		(shape input)
-		(at 88.265 308.61 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "0494bea3-b2ef-4f20-9d59-bddc84ca1c24")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 76.6317 308.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7350,28 +7284,6 @@
 					(size 1.27 1.27)
 				)
 				(justify left)
-				(hide yes)
-			)
-		)
-	)
-	(global_label "SDA"
-		(shape input)
-		(at 88.265 295.91 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "079251b1-0470-4c41-b918-5ede32fb99f1")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 81.7117 295.91 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
 				(hide yes)
 			)
 		)
@@ -7442,6 +7354,28 @@
 			)
 		)
 	)
+	(global_label "DEBUG_BUTTON"
+		(shape input)
+		(at 63.5 327.025 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "10487203-2d4f-4668-b645-13cddd43dce3")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 46.061 327.025 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+				(hide yes)
+			)
+		)
+	)
 	(global_label "VCORE"
 		(shape input)
 		(at 151.765 288.29 0)
@@ -7486,9 +7420,9 @@
 			)
 		)
 	)
-	(global_label "DEBUG_BUTTON"
+	(global_label "GPS_RESET"
 		(shape input)
-		(at 88.265 326.39 180)
+		(at 80.01 333.375 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -7496,9 +7430,31 @@
 			)
 			(justify right)
 		)
-		(uuid "1c598a67-5282-41c6-b9ba-702d9fb4515f")
+		(uuid "192c709d-c6e2-4b83-8888-a0553e5bc3bf")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 70.826 326.39 0)
+			(at 66.5626 333.375 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+				(hide yes)
+			)
+		)
+	)
+	(global_label "UART_RX"
+		(shape input)
+		(at 86.995 273.685 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "1beb97f6-bca0-4622-ab00-5bad9c6b8e87")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 75.906 273.685 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7640,6 +7596,28 @@
 			)
 		)
 	)
+	(global_label "BME_VDD"
+		(shape input)
+		(at 80.01 340.995 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "3707c96b-d665-46b0-8a6b-067f5d07464a")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 68.5582 340.995 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+				(hide yes)
+			)
+		)
+	)
 	(global_label "HOST_UART_RX"
 		(shape input)
 		(at 205.74 315.595 0)
@@ -7684,28 +7662,6 @@
 			)
 		)
 	)
-	(global_label "CAP_MON"
-		(shape input)
-		(at 88.265 316.23 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "4812fed3-7e80-4f12-bc05-60ddab1148c0")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 76.5712 316.23 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-				(hide yes)
-			)
-		)
-	)
 	(global_label "GPS_VDD"
 		(shape input)
 		(at 378.46 93.98 270)
@@ -7719,6 +7675,50 @@
 		(uuid "4aed0d05-d83e-4c16-8c45-4bc2d769b6b0")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 378.46 105.3109 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+				(hide yes)
+			)
+		)
+	)
+	(global_label "SDA"
+		(shape input)
+		(at 87.63 262.255 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "4c12d2f1-a727-480f-9e37-0bca8e257e87")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 81.0767 262.255 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+				(hide yes)
+			)
+		)
+	)
+	(global_label "DEBUG_LED"
+		(shape input)
+		(at 80.01 343.535 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "4c7b0007-5847-4078-a0e9-49a66e9054e6")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 66.3206 343.535 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7768,28 +7768,6 @@
 					(size 1.27 1.27)
 				)
 				(justify left)
-				(hide yes)
-			)
-		)
-	)
-	(global_label "DEBUG_LED"
-		(shape input)
-		(at 88.265 339.09 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "4d63af3e-9a34-4cce-8740-557027746f71")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 74.5756 339.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
 				(hide yes)
 			)
 		)
@@ -7860,28 +7838,6 @@
 			)
 		)
 	)
-	(global_label "CAP_MON_EN"
-		(shape input)
-		(at 88.265 279.4 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "5562485a-b220-4943-9a23-966e1bfd480f")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 73.1241 279.4 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-				(hide yes)
-			)
-		)
-	)
 	(global_label "MCU_VDD"
 		(shape input)
 		(at 190.5 357.505 180)
@@ -7926,9 +7882,9 @@
 			)
 		)
 	)
-	(global_label "GPS_RESET"
+	(global_label "CAP_MON"
 		(shape input)
-		(at 88.265 328.93 180)
+		(at 76.835 261.62 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -7936,9 +7892,9 @@
 			)
 			(justify right)
 		)
-		(uuid "5a1f5c79-ec4d-48aa-bbb8-74ab5273892a")
+		(uuid "5af6ad61-e1c7-41d4-8ecf-6673c7d0a8c5")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 74.8176 328.93 0)
+			(at 65.1412 261.62 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7970,6 +7926,28 @@
 			)
 		)
 	)
+	(global_label "LTR_VDD"
+		(shape input)
+		(at 80.01 338.455 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "5bc07d59-60b7-4cc8-9bd9-4360539ab984")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 69.1629 338.455 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+				(hide yes)
+			)
+		)
+	)
 	(global_label "MCU_VDD"
 		(shape input)
 		(at 39.37 286.385 180)
@@ -7983,50 +7961,6 @@
 		(uuid "5e8b3e58-839f-4c27-b58e-3e3564c5bd4a")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 27.7367 286.385 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-				(hide yes)
-			)
-		)
-	)
-	(global_label "BME_VDD"
-		(shape input)
-		(at 88.265 336.55 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "5f50bc14-58c7-4694-81d5-416abc55fe0a")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 76.8132 336.55 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-				(hide yes)
-			)
-		)
-	)
-	(global_label "UART_RX"
-		(shape input)
-		(at 88.265 293.37 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "631e9bb4-dfd0-4f01-9523-73daae3c2111")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 77.176 293.37 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8168,50 +8102,6 @@
 			)
 		)
 	)
-	(global_label "PPS"
-		(shape input)
-		(at 39.37 310.515 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "7a15265e-582e-401d-b2dc-191c013d56b1")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 32.6353 310.515 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-				(hide yes)
-			)
-		)
-	)
-	(global_label "UART_TX"
-		(shape input)
-		(at 88.265 290.83 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "7c7c775e-054b-4f85-949d-de3f3af77959")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 77.4784 290.83 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-				(hide yes)
-			)
-		)
-	)
 	(global_label "NRST"
 		(shape input)
 		(at 151.765 290.83 0)
@@ -8234,6 +8124,28 @@
 			)
 		)
 	)
+	(global_label "UART_TX"
+		(shape input)
+		(at 86.995 271.145 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "9375e416-b601-4f5a-b781-0fe32d20d247")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 76.2084 271.145 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+				(hide yes)
+			)
+		)
+	)
 	(global_label "GPS_PWR"
 		(shape input)
 		(at 363.22 88.9 180)
@@ -8247,6 +8159,50 @@
 		(uuid "9decd9b8-6cde-44c7-b5a1-0f288f6d90ea")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 351.5263 88.9 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+				(hide yes)
+			)
+		)
+	)
+	(global_label "SOL_MON"
+		(shape input)
+		(at 76.2 264.795 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "a2076bbe-7657-42c5-b15d-2d0a6fc4c997")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 64.5667 264.795 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+				(hide yes)
+			)
+		)
+	)
+	(global_label "TX_PWR_EN"
+		(shape input)
+		(at 88.265 279.4 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "a3828c61-768f-4a1e-9ff3-63ecedd65b05")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 74.6966 279.4 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8300,28 +8256,6 @@
 			)
 		)
 	)
-	(global_label "SCL"
-		(shape input)
-		(at 88.265 298.45 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "aea3c3c1-688e-451f-b9f1-66d254918ba7")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 81.7722 298.45 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-				(hide yes)
-			)
-		)
-	)
 	(global_label "LFXTOUT"
 		(shape input)
 		(at 123.19 395.605 0)
@@ -8366,28 +8300,6 @@
 			)
 		)
 	)
-	(global_label "TX_PWR_EN"
-		(shape input)
-		(at 88.265 281.94 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "b802d1e7-f885-4dce-973a-14f34f70ee47")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 74.6966 281.94 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-				(hide yes)
-			)
-		)
-	)
 	(global_label "GPS_RF"
 		(shape input)
 		(at 36.83 81.915 180)
@@ -8401,28 +8313,6 @@
 		(uuid "ba8fa976-3cde-4c6e-98c2-be4f3fb7ba96")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 26.7691 81.915 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-				(hide yes)
-			)
-		)
-	)
-	(global_label "GPS_PWR"
-		(shape input)
-		(at 88.265 331.47 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "bb7ae7c1-1f34-49ad-8cca-232c8db651ff")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 76.5713 331.47 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8652,6 +8542,28 @@
 			)
 		)
 	)
+	(global_label "CAP_MON_EN"
+		(shape input)
+		(at 88.265 281.94 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "d552741c-3736-4dd3-96d3-191986f6a7c0")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 73.1241 281.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+				(hide yes)
+			)
+		)
+	)
 	(global_label "ROSC"
 		(shape input)
 		(at 151.765 293.37 0)
@@ -8762,6 +8674,28 @@
 			)
 		)
 	)
+	(global_label "GPS_PWR"
+		(shape input)
+		(at 80.01 335.915 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "e8a1e518-4136-4d44-a761-d3c9159b776c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 68.3163 335.915 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+				(hide yes)
+			)
+		)
+	)
 	(global_label "HOST_UART_TX"
 		(shape input)
 		(at 88.265 306.07 180)
@@ -8797,6 +8731,28 @@
 		(uuid "ea7e45e9-ec4e-48ae-982d-a4f7f6da1c81")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 32.8167 297.18 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+				(hide yes)
+			)
+		)
+	)
+	(global_label "SCL"
+		(shape input)
+		(at 87.63 266.065 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "f278822f-586c-489e-b326-f419446a979c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 81.1372 266.065 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10756,73 +10712,6 @@
 			(project "picoballoon-transmitter"
 				(path "/f2467cca-a26e-4359-b45a-112582175d42"
 					(reference "TP1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 39.37 303.53 270)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "4c5b2430-ebf4-4ba6-a087-a8e0f40592b1")
-		(property "Reference" "TP9"
-			(at 44.45 302.2599 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "CLKGEN_REFCLK"
-			(at 44.45 304.7999 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm"
-			(at 39.37 308.61 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 39.37 308.61 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "test point"
-			(at 39.37 303.53 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "052f6be2-e9bb-45c0-ba24-a2aa3d24d398")
-		)
-		(instances
-			(project "picoballoon-transmitter"
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "TP9")
 					(unit 1)
 				)
 			)
@@ -15955,73 +15844,6 @@
 			(project "picoballoon-transmitter"
 				(path "/f2467cca-a26e-4359-b45a-112582175d42"
 					(reference "#PWR06")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 39.37 310.515 270)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "eb86d162-3309-459b-81bd-cab2a3d4f5f3")
-		(property "Reference" "TP10"
-			(at 44.45 309.2449 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "GPS_PPS"
-			(at 44.45 311.7849 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm"
-			(at 39.37 315.595 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 39.37 315.595 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "test point"
-			(at 39.37 310.515 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "964e96ec-48ac-444e-b607-71e992a52a3b")
-		)
-		(instances
-			(project "picoballoon-transmitter"
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "TP10")
 					(unit 1)
 				)
 			)
