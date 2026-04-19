@@ -6399,17 +6399,6 @@
 		)
 		(uuid "271c19ae-078e-429c-bf0a-0278193a85b6")
 	)
-	(text "TODO:\nquestions to answer:\n- Does amplified transmission overload gates?\n- Profile power consumption\nto add:\n- debug lights?\n- debug button?\n- UART output\n- testpoints"
-		(exclude_from_sim no)
-		(at 380.365 37.465 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "2f6bbf9c-231c-459e-9e3b-f5c0a9b75f60")
-	)
 	(text "Equivalent resistance from gates is 8.5 ohms at 5.5v\nFeeds into 75 ohm dipole antenna\n15MHz cutoff\n\nLeads to ~160mW Tx power and 200mW power draw"
 		(exclude_from_sim no)
 		(at 393.065 168.91 0)
@@ -6470,6 +6459,26 @@
 		)
 		(uuid "4e6d5caa-ee89-4bf2-9f40-8e606f1f2aba")
 	)
+	(text "ADDR: 0xA6"
+		(exclude_from_sim no)
+		(at 187.96 186.055 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "54367f91-8ee1-47da-8222-464debed047e")
+	)
+	(text "UART3_TX"
+		(exclude_from_sim no)
+		(at 67.31 306.07 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "5777b629-45e1-4660-aaee-7cc3a9b6c6aa")
+	)
 	(text "need to inrush limit since huge supercap lol"
 		(exclude_from_sim no)
 		(at 233.68 331.47 0)
@@ -6509,6 +6518,16 @@
 			)
 		)
 		(uuid "604365c0-2b3d-4829-b771-d0e846016805")
+	)
+	(text "Need a way to discharge supercap"
+		(exclude_from_sim no)
+		(at 142.875 19.05 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "626b2007-e4e1-4684-8e0e-e82f054044b2")
 	)
 	(text "TX antenna"
 		(exclude_from_sim no)
@@ -6550,6 +6569,16 @@
 			)
 		)
 		(uuid "783a0aa7-72b4-4522-94aa-60e68cae3742")
+	)
+	(text "TG2520SMN 24.0000M-MCGNNM0"
+		(exclude_from_sim no)
+		(at 241.3 200.66 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "8214620e-e8d6-4b38-802c-d25fee2c8efd")
 	)
 	(text "Solar cell connectors"
 		(exclude_from_sim no)
@@ -6793,6 +6822,16 @@
 		)
 		(uuid "ec510315-ad58-4eb1-969c-006b8fab55ed")
 	)
+	(text "ADDR: 0x60"
+		(exclude_from_sim no)
+		(at 278.13 213.995 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "f1dbb711-9293-4cf7-ab5a-c3fc4c76eade")
+	)
 	(text "In future iterations, this could be a buck converter controlled by the MCU"
 		(exclude_from_sim no)
 		(at 219.075 17.78 0)
@@ -6974,6 +7013,12 @@
 		(uuid "ae1af1f7-f073-494f-b9c1-9f4d9cde69ae")
 	)
 	(junction
+		(at 378.46 81.28)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "b92e250b-5f25-4993-a426-998d91ca4a30")
+	)
+	(junction
 		(at 140.97 77.47)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -7008,12 +7053,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "edcfaa97-7426-4810-a4ee-a93859f2b200")
-	)
-	(junction
-		(at 378.46 81.28)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "ef9fb17c-db42-46e8-9fcc-29bba256c026")
 	)
 	(junction
 		(at 120.015 395.605)
@@ -9719,6 +9758,28 @@
 			)
 		)
 	)
+	(global_label "HOST_UART_TX"
+		(shape input)
+		(at 88.265 306.07 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "e8dab690-0e16-485b-a8ea-aa54804fd724")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 71.6727 306.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+				(hide yes)
+			)
+		)
+	)
 	(global_label "SDA"
 		(shape input)
 		(at 39.37 297.18 180)
@@ -10194,88 +10255,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_FET:Q_Dual_PMOS_S1G1D2S2G2D1")
-		(at 375.92 88.9 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "08ca5dd0-9e91-4475-83ae-cf73821f0fe1")
-		(property "Reference" "Q1"
-			(at 382.27 87.6299 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "SSM6P35AFE"
-			(at 382.27 90.1699 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-563"
-			(at 377.19 88.9 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 377.19 88.9 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Dual PMOS transistor, 6 pin package"
-			(at 375.92 88.9 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "4"
-			(uuid "cf0ab982-bb16-4b69-8885-e93043c108b7")
-		)
-		(pin "3"
-			(uuid "df125306-2b36-476b-b430-7ceac61731e3")
-		)
-		(pin "2"
-			(uuid "248ca2c8-4c3c-41f2-bacf-80763ef51db0")
-		)
-		(pin "6"
-			(uuid "8ee1e7d7-b304-4313-8f1a-f54df5b37bc4")
-		)
-		(pin "5"
-			(uuid "a19f4452-023c-4c43-91b2-30609c0d3063")
-		)
-		(pin "1"
-			(uuid "110de437-4efb-4a4f-9549-e0acc3b9b294")
-		)
-		(instances
-			(project "picoballoon-transmitter"
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "Q1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:GND")
 		(at 133.35 184.15 0)
 		(unit 1)
@@ -10642,7 +10621,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 170.5102 154.305 0)
 			(effects
 				(font
@@ -10921,7 +10900,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 265.7602 162.56 0)
 			(effects
 				(font
@@ -10974,22 +10953,22 @@
 		(fields_autoplaced yes)
 		(uuid "2064c82c-8391-4bb8-9c72-7244ded04dfc")
 		(property "Reference" "C13"
-			(at 256.54 177.165 90)
+			(at 256.54 177.8 90)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Value" "100n"
-			(at 256.54 179.705 90)
+		(property "Value" "1u"
+			(at 256.54 180.34 90)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 260.35 183.8198 0)
 			(effects
 				(font
@@ -11970,72 +11949,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:VDD")
-		(at 378.46 81.28 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "45a26886-d373-4bfe-928c-b8f8c0cc3749")
-		(property "Reference" "#PWR056"
-			(at 378.46 85.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "VDD"
-			(at 378.46 76.835 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 378.46 81.28 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 378.46 81.28 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"VDD\""
-			(at 378.46 81.28 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "bb3cd8a4-f938-4dc8-9f74-a69f59e053cb")
-		)
-		(instances
-			(project "picoballoon-transmitter"
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "#PWR056")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:GND")
 		(at 182.245 59.055 0)
 		(unit 1)
@@ -12621,7 +12534,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 183.2102 34.925 0)
 			(effects
 				(font
@@ -13239,7 +13152,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 139.192 96.52 90)
 			(effects
 				(font
@@ -13284,15 +13197,15 @@
 	(symbol
 		(lib_id "Transistor_FET:Q_Dual_PMOS_S1G1D2S2G2D1")
 		(at 331.47 88.265 0)
+		(mirror x)
 		(unit 2)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "608d805e-62a1-4259-8dbe-7b781100f0d2")
 		(property "Reference" "Q3"
-			(at 337.185 86.9949 0)
+			(at 337.185 89.5351 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13301,7 +13214,7 @@
 			)
 		)
 		(property "Value" "SSM6P35AFE"
-			(at 337.185 89.5349 0)
+			(at 337.185 86.9951 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13458,86 +13371,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_FET:Q_Dual_PMOS_S1G1D2S2G2D1")
-		(at 252.095 48.895 270)
-		(unit 2)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "63c2ff9f-5956-45a0-a61c-9d603b220865")
-		(property "Reference" "Q4"
-			(at 252.095 55.88 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "SSM6P35AFE"
-			(at 252.095 58.42 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-563"
-			(at 252.095 50.165 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 252.095 50.165 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Dual PMOS transistor, 6 pin package"
-			(at 252.095 48.895 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "4"
-			(uuid "c8a4499c-adc0-4976-904f-7323ccfc2449")
-		)
-		(pin "3"
-			(uuid "2c9b05ab-e9e8-46e1-a475-fe752e4ec899")
-		)
-		(pin "2"
-			(uuid "cbba9f30-e622-4ee3-8161-8bb104676d9b")
-		)
-		(pin "6"
-			(uuid "de290cc6-c232-441f-9b93-c103585f5895")
-		)
-		(pin "5"
-			(uuid "c696679a-2902-49b7-aa4b-9cfe2c4e83a7")
-		)
-		(pin "1"
-			(uuid "5ae3326e-d48e-4427-9910-21128a7bc2be")
-		)
-		(instances
-			(project "picoballoon-transmitter"
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "Q4")
-					(unit 2)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:GND")
 		(at 330.2 155.575 0)
 		(unit 1)
@@ -13688,7 +13521,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "47k"
+		(property "Value" "330k"
 			(at 193.04 362.5849 0)
 			(effects
 				(font
@@ -13697,7 +13530,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 189.484 361.061 90)
 			(effects
 				(font
@@ -13907,7 +13740,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 139.192 104.14 90)
 			(effects
 				(font
@@ -14201,7 +14034,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 252.4252 162.56 0)
 			(effects
 				(font
@@ -14470,7 +14303,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 230.8352 366.395 0)
 			(effects
 				(font
@@ -14588,6 +14421,72 @@
 		)
 	)
 	(symbol
+		(lib_id "power:+3.3V")
+		(at 378.46 81.28 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "794d4271-49e0-4cd7-a877-00c72e2f293a")
+		(property "Reference" "#PWR051"
+			(at 378.46 85.09 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "+3.3V"
+			(at 378.46 76.835 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 378.46 81.28 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 378.46 81.28 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3.3V\""
+			(at 378.46 81.28 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "7f29db61-02c9-4e24-ae75-f93c05fd426d")
+		)
+		(instances
+			(project "picoballoon-transmitter"
+				(path "/f2467cca-a26e-4359-b45a-112582175d42"
+					(reference "#PWR051")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:VDD")
 		(at 182.245 51.435 0)
 		(unit 1)
@@ -14654,6 +14553,88 @@
 		)
 	)
 	(symbol
+		(lib_id "Transistor_FET:Q_Dual_PMOS_S1G1D2S2G2D1")
+		(at 375.92 88.9 0)
+		(mirror x)
+		(unit 2)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "81122702-dc09-46b5-861c-7961ca49fce2")
+		(property "Reference" "Q4"
+			(at 381.635 90.1701 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "SSM6P35AFE"
+			(at 381.635 87.6301 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-563"
+			(at 377.19 88.9 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 377.19 88.9 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Dual PMOS transistor, 6 pin package"
+			(at 375.92 88.9 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "4"
+			(uuid "296b7a15-836c-45c6-ab3e-46451e0cce11")
+		)
+		(pin "3"
+			(uuid "14458f94-7c54-4105-9266-f2e21ad010af")
+		)
+		(pin "2"
+			(uuid "cbba9f30-e622-4ee3-8161-8bb104676d99")
+		)
+		(pin "6"
+			(uuid "de290cc6-c232-441f-9b93-c103585f5893")
+		)
+		(pin "5"
+			(uuid "4fd46558-20f8-4655-bf18-466be1e09fc4")
+		)
+		(pin "1"
+			(uuid "5ae3326e-d48e-4427-9910-21128a7bc2bc")
+		)
+		(instances
+			(project "picoballoon-transmitter"
+				(path "/f2467cca-a26e-4359-b45a-112582175d42"
+					(reference "Q4")
+					(unit 2)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:R")
 		(at 297.18 84.455 0)
 		(unit 1)
@@ -14680,7 +14661,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 295.402 84.455 90)
 			(effects
 				(font
@@ -14858,88 +14839,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_FET:Q_Dual_PMOS_S1G1D2S2G2D1")
-		(at 302.895 88.265 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "8c6dd385-0433-4766-96b1-90b6ceeee547")
-		(property "Reference" "Q4"
-			(at 309.245 86.9949 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "SSM6P35AFE"
-			(at 309.245 89.5349 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-563"
-			(at 304.165 88.265 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 304.165 88.265 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Dual PMOS transistor, 6 pin package"
-			(at 302.895 88.265 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "4"
-			(uuid "cf0ab982-bb16-4b69-8885-e93043c108b8")
-		)
-		(pin "3"
-			(uuid "df125306-2b36-476b-b430-7ceac61731e4")
-		)
-		(pin "2"
-			(uuid "3b4a6b30-c76a-4f9d-b657-1e75bc67a9ae")
-		)
-		(pin "6"
-			(uuid "ab79e98c-79cd-4327-8795-da5d77bd4f45")
-		)
-		(pin "5"
-			(uuid "a19f4452-023c-4c43-91b2-30609c0d3064")
-		)
-		(pin "1"
-			(uuid "2f20cfb2-5b32-4f80-8ee6-a7dd3f8a0ce2")
-		)
-		(instances
-			(project "picoballoon-transmitter"
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "Q4")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:R")
 		(at 132.715 81.28 0)
 		(unit 1)
@@ -14966,7 +14865,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 130.937 81.28 90)
 			(effects
 				(font
@@ -15102,7 +15001,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 109.5502 182.88 0)
 			(effects
 				(font
@@ -15238,7 +15137,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 365.887 85.09 90)
 			(effects
 				(font
@@ -15510,7 +15409,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "3.3M"
+		(property "Value" "4.7M"
 			(at 199.39 36.8299 0)
 			(effects
 				(font
@@ -15721,7 +15620,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 165.227 96.52 90)
 			(effects
 				(font
@@ -15987,7 +15886,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 323.977 84.455 90)
 			(effects
 				(font
@@ -16057,7 +15956,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 101.2952 259.715 0)
 			(effects
 				(font
@@ -16264,7 +16163,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 123.19 43.18 0)
 			(effects
 				(font
@@ -16449,7 +16348,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 165.227 104.14 90)
 			(effects
 				(font
@@ -16494,15 +16393,15 @@
 	(symbol
 		(lib_id "Transistor_FET:Q_Dual_PMOS_S1G1D2S2G2D1")
 		(at 138.43 85.09 0)
+		(mirror x)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "b87e08d4-d582-4d7e-941d-cbd8878f6f00")
 		(property "Reference" "Q3"
-			(at 144.78 83.8199 0)
+			(at 144.78 86.3601 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -16511,7 +16410,7 @@
 			)
 		)
 		(property "Value" "SSM6P35AFE"
-			(at 144.78 86.3599 0)
+			(at 144.78 83.8201 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -16702,6 +16601,86 @@
 			(project ""
 				(path "/f2467cca-a26e-4359-b45a-112582175d42"
 					(reference "D2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Transistor_FET:Q_Dual_PMOS_S1G1D2S2G2D1")
+		(at 252.095 48.895 90)
+		(mirror x)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "c13bcedc-77f8-49ee-a6a3-6f332af50147")
+		(property "Reference" "Q1"
+			(at 252.095 55.88 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "SSM6P35AFE"
+			(at 252.095 58.42 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-563"
+			(at 252.095 50.165 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 252.095 50.165 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Dual PMOS transistor, 6 pin package"
+			(at 252.095 48.895 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "4"
+			(uuid "cf0ab982-bb16-4b69-8885-e93043c108b7")
+		)
+		(pin "3"
+			(uuid "df125306-2b36-476b-b430-7ceac61731e3")
+		)
+		(pin "2"
+			(uuid "a68b372a-1ee1-4838-8fe5-51d04a66ab4f")
+		)
+		(pin "6"
+			(uuid "ab507950-4802-4c36-8d47-09444d70d852")
+		)
+		(pin "5"
+			(uuid "a19f4452-023c-4c43-91b2-30609c0d3063")
+		)
+		(pin "1"
+			(uuid "b0427082-4371-4957-8056-cb6bd4110983")
+		)
+		(instances
+			(project "picoballoon-transmitter"
+				(path "/f2467cca-a26e-4359-b45a-112582175d42"
+					(reference "Q1")
 					(unit 1)
 				)
 			)
@@ -17775,7 +17754,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 183.2102 59.055 0)
 			(effects
 				(font
@@ -17984,7 +17963,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 31.4452 173.355 0)
 			(effects
 				(font
@@ -18188,7 +18167,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 341.3252 155.575 0)
 			(effects
 				(font
@@ -18249,7 +18228,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10nF"
+		(property "Value" "1.5n"
 			(at 194.31 380.3649 0)
 			(effects
 				(font
@@ -18258,7 +18237,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 191.4652 382.905 0)
 			(effects
 				(font
@@ -18370,6 +18349,88 @@
 			(project "picoballoon-transmitter"
 				(path "/f2467cca-a26e-4359-b45a-112582175d42"
 					(reference "#PWR06")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Transistor_FET:Q_Dual_PMOS_S1G1D2S2G2D1")
+		(at 302.895 88.265 0)
+		(mirror x)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "e944f81d-ba16-4e03-abf9-b94ca633b73f")
+		(property "Reference" "Q4"
+			(at 309.245 89.5351 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "SSM6P35AFE"
+			(at 309.245 86.9951 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-563"
+			(at 304.165 88.265 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 304.165 88.265 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Dual PMOS transistor, 6 pin package"
+			(at 302.895 88.265 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "4"
+			(uuid "cf0ab982-bb16-4b69-8885-e93043c108b9")
+		)
+		(pin "3"
+			(uuid "df125306-2b36-476b-b430-7ceac61731e5")
+		)
+		(pin "2"
+			(uuid "bdd05ba8-e59c-441e-bb04-432f98992ac1")
+		)
+		(pin "6"
+			(uuid "6b0a8182-8db5-410a-9715-eb618eb1818c")
+		)
+		(pin "5"
+			(uuid "a19f4452-023c-4c43-91b2-30609c0d3065")
+		)
+		(pin "1"
+			(uuid "1f796fff-2323-43b7-9d6f-c0f56633159c")
+		)
+		(instances
+			(project "picoballoon-transmitter"
+				(path "/f2467cca-a26e-4359-b45a-112582175d42"
+					(reference "Q4")
 					(unit 1)
 				)
 			)
