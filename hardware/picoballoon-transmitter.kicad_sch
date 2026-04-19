@@ -5,272 +5,6 @@
 	(uuid "f2467cca-a26e-4359-b45a-112582175d42")
 	(paper "A2")
 	(lib_symbols
-		(symbol "74xGxx:74LVC2G17"
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "U"
-				(at -1.27 7.62 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "74LVC2G17"
-				(at 2.54 -7.62 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Description" "Dual Buffer, Schmitt Triggered, Low-Voltage CMOS"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_keywords" "Dual Buffer Schmitt LVC CMOS"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_fp_filters" "SG-* SOT*"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(symbol "74LVC2G17_1_1"
-				(polyline
-					(pts
-						(xy -7.62 6.35) (xy -7.62 -6.35) (xy 5.08 0) (xy -7.62 6.35)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(polyline
-					(pts
-						(xy -3.81 1.27) (xy -2.54 1.27) (xy -2.54 -1.27) (xy 0 -1.27)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(polyline
-					(pts
-						(xy -2.54 1.27) (xy -1.27 1.27) (xy -1.27 -1.27)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(pin input line
-					(at -15.24 0 0)
-					(length 7.62)
-					(name "~"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin output line
-					(at 12.7 0 180)
-					(length 7.62)
-					(name "~"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(symbol "74LVC2G17_2_1"
-				(polyline
-					(pts
-						(xy -7.62 6.35) (xy -7.62 -6.35) (xy 5.08 0) (xy -7.62 6.35)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(polyline
-					(pts
-						(xy -3.81 1.27) (xy -2.54 1.27) (xy -2.54 -1.27) (xy 0 -1.27)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(polyline
-					(pts
-						(xy -2.54 1.27) (xy -1.27 1.27) (xy -1.27 -1.27)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(pin input line
-					(at -15.24 0 0)
-					(length 7.62)
-					(name "~"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin output line
-					(at 12.7 0 180)
-					(length 7.62)
-					(name "~"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(symbol "74LVC2G17_3_0"
-				(rectangle
-					(start -5.08 -5.08)
-					(end 5.08 5.08)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-			)
-			(symbol "74LVC2G17_3_1"
-				(pin power_in line
-					(at 0 10.16 270)
-					(length 5.08)
-					(name "VCC"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin power_in line
-					(at 0 -10.16 90)
-					(length 5.08)
-					(name "GND"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "Connector:Conn_01x01_Pin"
 			(pin_names
 				(offset 1.016)
@@ -1260,9 +994,12 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Device:D_Dual_CommonCathode_AAK_Split"
+		(symbol "Device:D_Schottky"
+			(pin_numbers
+				(hide yes)
+			)
 			(pin_names
-				(offset 0.762)
+				(offset 1.016)
 				(hide yes)
 			)
 			(exclude_from_sim no)
@@ -1276,7 +1013,7 @@
 					)
 				)
 			)
-			(property "Value" "D_Dual_CommonCathode_AAK_Split"
+			(property "Value" "D_Schottky"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -1285,7 +1022,7 @@
 				)
 			)
 			(property "Footprint" ""
-				(at -2.54 -2.54 0)
+				(at 0 0 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -1294,15 +1031,6 @@
 				)
 			)
 			(property "Datasheet" "~"
-				(at -2.54 -2.54 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Description" "Dual diode, common cathode on pin 1"
 				(at 0 0 0)
 				(effects
 					(font
@@ -1311,15 +1039,7 @@
 					(hide yes)
 				)
 			)
-			(property "ki_locked" ""
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "diode"
+			(property "Description" "Schottky diode"
 				(at 0 0 0)
 				(effects
 					(font
@@ -1328,10 +1048,40 @@
 					(hide yes)
 				)
 			)
-			(symbol "D_Dual_CommonCathode_AAK_Split_0_0"
+			(property "ki_keywords" "diode Schottky"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "TO-???* *_Diode_* *SingleDiode* D_*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "D_Schottky_0_1"
 				(polyline
 					(pts
-						(xy 1.27 1.27) (xy 1.27 -1.27)
+						(xy -1.905 0.635) (xy -1.905 1.27) (xy -1.27 1.27) (xy -1.27 -1.27) (xy -0.635 -1.27) (xy -0.635 -0.635)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 1.27) (xy 1.27 -1.27) (xy -1.27 0) (xy 1.27 1.27)
 					)
 					(stroke
 						(width 0.254)
@@ -1354,43 +1104,11 @@
 					)
 				)
 			)
-			(symbol "D_Dual_CommonCathode_AAK_Split_0_1"
-				(polyline
-					(pts
-						(xy -1.27 1.27) (xy 1.27 0) (xy -1.27 -1.27) (xy -1.27 1.27) (xy -1.27 1.27) (xy -1.27 1.27)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(pin passive line
-					(at 3.81 0 180)
-					(length 2.54)
-					(name "K"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(symbol "D_Dual_CommonCathode_AAK_Split_1_1"
+			(symbol "D_Schottky_1_1"
 				(pin passive line
 					(at -3.81 0 0)
 					(length 2.54)
-					(name "A"
+					(name "K"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1405,10 +1123,8 @@
 						)
 					)
 				)
-			)
-			(symbol "D_Dual_CommonCathode_AAK_Split_2_1"
 				(pin passive line
-					(at -3.81 0 0)
+					(at 3.81 0 180)
 					(length 2.54)
 					(name "A"
 						(effects
@@ -2335,254 +2051,6 @@
 						)
 					)
 					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "Jumper:SolderJumper_3_Open"
-			(pin_names
-				(offset 0)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom no)
-			(on_board yes)
-			(property "Reference" "JP"
-				(at -2.54 -2.54 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "SolderJumper_3_Open"
-				(at 0 2.794 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" "~"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Description" "Solder Jumper, 3-pole, open"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_keywords" "Solder Jumper SPDT"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_fp_filters" "SolderJumper*Open*"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(symbol "SolderJumper_3_Open_0_1"
-				(polyline
-					(pts
-						(xy -2.54 0) (xy -2.032 0)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.016 1.016) (xy -1.016 -1.016)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(arc
-					(start -1.016 -1.016)
-					(mid -2.0276 0)
-					(end -1.016 1.016)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(arc
-					(start -1.016 -1.016)
-					(mid -2.0276 0)
-					(end -1.016 1.016)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(rectangle
-					(start -0.508 1.016)
-					(end 0.508 -1.016)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 -1.27) (xy 0 -1.016)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(arc
-					(start 1.016 1.016)
-					(mid 2.0276 0)
-					(end 1.016 -1.016)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(arc
-					(start 1.016 1.016)
-					(mid 2.0276 0)
-					(end 1.016 -1.016)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.016 1.016) (xy 1.016 -1.016)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 2.54 0) (xy 2.032 0)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "SolderJumper_3_Open_1_1"
-				(pin passive line
-					(at -5.08 0 0)
-					(length 2.54)
-					(name "A"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -3.81 90)
-					(length 2.54)
-					(name "C"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 5.08 0 180)
-					(length 2.54)
-					(name "B"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -6399,16 +5867,6 @@
 		)
 		(uuid "271c19ae-078e-429c-bf0a-0278193a85b6")
 	)
-	(text "Equivalent resistance from gates is 8.5 ohms at 5.5v\nFeeds into 75 ohm dipole antenna\n15MHz cutoff\n\nLeads to ~160mW Tx power and 200mW power draw"
-		(exclude_from_sim no)
-		(at 393.065 168.91 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "36fa8ab2-1c26-491b-a23b-23f8700f9cde")
-	)
 	(text "ADDR: 0x77"
 		(exclude_from_sim no)
 		(at 135.89 192.405 0)
@@ -6418,16 +5876,6 @@
 			)
 		)
 		(uuid "378ed78f-eb03-44f6-9c38-b7b023f257e6")
-	)
-	(text "Switch between amplified and Si5351 only transmission"
-		(exclude_from_sim no)
-		(at 415.29 219.075 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "466e24cc-48b3-4b41-925d-7e53cf221b06")
 	)
 	(text "COMP0_IN1+/A1_3"
 		(exclude_from_sim no)
@@ -6448,16 +5896,6 @@
 			)
 		)
 		(uuid "489b6529-3c17-4ec4-a2f4-9f62884d429f")
-	)
-	(text "Don't place amplifier for first revision"
-		(exclude_from_sim no)
-		(at 342.9 209.55 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "4e6d5caa-ee89-4bf2-9f40-8e606f1f2aba")
 	)
 	(text "ADDR: 0xA6"
 		(exclude_from_sim no)
@@ -6600,16 +6038,6 @@
 			)
 		)
 		(uuid "a07ffdde-20ef-46f0-887b-409e0b0441e2")
-	)
-	(text "Connect to open drain 5v tolerant input"
-		(exclude_from_sim no)
-		(at 245.11 95.25 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "a2d4b0ff-f1d0-4c66-b28c-e5a5df28b899")
 	)
 	(text "Maybe it would be better to use a voltage like 3v or 2.7 which is more accessible without the boost\nand works better with the dropout of the regulators"
 		(exclude_from_sim no)
@@ -6869,22 +6297,10 @@
 		(uuid "0212070b-2db8-428e-a422-17104f8029b2")
 	)
 	(junction
-		(at 325.755 88.265)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "094b70c8-0de8-467b-a089-f40f5d79cf17")
-	)
-	(junction
 		(at 280.67 179.705)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "0ba7feb9-a71a-4fdc-8475-423392f533a5")
-	)
-	(junction
-		(at 408.305 191.135)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "105e528a-bccf-46e7-b75d-7382a276de80")
 	)
 	(junction
 		(at 367.665 88.9)
@@ -6923,12 +6339,6 @@
 		(uuid "40aee8b2-5160-4852-b162-f1eb4efbd0d0")
 	)
 	(junction
-		(at 334.01 80.645)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "49061bc3-04b0-4b01-b073-e5ace94fee8f")
-	)
-	(junction
 		(at 234.95 27.305)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -6941,28 +6351,10 @@
 		(uuid "5ba58c5a-df5f-4cd6-bd19-7537cbc719fe")
 	)
 	(junction
-		(at 369.57 191.135)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "5bd89cde-f889-4e70-b1d3-5e41f27439a6")
-	)
-	(junction
-		(at 401.32 191.135)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "6d738316-7972-4da1-b67f-4c558f1b7a7a")
-	)
-	(junction
 		(at 138.43 151.765)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "6fa41ece-8198-4acd-8ef4-903cc399e243")
-	)
-	(junction
-		(at 393.7 191.135)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "7289e179-6967-4028-b991-b5605ff2882f")
 	)
 	(junction
 		(at 269.24 37.465)
@@ -6981,18 +6373,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "85bba041-9bf1-4f78-ae23-46546608c646")
-	)
-	(junction
-		(at 321.31 187.325)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "91332317-5e72-493b-8811-5f4a65df264d")
-	)
-	(junction
-		(at 384.175 191.135)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "9e387f80-4306-4d4a-819f-b9eb2836f006")
 	)
 	(junction
 		(at 252.095 27.305)
@@ -7060,6 +6440,12 @@
 		(color 0 0 0 0)
 		(uuid "fe9ead3a-02c4-4140-b6ae-5aca8cfecc25")
 	)
+	(junction
+		(at 154.305 161.29)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "ffb505f9-3e7f-4382-bcd3-aae7bc0c3cce")
+	)
 	(no_connect
 		(at 233.045 184.785)
 		(uuid "13ecfcac-e925-4ab6-b6a0-60444cb661e2")
@@ -7083,10 +6469,6 @@
 	(no_connect
 		(at 54.61 177.8)
 		(uuid "b6c9cfae-4c18-4455-bb40-574914b9b9ea")
-	)
-	(no_connect
-		(at 276.225 -23.495)
-		(uuid "bc936a22-b4f2-4685-a50a-e18720c46df1")
 	)
 	(no_connect
 		(at 54.61 170.18)
@@ -7132,16 +6514,6 @@
 	)
 	(wire
 		(pts
-			(xy 408.305 191.135) (xy 428.625 191.135)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "064fd2aa-b69f-4e3c-9977-cef812fc56a2")
-	)
-	(wire
-		(pts
 			(xy 140.97 92.71) (xy 140.97 90.17)
 		)
 		(stroke
@@ -7169,16 +6541,6 @@
 			(type default)
 		)
 		(uuid "0d6adb11-94f8-4686-9f52-61c23f5882f7")
-	)
-	(wire
-		(pts
-			(xy 369.57 200.025) (xy 369.57 191.135)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1095eb0c-3795-4cb4-9e3e-0999e917621d")
 	)
 	(wire
 		(pts
@@ -7252,16 +6614,6 @@
 	)
 	(wire
 		(pts
-			(xy 325.755 80.645) (xy 334.01 80.645)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "2c410b58-52c0-4140-b38b-86893c7fc0b2")
-	)
-	(wire
-		(pts
 			(xy 190.5 365.125) (xy 190.5 371.475)
 		)
 		(stroke
@@ -7272,16 +6624,6 @@
 	)
 	(wire
 		(pts
-			(xy 290.83 187.325) (xy 321.31 187.325)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "2d885ed6-6b9b-4616-8a99-bb0f0c5722ca")
-	)
-	(wire
-		(pts
 			(xy 133.35 151.765) (xy 133.35 153.67)
 		)
 		(stroke
@@ -7289,16 +6631,6 @@
 			(type default)
 		)
 		(uuid "30137628-c777-4fc6-8995-345fa896826d")
-	)
-	(wire
-		(pts
-			(xy 321.31 187.325) (xy 321.31 200.025)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "3343e535-4d72-4fef-a79b-b70fe71f3161")
 	)
 	(wire
 		(pts
@@ -7352,16 +6684,6 @@
 	)
 	(wire
 		(pts
-			(xy 369.57 191.135) (xy 369.57 182.88)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "38f9a47f-030d-4e3f-8be9-f5b86dbdb972")
-	)
-	(wire
-		(pts
 			(xy 378.46 81.28) (xy 378.46 83.82)
 		)
 		(stroke
@@ -7372,26 +6694,6 @@
 	)
 	(wire
 		(pts
-			(xy 321.31 88.265) (xy 321.31 92.075)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "428744c1-068f-4dcd-98b4-ab6741e92acf")
-	)
-	(wire
-		(pts
-			(xy 393.7 185.42) (xy 393.7 191.135)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "448f8ef3-010f-42c5-93a5-5f35edd67836")
-	)
-	(wire
-		(pts
 			(xy 132.715 27.94) (xy 156.21 27.94)
 		)
 		(stroke
@@ -7399,16 +6701,6 @@
 			(type default)
 		)
 		(uuid "45cd63bc-9c07-452e-8e30-6a61b709ca79")
-	)
-	(wire
-		(pts
-			(xy 321.31 88.265) (xy 325.755 88.265)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "48c5647f-a090-42f3-b74a-2f76ab77b378")
 	)
 	(wire
 		(pts
@@ -7429,36 +6721,6 @@
 			(type default)
 		)
 		(uuid "510e4bc4-2e90-4685-8530-5705ac51eaa6")
-	)
-	(wire
-		(pts
-			(xy 428.625 214.63) (xy 428.625 208.915)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "54625044-19c9-48a3-9a36-f6c3be072aa0")
-	)
-	(wire
-		(pts
-			(xy 428.625 191.135) (xy 428.625 198.755)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "5b4d1025-8383-43d2-bde5-a59b53518ab8")
-	)
-	(wire
-		(pts
-			(xy 384.175 191.135) (xy 393.7 191.135)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "5e093f55-290b-4e88-b7e6-c0cfc889cf9a")
 	)
 	(wire
 		(pts
@@ -7502,6 +6764,16 @@
 	)
 	(wire
 		(pts
+			(xy 151.13 176.53) (xy 154.305 176.53)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7f6f4add-56ba-4ab0-b038-5756c91275b0")
+	)
+	(wire
+		(pts
 			(xy 167.005 100.33) (xy 170.18 100.33)
 		)
 		(stroke
@@ -7522,16 +6794,6 @@
 	)
 	(wire
 		(pts
-			(xy 334.01 93.345) (xy 334.01 95.885)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "829eebf8-8b13-4d3b-8c8d-9592e901ed9d")
-	)
-	(wire
-		(pts
 			(xy 252.095 27.305) (xy 234.95 27.305)
 		)
 		(stroke
@@ -7539,16 +6801,6 @@
 			(type default)
 		)
 		(uuid "82f01b7a-7a51-4fe6-b8d0-7499504506ec")
-	)
-	(wire
-		(pts
-			(xy 321.31 200.025) (xy 331.47 200.025)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8463198d-6614-44f3-afe9-0c5595cf37d5")
 	)
 	(wire
 		(pts
@@ -7612,36 +6864,6 @@
 	)
 	(wire
 		(pts
-			(xy 424.18 224.79) (xy 428.625 224.79)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "9edb1e6f-5123-41bb-b4e5-4be65a5d4b5d")
-	)
-	(wire
-		(pts
-			(xy 321.31 187.325) (xy 321.31 182.88)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a3e684b8-1653-4bdf-ad90-9aae446c1291")
-	)
-	(wire
-		(pts
-			(xy 408.305 191.135) (xy 401.32 191.135)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a689b477-81cb-4014-a0b3-d1604af82cb9")
-	)
-	(wire
-		(pts
 			(xy 182.245 27.305) (xy 189.865 27.305)
 		)
 		(stroke
@@ -7652,16 +6874,6 @@
 	)
 	(wire
 		(pts
-			(xy 334.01 80.645) (xy 334.01 83.185)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a911c918-9395-4cf0-aff7-f8d5ba03d63d")
-	)
-	(wire
-		(pts
 			(xy 61.595 149.86) (xy 64.77 149.86)
 		)
 		(stroke
@@ -7669,6 +6881,26 @@
 			(type default)
 		)
 		(uuid "a9726a9c-ced6-4637-828c-b9baf5c01028")
+	)
+	(wire
+		(pts
+			(xy 154.305 161.29) (xy 151.13 161.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "aa310b88-37c1-4ec6-9524-7419b3c7e4c3")
+	)
+	(wire
+		(pts
+			(xy 157.48 166.37) (xy 151.13 166.37)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "aa942131-9409-4c5e-a7e0-6d45f972b4f6")
 	)
 	(wire
 		(pts
@@ -7692,16 +6924,6 @@
 	)
 	(wire
 		(pts
-			(xy 424.18 214.63) (xy 428.625 214.63)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "aef8f2c2-575f-4b0a-8135-69ae662dd24a")
-	)
-	(wire
-		(pts
 			(xy 190.5 371.475) (xy 190.5 375.285)
 		)
 		(stroke
@@ -7719,16 +6941,6 @@
 			(type default)
 		)
 		(uuid "b3a942c9-9571-459d-8249-7844732288c3")
-	)
-	(wire
-		(pts
-			(xy 271.78 92.075) (xy 321.31 92.075)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "b6cb8bf7-4f1a-4674-926d-e6f70c17dcce")
 	)
 	(wire
 		(pts
@@ -7752,16 +6964,6 @@
 	)
 	(wire
 		(pts
-			(xy 264.16 92.075) (xy 260.985 92.075)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c33d7546-7358-4820-9274-346418f39e68")
-	)
-	(wire
-		(pts
 			(xy 269.24 34.925) (xy 269.24 37.465)
 		)
 		(stroke
@@ -7769,16 +6971,6 @@
 			(type default)
 		)
 		(uuid "c384236b-cd53-45be-89cc-7fff6a175cce")
-	)
-	(wire
-		(pts
-			(xy 264.16 88.265) (xy 260.985 88.265)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c3c60e04-70f0-4a9e-bb08-6716919d5e5f")
 	)
 	(wire
 		(pts
@@ -7832,16 +7024,6 @@
 	)
 	(wire
 		(pts
-			(xy 401.32 185.42) (xy 401.32 191.135)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "cfc6e94a-5bce-4d3f-b221-8e605f6c6d99")
-	)
-	(wire
-		(pts
 			(xy 269.24 37.465) (xy 276.86 37.465)
 		)
 		(stroke
@@ -7892,17 +7074,7 @@
 	)
 	(wire
 		(pts
-			(xy 359.41 200.025) (xy 369.57 200.025)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d9f2a08a-3143-4555-a30e-da6076bf2596")
-	)
-	(wire
-		(pts
-			(xy 151.13 161.29) (xy 151.13 151.765)
+			(xy 154.305 161.29) (xy 154.305 151.765)
 		)
 		(stroke
 			(width 0)
@@ -7922,16 +7094,6 @@
 	)
 	(wire
 		(pts
-			(xy 359.41 182.88) (xy 369.57 182.88)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "dddd9b51-dcdd-450c-a4a8-a92f6975fadb")
-	)
-	(wire
-		(pts
 			(xy 260.35 184.785) (xy 265.43 184.785)
 		)
 		(stroke
@@ -7939,16 +7101,6 @@
 			(type default)
 		)
 		(uuid "e163d702-6b0a-4c12-a875-11504bc5465e")
-	)
-	(wire
-		(pts
-			(xy 321.31 182.88) (xy 331.47 182.88)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e2121d73-f67a-4dba-b212-993ad59f6e34")
 	)
 	(wire
 		(pts
@@ -7972,16 +7124,6 @@
 	)
 	(wire
 		(pts
-			(xy 369.57 191.135) (xy 373.38 191.135)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e7f8e7b4-f0f8-48fc-bc3e-21367f129a26")
-	)
-	(wire
-		(pts
 			(xy 248.285 184.785) (xy 252.73 184.785)
 		)
 		(stroke
@@ -8002,7 +7144,7 @@
 	)
 	(wire
 		(pts
-			(xy 151.13 151.765) (xy 138.43 151.765)
+			(xy 154.305 151.765) (xy 138.43 151.765)
 		)
 		(stroke
 			(width 0)
@@ -8022,26 +7164,6 @@
 	)
 	(wire
 		(pts
-			(xy 260.985 88.265) (xy 260.985 92.075)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f21a7c9d-aa66-4be1-9af1-60fefc343094")
-	)
-	(wire
-		(pts
-			(xy 381 191.135) (xy 384.175 191.135)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f3ac75e5-25ce-4c2e-8980-013055c94ef0")
-	)
-	(wire
-		(pts
 			(xy 115.57 27.94) (xy 125.095 27.94)
 		)
 		(stroke
@@ -8049,6 +7171,16 @@
 			(type default)
 		)
 		(uuid "f71acd49-5c16-4ecd-a157-6342029c6590")
+	)
+	(wire
+		(pts
+			(xy 154.305 176.53) (xy 154.305 161.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fbea3b8d-6650-4a33-a03a-bf6c2274713b")
 	)
 	(wire
 		(pts
@@ -8062,16 +7194,6 @@
 	)
 	(wire
 		(pts
-			(xy 325.755 88.265) (xy 326.39 88.265)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "fe025ed2-1639-45f6-8450-839db424a024")
-	)
-	(wire
-		(pts
 			(xy 120.015 387.985) (xy 123.19 387.985)
 		)
 		(stroke
@@ -8082,6 +7204,16 @@
 	)
 	(wire
 		(pts
+			(xy 157.48 171.45) (xy 151.13 171.45)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fef8d615-9ac5-4072-bc58-882dda8595d9")
+	)
+	(wire
+		(pts
 			(xy 132.715 77.47) (xy 140.97 77.47)
 		)
 		(stroke
@@ -8089,46 +7221,6 @@
 			(type default)
 		)
 		(uuid "ffb39f17-8f88-49b9-8870-52a6bebe6810")
-	)
-	(label "CLK0"
-		(at 424.18 214.63 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "02f0dc50-810c-420d-8ae5-26b8793e0018")
-	)
-	(label "CLK1"
-		(at 290.83 192.405 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "427a5aac-f618-4717-a40f-7603de8dae7b")
-	)
-	(label "CLK1"
-		(at 424.18 224.79 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "6d42d5a6-d270-400e-9ae8-0e0aab034b18")
-	)
-	(label "CLK0"
-		(at 290.83 187.325 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "800ac7c3-f7de-478a-84d5-d635de2d0293")
 	)
 	(global_label "LTR_VDD"
 		(shape input)
@@ -8220,7 +7312,7 @@
 	)
 	(global_label "TX_PWR_EN"
 		(shape input)
-		(at 260.985 90.17 180)
+		(at 271.78 88.265 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -8230,7 +7322,7 @@
 		)
 		(uuid "05928029-8712-441a-8fdd-e60b5a6437f2")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 247.4166 90.17 0)
+			(at 258.2116 88.265 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8330,7 +7422,7 @@
 	)
 	(global_label "ANT_RF2"
 		(shape input)
-		(at 432.435 229.87 0)
+		(at 290.83 192.405 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -8340,7 +7432,7 @@
 		)
 		(uuid "0f5c01eb-cc76-437f-9a85-00ed0b84f0e0")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 443.3426 229.87 0)
+			(at 301.7376 192.405 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8482,28 +7574,6 @@
 			)
 		)
 	)
-	(global_label "GPS_PWR"
-		(shape input)
-		(at 363.22 88.9 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "2f986a51-3d96-49c5-aae2-7a32afc66a5b")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 351.5263 88.9 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-				(hide yes)
-			)
-		)
-	)
 	(global_label "MCU_VDD"
 		(shape input)
 		(at 100.33 252.095 90)
@@ -8566,28 +7636,6 @@
 					(size 1.27 1.27)
 				)
 				(justify right)
-				(hide yes)
-			)
-		)
-	)
-	(global_label "TX_VDD"
-		(shape input)
-		(at 340.36 147.955 90)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "3697c8d0-8818-42e2-aefb-452a945446ff")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 340.36 138.1965 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
 				(hide yes)
 			)
 		)
@@ -8748,7 +7796,7 @@
 	)
 	(global_label "SDA"
 		(shape input)
-		(at 151.13 171.45 0)
+		(at 157.48 171.45 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -8758,7 +7806,7 @@
 		)
 		(uuid "50f43a35-0349-4d66-a1c4-5a9807375896")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 157.6833 171.45 0)
+			(at 164.0333 171.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9186,9 +8234,9 @@
 			)
 		)
 	)
-	(global_label "TX_VDD"
+	(global_label "GPS_PWR"
 		(shape input)
-		(at 334.01 95.885 270)
+		(at 363.22 88.9 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -9196,9 +8244,9 @@
 			)
 			(justify right)
 		)
-		(uuid "98551648-e9a6-436a-bf6d-f11ac0ed9a4c")
+		(uuid "9decd9b8-6cde-44c7-b5a1-0f288f6d90ea")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 334.01 105.6435 90)
+			(at 351.5263 88.9 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9428,28 +8476,6 @@
 			)
 		)
 	)
-	(global_label "TX_VDD"
-		(shape input)
-		(at 330.2 147.955 90)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "c22e0235-f6af-497a-a4b9-5298fd4aa20b")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 330.2 138.1965 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-	)
 	(global_label "LFXTOUT"
 		(shape input)
 		(at 151.765 302.26 0)
@@ -9507,28 +8533,6 @@
 		(uuid "c9ee84ae-51ba-4252-9f3f-003a548d9320")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 222.3323 318.135 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-	)
-	(global_label "TX_VDD"
-		(shape input)
-		(at 354.965 142.24 90)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "ce951d59-e0c0-47e9-b40c-a27a4fbeb9c9")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 354.965 132.4815 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9848,7 +8852,7 @@
 	)
 	(global_label "SCL"
 		(shape input)
-		(at 151.13 166.37 0)
+		(at 157.48 166.37 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -9858,7 +8862,7 @@
 		)
 		(uuid "f6f90924-0877-47be-881e-c9f12cd7f72f")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 157.6228 166.37 0)
+			(at 163.9728 166.37 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9870,7 +8874,7 @@
 	)
 	(global_label "ANT_RF1"
 		(shape input)
-		(at 432.435 203.835 0)
+		(at 290.83 187.325 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -9880,7 +8884,7 @@
 		)
 		(uuid "fbf9b49c-e727-430a-8bf6-1d68c30c8add")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 443.3426 203.835 0)
+			(at 301.7376 187.325 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10454,76 +9458,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:D_Dual_CommonCathode_AAK_Split")
-		(at 267.97 88.265 180)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "0d112436-37d4-49f6-b79c-ce37a509a07e")
-		(property "Reference" "D3"
-			(at 267.97 80.645 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "BAT54CW"
-			(at 267.97 84.455 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-323_SC-70"
-			(at 270.51 85.725 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 270.51 85.725 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Dual diode, common cathode on pin 1"
-			(at 267.97 88.265 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "e8949d23-c454-451e-bcb9-22d6e3ecf06e")
-		)
-		(pin "2"
-			(uuid "55f99f78-4764-4abf-befa-a4c940ad0a29")
-		)
-		(pin "3"
-			(uuid "af841b5f-ee89-4609-a15a-2ab0fc295dce")
-		)
-		(instances
-			(project ""
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "D3")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:C")
 		(at 234.95 55.245 0)
 		(unit 1)
@@ -10873,6 +9807,88 @@
 		)
 	)
 	(symbol
+		(lib_id "Transistor_FET:Q_Dual_PMOS_S1G1D2S2G2D1")
+		(at 138.43 85.09 0)
+		(mirror x)
+		(unit 2)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "18c2a3ad-2d1c-490b-8f76-1c2824c408c9")
+		(property "Reference" "Q3"
+			(at 144.145 86.3601 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "SSM6P35AFE"
+			(at 144.145 83.8201 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-563"
+			(at 139.7 85.09 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 139.7 85.09 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Dual PMOS transistor, 6 pin package"
+			(at 138.43 85.09 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "4"
+			(uuid "146d8794-7f66-4419-8d9e-c5ff7cbef92e")
+		)
+		(pin "3"
+			(uuid "34122871-2662-4faf-bb7f-057d4b24f44f")
+		)
+		(pin "2"
+			(uuid "cbba9f30-e622-4ee3-8161-8bb104676d9a")
+		)
+		(pin "6"
+			(uuid "de290cc6-c232-441f-9b93-c103585f5894")
+		)
+		(pin "5"
+			(uuid "9302c2d4-da06-47f2-8a47-9e783523a7ff")
+		)
+		(pin "1"
+			(uuid "5ae3326e-d48e-4427-9910-21128a7bc2bd")
+		)
+		(instances
+			(project "picoballoon-transmitter"
+				(path "/f2467cca-a26e-4359-b45a-112582175d42"
+					(reference "Q3")
+					(unit 2)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:C")
 		(at 264.795 158.75 0)
 		(unit 1)
@@ -11006,77 +10022,6 @@
 				(path "/f2467cca-a26e-4359-b45a-112582175d42"
 					(reference "C13")
 					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:D_Dual_CommonCathode_AAK_Split")
-		(at 276.225 -19.685 270)
-		(unit 2)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "21d873ef-df2b-4d8c-adc9-9dbccfc95b23")
-		(property "Reference" "D1"
-			(at 266.7 -19.685 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "BAT54CW"
-			(at 272.415 -19.685 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-323_SC-70"
-			(at 273.685 -22.225 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 273.685 -22.225 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Dual diode, common cathode on pin 1"
-			(at 276.225 -19.685 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "e8949d23-c454-451e-bcb9-22d6e3ecf070")
-		)
-		(pin "2"
-			(uuid "4ff46dc2-3f1b-4efc-a42b-3ee477c1a755")
-		)
-		(pin "3"
-			(uuid "2f012512-a127-410b-88f6-1cf89191a40b")
-		)
-		(instances
-			(project "picoballoon-transmitter"
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "D1")
-					(unit 2)
 				)
 			)
 		)
@@ -11219,72 +10164,6 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 384.175 198.755 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "25dd4c4d-667d-416e-bd48-9cfee426b32c")
-		(property "Reference" "#PWR041"
-			(at 384.175 205.105 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 384.175 203.835 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 384.175 198.755 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 384.175 198.755 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 384.175 198.755 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "e5ec21d3-ac0e-4dd2-982c-db76e3fd0cfa")
-		)
-		(instances
-			(project "picoballoon-transmitter"
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "#PWR041")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
 		(at 138.43 184.15 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -11377,7 +10256,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm"
 			(at 39.37 302.26 0)
 			(effects
 				(font
@@ -11552,139 +10431,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:+3.3V")
-		(at 151.13 176.53 270)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "2b6ad063-ea52-4f87-b7a1-a1a0f857f00e")
-		(property "Reference" "#PWR034"
-			(at 147.32 176.53 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "+3.3V"
-			(at 154.94 176.5299 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 151.13 176.53 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 151.13 176.53 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+3.3V\""
-			(at 151.13 176.53 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "a6f5bec5-1591-419f-bac6-172637b3b21d")
-		)
-		(instances
-			(project "picoballoon-transmitter"
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "#PWR034")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 408.305 198.755 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "3970906b-5384-411d-ae76-5652f80e2934")
-		(property "Reference" "#PWR042"
-			(at 408.305 205.105 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 408.305 203.835 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 408.305 198.755 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 408.305 198.755 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 408.305 198.755 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "14c1d395-d55c-4370-9458-1effb555236f")
-		)
-		(instances
-			(project "picoballoon-transmitter"
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "#PWR042")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:GND")
 		(at 207.645 37.465 0)
 		(unit 1)
@@ -11745,72 +10491,6 @@
 			(project "picoballoon-transmitter"
 				(path "/f2467cca-a26e-4359-b45a-112582175d42"
 					(reference "#PWR07")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 354.965 162.56 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "40d20c09-13c7-4636-9357-da3ed6230e02")
-		(property "Reference" "#PWR032"
-			(at 354.965 168.91 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 354.965 167.64 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 354.965 162.56 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 354.965 162.56 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 354.965 162.56 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "59baf1ec-4360-4f7b-b8d6-1b5d5a7ce5cf")
-		)
-		(instances
-			(project "picoballoon-transmitter"
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "#PWR032")
 					(unit 1)
 				)
 			)
@@ -12015,76 +10695,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:D_Dual_CommonCathode_AAK_Split")
-		(at 269.24 31.115 270)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "46e575cc-d5b3-40b5-a830-d2f34bf28403")
-		(property "Reference" "D1"
-			(at 272.415 30.48 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "BAT54CW"
-			(at 274.32 30.48 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-323_SC-70"
-			(at 266.7 28.575 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 266.7 28.575 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Dual diode, common cathode on pin 1"
-			(at 269.24 31.115 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "6e548723-cf3f-45a6-a98b-87ac34bb68d9")
-		)
-		(pin "2"
-			(uuid "55f99f78-4764-4abf-befa-a4c940ad0a2a")
-		)
-		(pin "3"
-			(uuid "7f95ecf5-3dde-4e53-9ded-e15d927af365")
-		)
-		(instances
-			(project "picoballoon-transmitter"
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "D1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Connector:TestPoint")
 		(at 39.37 317.5 270)
 		(unit 1)
@@ -12112,7 +10722,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm"
 			(at 39.37 322.58 0)
 			(effects
 				(font
@@ -12179,7 +10789,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm"
 			(at 39.37 308.61 0)
 			(effects
 				(font
@@ -12287,86 +10897,6 @@
 			(project ""
 				(path "/f2467cca-a26e-4359-b45a-112582175d42"
 					(reference "Y1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "74xGxx:74LVC2G17")
-		(at 346.71 182.88 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp yes)
-		(fields_autoplaced yes)
-		(uuid "4e8104a3-e760-4270-9cdf-0333339056ec")
-		(property "Reference" "U3"
-			(at 345.44 172.085 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "74LVC2G17"
-			(at 345.44 174.625 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
-			(at 346.71 182.88 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
-			(at 346.71 182.88 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Dual Buffer, Schmitt Triggered, Low-Voltage CMOS"
-			(at 346.71 182.88 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "4"
-			(uuid "01047fb9-9794-4c37-9e04-fd32adb67261")
-		)
-		(pin "5"
-			(uuid "aaec9313-3a4c-4327-9c3a-c0d949c17b64")
-		)
-		(pin "2"
-			(uuid "c3e1b4c3-487f-4c70-8187-51004b63ac8e")
-		)
-		(pin "3"
-			(uuid "bac07a64-c809-45e1-99e8-5e3a138a7e99")
-		)
-		(pin "1"
-			(uuid "0bf767c7-7db4-430f-9f67-06f72e2947b0")
-		)
-		(pin "6"
-			(uuid "798a8f43-6604-45a1-ae41-64ea30cc80b5")
-		)
-		(instances
-			(project ""
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "U3")
 					(unit 1)
 				)
 			)
@@ -12840,80 +11370,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Jumper:SolderJumper_3_Open")
-		(at 428.625 229.87 90)
-		(mirror x)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "549c9369-03e7-4f56-8060-6310383a1496")
-		(property "Reference" "JP2"
-			(at 426.085 231.1401 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "SolderJumper_3_Open"
-			(at 426.085 228.6001 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Footprint" "Jumper:SolderJumper-3_P1.3mm_Open_RoundedPad1.0x1.5mm"
-			(at 428.625 229.87 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 428.625 229.87 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Solder Jumper, 3-pole, open"
-			(at 428.625 229.87 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "2"
-			(uuid "d5471fe2-253a-4a86-ad31-402d597a9711")
-		)
-		(pin "1"
-			(uuid "7b29d75f-db16-4007-870c-e3013a1387c5")
-		)
-		(pin "3"
-			(uuid "0103d4a0-d372-4c4c-84ea-d24f5da546dd")
-		)
-		(instances
-			(project "picoballoon-transmitter"
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "JP2")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:VDD")
 		(at 226.06 323.85 0)
 		(unit 1)
@@ -13195,88 +11651,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_FET:Q_Dual_PMOS_S1G1D2S2G2D1")
-		(at 331.47 88.265 0)
-		(mirror x)
-		(unit 2)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "608d805e-62a1-4259-8dbe-7b781100f0d2")
-		(property "Reference" "Q3"
-			(at 337.185 89.5351 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "SSM6P35AFE"
-			(at 337.185 86.9951 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-563"
-			(at 332.74 88.265 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 332.74 88.265 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Dual PMOS transistor, 6 pin package"
-			(at 331.47 88.265 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "4"
-			(uuid "c7bbf17f-cc04-45f4-86cd-a33752da5667")
-		)
-		(pin "3"
-			(uuid "6df60731-6885-4a51-8966-f294d40cf3f7")
-		)
-		(pin "2"
-			(uuid "cbba9f30-e622-4ee3-8161-8bb104676d99")
-		)
-		(pin "6"
-			(uuid "de290cc6-c232-441f-9b93-c103585f5893")
-		)
-		(pin "5"
-			(uuid "b0a0227b-6da8-4a67-91df-bbe5b7d4cdcd")
-		)
-		(pin "1"
-			(uuid "5ae3326e-d48e-4427-9910-21128a7bc2bc")
-		)
-		(instances
-			(project "picoballoon-transmitter"
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "Q3")
-					(unit 2)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Oscillator:Si5351A-B-GT")
 		(at 278.13 192.405 0)
 		(unit 1)
@@ -13365,72 +11739,6 @@
 			(project ""
 				(path "/f2467cca-a26e-4359-b45a-112582175d42"
 					(reference "Y2")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 330.2 155.575 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "6943024c-99d4-4ec9-94ed-ffa7f7a4967e")
-		(property "Reference" "#PWR028"
-			(at 330.2 161.925 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 330.2 160.02 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 330.2 155.575 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 330.2 155.575 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 330.2 155.575 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "def84bce-389f-4c21-b8c9-81302c7d7ee0")
-		)
-		(instances
-			(project "picoballoon-transmitter"
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "#PWR028")
 					(unit 1)
 				)
 			)
@@ -14355,72 +12663,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 428.625 234.95 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "788466e2-491e-4134-99de-e185305ab8bb")
-		(property "Reference" "#PWR044"
-			(at 428.625 241.3 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 428.625 240.03 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 428.625 234.95 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 428.625 234.95 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 428.625 234.95 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "961e9f03-0782-46a9-89fc-2f9b209859cd")
-		)
-		(instances
-			(project "picoballoon-transmitter"
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "#PWR044")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:+3.3V")
 		(at 378.46 81.28 0)
 		(unit 1)
@@ -14553,88 +12795,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_FET:Q_Dual_PMOS_S1G1D2S2G2D1")
-		(at 375.92 88.9 0)
-		(mirror x)
-		(unit 2)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "81122702-dc09-46b5-861c-7961ca49fce2")
-		(property "Reference" "Q4"
-			(at 381.635 90.1701 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "SSM6P35AFE"
-			(at 381.635 87.6301 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-563"
-			(at 377.19 88.9 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 377.19 88.9 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Dual PMOS transistor, 6 pin package"
-			(at 375.92 88.9 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "4"
-			(uuid "296b7a15-836c-45c6-ab3e-46451e0cce11")
-		)
-		(pin "3"
-			(uuid "14458f94-7c54-4105-9266-f2e21ad010af")
-		)
-		(pin "2"
-			(uuid "cbba9f30-e622-4ee3-8161-8bb104676d99")
-		)
-		(pin "6"
-			(uuid "de290cc6-c232-441f-9b93-c103585f5893")
-		)
-		(pin "5"
-			(uuid "4fd46558-20f8-4655-bf18-466be1e09fc4")
-		)
-		(pin "1"
-			(uuid "5ae3326e-d48e-4427-9910-21128a7bc2bc")
-		)
-		(instances
-			(project "picoballoon-transmitter"
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "Q4")
-					(unit 2)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:R")
 		(at 297.18 84.455 0)
 		(unit 1)
@@ -14698,74 +12858,6 @@
 			(project "picoballoon-transmitter"
 				(path "/f2467cca-a26e-4359-b45a-112582175d42"
 					(reference "R7")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:C")
-		(at 397.51 185.42 90)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp yes)
-		(fields_autoplaced yes)
-		(uuid "82ebffc2-57cf-4280-9d9f-dd79ec832049")
-		(property "Reference" "C14"
-			(at 397.51 177.8 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "4.7p"
-			(at 397.51 180.34 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 401.32 184.4548 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 397.51 185.42 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Unpolarized capacitor"
-			(at 397.51 185.42 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "88d5a7a7-71a4-4ade-8e3d-61adef424bfd")
-		)
-		(pin "2"
-			(uuid "0956ffb1-2a1e-4d15-b91c-d4f53cf472f4")
-		)
-		(instances
-			(project "picoballoon-transmitter"
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "C14")
 					(unit 1)
 				)
 			)
@@ -15180,6 +13272,76 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:D_Schottky")
+		(at 269.24 31.115 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "952f3554-6dca-4048-ac84-f06bceaec5a8")
+		(property "Reference" "D1"
+			(at 271.78 30.1624 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "NSR0340HT1G"
+			(at 271.78 32.7024 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Diode_SMD:D_SOD-323"
+			(at 269.24 31.115 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 269.24 31.115 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Schottky diode"
+			(at 269.24 31.115 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "37f685d6-f668-49ed-a34a-2c0519650afd")
+		)
+		(pin "2"
+			(uuid "1d96d872-f709-4c2a-9690-0c603b38d90d")
+		)
+		(instances
+			(project ""
+				(path "/f2467cca-a26e-4359-b45a-112582175d42"
+					(reference "D1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Connector:Conn_01x01_Pin")
 		(at 33.655 45.72 180)
 		(unit 1)
@@ -15306,86 +13468,6 @@
 				(path "/f2467cca-a26e-4359-b45a-112582175d42"
 					(reference "#PWR052")
 					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "74xGxx:74LVC2G17")
-		(at 346.71 200.025 0)
-		(unit 2)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp yes)
-		(fields_autoplaced yes)
-		(uuid "98826560-d823-4bb7-80af-0399a832782f")
-		(property "Reference" "U3"
-			(at 345.44 189.23 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "74LVC2G17"
-			(at 345.44 191.77 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
-			(at 346.71 200.025 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
-			(at 346.71 200.025 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Dual Buffer, Schmitt Triggered, Low-Voltage CMOS"
-			(at 346.71 200.025 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "4"
-			(uuid "01047fb9-9794-4c37-9e04-fd32adb67262")
-		)
-		(pin "5"
-			(uuid "aaec9313-3a4c-4327-9c3a-c0d949c17b65")
-		)
-		(pin "2"
-			(uuid "c3e1b4c3-487f-4c70-8187-51004b63ac8f")
-		)
-		(pin "3"
-			(uuid "bac07a64-c809-45e1-99e8-5e3a138a7e9a")
-		)
-		(pin "1"
-			(uuid "0bf767c7-7db4-430f-9f67-06f72e2947b1")
-		)
-		(pin "6"
-			(uuid "798a8f43-6604-45a1-ae41-64ea30cc80b6")
-		)
-		(instances
-			(project ""
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "U3")
-					(unit 2)
 				)
 			)
 		)
@@ -15860,75 +13942,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:R")
-		(at 325.755 84.455 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "abbdd3de-7af0-4f26-87ac-daa8a1496ae0")
-		(property "Reference" "R8"
-			(at 318.77 83.185 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "330k"
-			(at 318.77 85.725 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 323.977 84.455 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 325.755 84.455 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 325.755 84.455 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "2"
-			(uuid "6d282548-df96-471f-8b33-767c13abb31c")
-		)
-		(pin "1"
-			(uuid "e2627dbe-475f-4b63-b7ef-7eb384538cd8")
-		)
-		(instances
-			(project "picoballoon-transmitter"
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "R8")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:C")
 		(at 100.33 255.905 0)
 		(unit 1)
@@ -15999,76 +14012,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C")
-		(at 330.2 151.765 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp yes)
-		(fields_autoplaced yes)
-		(uuid "b0b2b108-ea1f-4ef0-a31a-77714e72ad20")
-		(property "Reference" "C7"
-			(at 333.375 150.4949 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "10u"
-			(at 333.375 153.0349 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
-			(at 331.1652 155.575 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 330.2 151.765 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Unpolarized capacitor"
-			(at 330.2 151.765 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "2"
-			(uuid "d83feeac-997b-4aa0-b5f5-e726c8a8ae44")
-		)
-		(pin "1"
-			(uuid "8893b4b5-a6e4-4eff-8564-f05bd6fad694")
-		)
-		(instances
-			(project "picoballoon-transmitter"
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "C7")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Connector:TestPoint")
 		(at 39.37 286.385 270)
 		(unit 1)
@@ -16096,7 +14039,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm"
 			(at 39.37 291.465 0)
 			(effects
 				(font
@@ -16385,154 +14328,6 @@
 			(project "picoballoon-transmitter"
 				(path "/f2467cca-a26e-4359-b45a-112582175d42"
 					(reference "R12")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Transistor_FET:Q_Dual_PMOS_S1G1D2S2G2D1")
-		(at 138.43 85.09 0)
-		(mirror x)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "b87e08d4-d582-4d7e-941d-cbd8878f6f00")
-		(property "Reference" "Q3"
-			(at 144.78 86.3601 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "SSM6P35AFE"
-			(at 144.78 83.8201 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-563"
-			(at 139.7 85.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 139.7 85.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Dual PMOS transistor, 6 pin package"
-			(at 138.43 85.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "4"
-			(uuid "cf0ab982-bb16-4b69-8885-e93043c108b9")
-		)
-		(pin "3"
-			(uuid "df125306-2b36-476b-b430-7ceac61731e5")
-		)
-		(pin "2"
-			(uuid "cbba9f30-e622-4ee3-8161-8bb104676d9c")
-		)
-		(pin "6"
-			(uuid "de290cc6-c232-441f-9b93-c103585f5896")
-		)
-		(pin "5"
-			(uuid "a19f4452-023c-4c43-91b2-30609c0d3065")
-		)
-		(pin "1"
-			(uuid "5ae3326e-d48e-4427-9910-21128a7bc2bf")
-		)
-		(instances
-			(project ""
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "Q3")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 340.36 155.575 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "b9445e5f-92f9-43e9-9a4b-da93ab2a3df3")
-		(property "Reference" "#PWR029"
-			(at 340.36 161.925 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 340.36 160.02 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 340.36 155.575 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 340.36 155.575 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 340.36 155.575 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "7cf00522-bc5f-4ee6-a065-989290615e61")
-		)
-		(instances
-			(project "picoballoon-transmitter"
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "#PWR029")
 					(unit 1)
 				)
 			)
@@ -16894,150 +14689,6 @@
 			(project "picoballoon-transmitter"
 				(path "/f2467cca-a26e-4359-b45a-112582175d42"
 					(reference "C3")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Jumper:SolderJumper_3_Open")
-		(at 428.625 203.835 90)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "c962f77d-8648-4645-b590-f2f2c8bf5958")
-		(property "Reference" "JP1"
-			(at 426.085 202.5649 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "SolderJumper_3_Open"
-			(at 426.085 205.1049 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-				(hide yes)
-			)
-		)
-		(property "Footprint" "Jumper:SolderJumper-3_P1.3mm_Open_RoundedPad1.0x1.5mm"
-			(at 428.625 203.835 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 428.625 203.835 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Solder Jumper, 3-pole, open"
-			(at 428.625 203.835 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "2"
-			(uuid "6803a8b0-db97-4817-8981-e6e89c4c7796")
-		)
-		(pin "1"
-			(uuid "2e7e39ea-ff63-4322-9570-0dddeca0c699")
-		)
-		(pin "3"
-			(uuid "a44f92dd-cc06-4839-9c3b-f5ebcb1e0d29")
-		)
-		(instances
-			(project ""
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "JP1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:C")
-		(at 408.305 194.945 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp yes)
-		(fields_autoplaced yes)
-		(uuid "cbd34f98-8cf0-4cb8-872c-c4881687c787")
-		(property "Reference" "C16"
-			(at 411.48 193.6749 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "51p"
-			(at 411.48 196.2149 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 409.2702 198.755 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 408.305 194.945 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Unpolarized capacitor"
-			(at 408.305 194.945 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "010e2a4f-9c8b-4ce4-a098-222d68abd215")
-		)
-		(pin "2"
-			(uuid "dd721a18-f967-40ea-a0f2-93b329691d07")
-		)
-		(instances
-			(project "picoballoon-transmitter"
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "C16")
 					(unit 1)
 				)
 			)
@@ -17516,72 +15167,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:VDD")
-		(at 334.01 80.645 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "d363883c-2c9d-444f-a82e-d5cead9d9074")
-		(property "Reference" "#PWR022"
-			(at 334.01 84.455 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "VDD"
-			(at 334.01 76.2 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 334.01 80.645 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 334.01 80.645 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"VDD\""
-			(at 334.01 80.645 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "135b401c-4d98-4114-8b5f-7771ae3209fa")
-		)
-		(instances
-			(project "picoballoon-transmitter"
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "#PWR022")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:GND")
 		(at 115.57 43.815 0)
 		(unit 1)
@@ -17727,6 +15312,88 @@
 		)
 	)
 	(symbol
+		(lib_id "Transistor_FET:Q_Dual_PMOS_S1G1D2S2G2D1")
+		(at 375.92 88.9 0)
+		(mirror x)
+		(unit 2)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "dcb4d5c5-0230-4849-8f22-9f2d62244ded")
+		(property "Reference" "Q1"
+			(at 381.635 90.1701 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "SSM6P35AFE"
+			(at 381.635 87.6301 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-563"
+			(at 377.19 88.9 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 377.19 88.9 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Dual PMOS transistor, 6 pin package"
+			(at 375.92 88.9 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "4"
+			(uuid "c024383d-7d86-4d41-af14-cc10e1bd9a28")
+		)
+		(pin "3"
+			(uuid "1e2efb6a-e329-4efd-9d79-413c73c53fe2")
+		)
+		(pin "2"
+			(uuid "cbba9f30-e622-4ee3-8161-8bb104676d9b")
+		)
+		(pin "6"
+			(uuid "de290cc6-c232-441f-9b93-c103585f5895")
+		)
+		(pin "5"
+			(uuid "bdfa5bf8-6b09-4f35-b01d-199abbddfdb8")
+		)
+		(pin "1"
+			(uuid "5ae3326e-d48e-4427-9910-21128a7bc2be")
+		)
+		(instances
+			(project "picoballoon-transmitter"
+				(path "/f2467cca-a26e-4359-b45a-112582175d42"
+					(reference "Q1")
+					(unit 2)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:C")
 		(at 182.245 55.245 0)
 		(unit 1)
@@ -17792,77 +15459,6 @@
 				(path "/f2467cca-a26e-4359-b45a-112582175d42"
 					(reference "C4")
 					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:D_Dual_CommonCathode_AAK_Split")
-		(at 267.97 92.075 180)
-		(unit 2)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "e0483579-e309-4ed2-bea7-292b28e11a08")
-		(property "Reference" "D3"
-			(at 267.97 82.55 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "BAT54CW"
-			(at 267.97 88.265 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-323_SC-70"
-			(at 270.51 89.535 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 270.51 89.535 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Dual diode, common cathode on pin 1"
-			(at 267.97 92.075 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "e8949d23-c454-451e-bcb9-22d6e3ecf071")
-		)
-		(pin "2"
-			(uuid "55f99f78-4764-4abf-befa-a4c940ad0a2b")
-		)
-		(pin "3"
-			(uuid "af841b5f-ee89-4609-a15a-2ab0fc295dcf")
-		)
-		(instances
-			(project ""
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "D3")
-					(unit 2)
 				)
 			)
 		)
@@ -18140,35 +15736,33 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C")
-		(at 340.36 151.765 0)
+		(lib_id "Transistor_FET:Q_Dual_PMOS_S1G1D2S2G2D1")
+		(at 302.895 88.265 0)
+		(mirror x)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(dnp yes)
-		(fields_autoplaced yes)
-		(uuid "e61c47ea-5b20-4498-9689-21a534a88a98")
-		(property "Reference" "C8"
-			(at 344.17 150.4949 0)
+		(dnp no)
+		(uuid "e593576c-212d-4434-9d03-7b87775c17b3")
+		(property "Reference" "Q3"
+			(at 309.88 88.265 90)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
-		(property "Value" "1u"
-			(at 344.17 153.0349 0)
+		(property "Value" "SSM6P35AFE"
+			(at 312.42 88.265 90)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-			(at 341.3252 155.575 0)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-563"
+			(at 304.165 88.265 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18177,7 +15771,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 340.36 151.765 0)
+			(at 304.165 88.265 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18185,25 +15779,37 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Unpolarized capacitor"
-			(at 340.36 151.765 0)
+		(property "Description" "Dual PMOS transistor, 6 pin package"
+			(at 302.895 88.265 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 				(hide yes)
 			)
+		)
+		(pin "4"
+			(uuid "cf0ab982-bb16-4b69-8885-e93043c108b8")
+		)
+		(pin "3"
+			(uuid "df125306-2b36-476b-b430-7ceac61731e4")
 		)
 		(pin "2"
-			(uuid "57e4cd01-8076-4543-a8ef-6c2b752f2239")
+			(uuid "01b377d6-2439-4602-b6d9-848490d9fcdd")
+		)
+		(pin "6"
+			(uuid "750ba07a-75bc-475c-a3de-e726cca580da")
+		)
+		(pin "5"
+			(uuid "a19f4452-023c-4c43-91b2-30609c0d3064")
 		)
 		(pin "1"
-			(uuid "bc4f1a83-5d50-4b23-a981-eeb34149225c")
+			(uuid "58578eff-5776-4092-be48-fd1d04aaa1b6")
 		)
 		(instances
 			(project "picoballoon-transmitter"
 				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "C8")
+					(reference "Q3")
 					(unit 1)
 				)
 			)
@@ -18355,88 +15961,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_FET:Q_Dual_PMOS_S1G1D2S2G2D1")
-		(at 302.895 88.265 0)
-		(mirror x)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "e944f81d-ba16-4e03-abf9-b94ca633b73f")
-		(property "Reference" "Q4"
-			(at 309.245 89.5351 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "SSM6P35AFE"
-			(at 309.245 86.9951 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-563"
-			(at 304.165 88.265 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 304.165 88.265 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Dual PMOS transistor, 6 pin package"
-			(at 302.895 88.265 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "4"
-			(uuid "cf0ab982-bb16-4b69-8885-e93043c108b9")
-		)
-		(pin "3"
-			(uuid "df125306-2b36-476b-b430-7ceac61731e5")
-		)
-		(pin "2"
-			(uuid "bdd05ba8-e59c-441e-bb04-432f98992ac1")
-		)
-		(pin "6"
-			(uuid "6b0a8182-8db5-410a-9715-eb618eb1818c")
-		)
-		(pin "5"
-			(uuid "a19f4452-023c-4c43-91b2-30609c0d3065")
-		)
-		(pin "1"
-			(uuid "1f796fff-2323-43b7-9d6f-c0f56633159c")
-		)
-		(instances
-			(project "picoballoon-transmitter"
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "Q4")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Connector:TestPoint")
 		(at 39.37 310.515 270)
 		(unit 1)
@@ -18464,7 +15988,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm"
 			(at 39.37 315.595 0)
 			(effects
 				(font
@@ -18680,7 +16204,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm"
 			(at 39.37 297.18 0)
 			(effects
 				(font
@@ -18786,211 +16310,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C")
-		(at 384.175 194.945 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp yes)
-		(fields_autoplaced yes)
-		(uuid "f2e9e99f-3353-4fc8-b35c-c2a36a1089d4")
-		(property "Reference" "C15"
-			(at 387.35 193.6749 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "220p"
-			(at 387.35 196.2149 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 385.1402 198.755 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 384.175 194.945 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Unpolarized capacitor"
-			(at 384.175 194.945 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "c8ebad95-05bf-4259-a7b0-2aa233222a48")
-		)
-		(pin "2"
-			(uuid "46e5fb21-0117-40e1-9df9-1eb5586b2f6f")
-		)
-		(instances
-			(project ""
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "C15")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:L")
-		(at 377.19 191.135 90)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp yes)
-		(fields_autoplaced yes)
-		(uuid "f4217517-c4e0-444e-ab67-212d89769a99")
-		(property "Reference" "L2"
-			(at 377.19 185.42 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "1.2u"
-			(at 377.19 187.96 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Inductor_SMD:L_1008_2520Metric"
-			(at 377.19 191.135 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 377.19 191.135 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Inductor"
-			(at 377.19 191.135 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "ece07cc2-22f4-4dc0-900b-b7c9b84bf41e")
-		)
-		(pin "2"
-			(uuid "f28be371-e17f-4e14-a5e5-c560050d6ef6")
-		)
-		(instances
-			(project ""
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "L2")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:L")
-		(at 397.51 191.135 90)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp yes)
-		(uuid "f7c485ff-b28c-45ae-a1a2-203c0327fd20")
-		(property "Reference" "L3"
-			(at 397.51 193.675 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "820n"
-			(at 397.51 196.215 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Inductor_SMD:L_1008_2520Metric"
-			(at 397.51 191.135 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 397.51 191.135 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Inductor"
-			(at 397.51 191.135 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "4e968aab-e615-4ce5-8532-1e47e0498da8")
-		)
-		(pin "2"
-			(uuid "a660155c-2f17-4190-a101-f6d3ffa45c28")
-		)
-		(instances
-			(project "picoballoon-transmitter"
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "L3")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:R")
 		(at 193.675 29.845 90)
 		(unit 1)
@@ -19054,88 +16373,6 @@
 				(path "/f2467cca-a26e-4359-b45a-112582175d42"
 					(reference "R1")
 					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "74xGxx:74LVC2G17")
-		(at 354.965 152.4 0)
-		(unit 3)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp yes)
-		(fields_autoplaced yes)
-		(uuid "f87d62d0-fe01-4364-a88b-18ff61ec4471")
-		(property "Reference" "U3"
-			(at 361.95 151.1299 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "74LVC2G17"
-			(at 361.95 153.6699 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
-			(at 354.965 152.4 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
-			(at 354.965 152.4 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Dual Buffer, Schmitt Triggered, Low-Voltage CMOS"
-			(at 354.965 152.4 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "4"
-			(uuid "01047fb9-9794-4c37-9e04-fd32adb67263")
-		)
-		(pin "5"
-			(uuid "aaec9313-3a4c-4327-9c3a-c0d949c17b66")
-		)
-		(pin "2"
-			(uuid "c3e1b4c3-487f-4c70-8187-51004b63ac90")
-		)
-		(pin "3"
-			(uuid "bac07a64-c809-45e1-99e8-5e3a138a7e9b")
-		)
-		(pin "1"
-			(uuid "0bf767c7-7db4-430f-9f67-06f72e2947b2")
-		)
-		(pin "6"
-			(uuid "798a8f43-6604-45a1-ae41-64ea30cc80b7")
-		)
-		(instances
-			(project ""
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "U3")
-					(unit 3)
 				)
 			)
 		)
@@ -19272,48 +16509,6 @@
 				(path "/f2467cca-a26e-4359-b45a-112582175d42"
 					(reference "#PWR025")
 					(unit 1)
-				)
-			)
-		)
-	)
-	(sheet
-		(at 342.9 31.115)
-		(size 27.94 17.145)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(fill
-			(color 0 0 0 0.0000)
-		)
-		(uuid "5d64227d-4c2f-4e68-9e48-930edb7ef9b7")
-		(property "Sheetname" "Digital"
-			(at 342.9 30.4034 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left bottom)
-			)
-		)
-		(property "Sheetfile" "digital.kicad_sch"
-			(at 342.9 48.8446 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-			)
-		)
-		(instances
-			(project "picoballoon-transmitter"
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(page "2")
 				)
 			)
 		)
