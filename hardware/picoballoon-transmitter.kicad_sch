@@ -234,7 +234,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Connector_Generic:Conn_01x06"
+		(symbol "Connector_Generic:Conn_01x07"
 			(pin_names
 				(offset 1.016)
 				(hide yes)
@@ -243,14 +243,14 @@
 			(in_bom yes)
 			(on_board yes)
 			(property "Reference" "J"
-				(at 0 7.62 0)
+				(at 0 10.16 0)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
 				)
 			)
-			(property "Value" "Conn_01x06"
+			(property "Value" "Conn_01x07"
 				(at 0 -10.16 0)
 				(effects
 					(font
@@ -276,7 +276,7 @@
 					(hide yes)
 				)
 			)
-			(property "Description" "Generic connector, single row, 01x06, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(property "Description" "Generic connector, single row, 01x07, script generated (kicad-library-utils/schlib/autogen/connector/)"
 				(at 0 0 0)
 				(effects
 					(font
@@ -303,9 +303,9 @@
 					(hide yes)
 				)
 			)
-			(symbol "Conn_01x06_1_1"
+			(symbol "Conn_01x07_1_1"
 				(rectangle
-					(start -1.27 6.35)
+					(start -1.27 8.89)
 					(end 1.27 -8.89)
 					(stroke
 						(width 0.254)
@@ -313,6 +313,17 @@
 					)
 					(fill
 						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 7.747)
+					(end 0 7.493)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
 					)
 				)
 				(rectangle
@@ -382,7 +393,7 @@
 					)
 				)
 				(pin passive line
-					(at -5.08 5.08 0)
+					(at -5.08 7.62 0)
 					(length 3.81)
 					(name "Pin_1"
 						(effects
@@ -400,7 +411,7 @@
 					)
 				)
 				(pin passive line
-					(at -5.08 2.54 0)
+					(at -5.08 5.08 0)
 					(length 3.81)
 					(name "Pin_2"
 						(effects
@@ -418,7 +429,7 @@
 					)
 				)
 				(pin passive line
-					(at -5.08 0 0)
+					(at -5.08 2.54 0)
 					(length 3.81)
 					(name "Pin_3"
 						(effects
@@ -436,7 +447,7 @@
 					)
 				)
 				(pin passive line
-					(at -5.08 -2.54 0)
+					(at -5.08 0 0)
 					(length 3.81)
 					(name "Pin_4"
 						(effects
@@ -454,7 +465,7 @@
 					)
 				)
 				(pin passive line
-					(at -5.08 -5.08 0)
+					(at -5.08 -2.54 0)
 					(length 3.81)
 					(name "Pin_5"
 						(effects
@@ -472,7 +483,7 @@
 					)
 				)
 				(pin passive line
-					(at -5.08 -7.62 0)
+					(at -5.08 -5.08 0)
 					(length 3.81)
 					(name "Pin_6"
 						(effects
@@ -482,6 +493,24 @@
 						)
 					)
 					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -7.62 0)
+					(length 3.81)
+					(name "Pin_7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -6048,16 +6077,6 @@
 		)
 		(uuid "5777b629-45e1-4660-aaee-7cc3a9b6c6aa")
 	)
-	(text "need to inrush limit since huge supercap lol"
-		(exclude_from_sim no)
-		(at 233.68 331.47 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "58469a32-7900-4d4c-8a0e-e8ac3f60bba5")
-	)
 	(text "I2C1_SDA"
 		(exclude_from_sim no)
 		(at 76.835 314.325 0)
@@ -6751,6 +6770,16 @@
 	)
 	(wire
 		(pts
+			(xy 234.95 320.675) (xy 234.95 315.595)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2621da22-1e12-4f71-9bc3-5cd38c20ac03")
+	)
+	(wire
+		(pts
 			(xy 190.5 365.125) (xy 190.5 371.475)
 		)
 		(stroke
@@ -6828,6 +6857,16 @@
 			(type default)
 		)
 		(uuid "3945be14-71e8-44e5-ba12-26a252b8c9b6")
+	)
+	(wire
+		(pts
+			(xy 234.95 315.595) (xy 205.74 315.595)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3b8172c7-b87f-4ed9-8444-28e4ff08946e")
 	)
 	(wire
 		(pts
@@ -14619,86 +14658,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Connector_Generic:Conn_01x06")
-		(at 200.66 323.215 0)
-		(mirror y)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "ba8cb06f-0f0b-4fc3-ae04-b3d442fdbe9b")
-		(property "Reference" "J7"
-			(at 200.66 337.185 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "Conn_01x06"
-			(at 200.66 334.645 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Horizontal"
-			(at 200.66 323.215 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 200.66 323.215 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Generic connector, single row, 01x06, script generated (kicad-library-utils/schlib/autogen/connector/)"
-			(at 200.66 323.215 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "6"
-			(uuid "ceacfe86-9b1f-48aa-8e75-1a82586c88c6")
-		)
-		(pin "3"
-			(uuid "d7b8c3bd-8d7d-4efe-9f82-6cc50d21bc3e")
-		)
-		(pin "5"
-			(uuid "e83897fd-eedb-40e2-b356-ce92cb991d25")
-		)
-		(pin "1"
-			(uuid "b495ecde-979e-413d-be46-14389531e837")
-		)
-		(pin "2"
-			(uuid "461f4e0e-e35a-4b2d-bf41-c0ee1ef7f9ac")
-		)
-		(pin "4"
-			(uuid "db1bfba5-8fb4-4fe6-9261-c8cd517c13f1")
-		)
-		(instances
-			(project "picoballoon-transmitter"
-				(path "/f2467cca-a26e-4359-b45a-112582175d42"
-					(reference "J7")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Diode:1N5819WS")
 		(at 128.905 27.94 180)
 		(unit 1)
@@ -15056,6 +15015,72 @@
 			(project "picoballoon-transmitter"
 				(path "/f2467cca-a26e-4359-b45a-112582175d42"
 					(reference "C3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 234.95 320.675 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "cb4a64c3-6fb2-4cda-b172-6b72b16702af")
+		(property "Reference" "#PWR022"
+			(at 234.95 327.025 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 234.95 325.12 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 234.95 320.675 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 234.95 320.675 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 234.95 320.675 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "4920c107-6f73-4222-a9ce-5132d711bc7f")
+		)
+		(instances
+			(project "picoballoon-transmitter"
+				(path "/f2467cca-a26e-4359-b45a-112582175d42"
+					(reference "#PWR022")
 					(unit 1)
 				)
 			)
@@ -16308,6 +16333,91 @@
 			(project "picoballoon-transmitter"
 				(path "/f2467cca-a26e-4359-b45a-112582175d42"
 					(reference "#PWR08")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x07")
+		(at 200.66 323.215 0)
+		(mirror y)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "f220969b-099d-4b9f-b0f5-882748bc57fa")
+		(property "Reference" "J6"
+			(at 198.12 321.9449 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "Conn_01x07"
+			(at 198.12 324.4849 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical"
+			(at 200.66 323.215 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 200.66 323.215 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Generic connector, single row, 01x07, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 200.66 323.215 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "7"
+			(uuid "59239e7d-a0fe-476f-a84f-9249e65addee")
+		)
+		(pin "1"
+			(uuid "f868da07-89de-4f0f-a6d4-3e4663c54a0f")
+		)
+		(pin "2"
+			(uuid "a6c61863-b89f-4b40-9014-bf65e692eaa4")
+		)
+		(pin "3"
+			(uuid "d00a07f8-56f0-4ba8-a120-041bd9139367")
+		)
+		(pin "4"
+			(uuid "78c80722-12c8-406f-858e-b6c43833acdf")
+		)
+		(pin "5"
+			(uuid "4082ae94-4e29-442f-8c47-5d2e3ef7d13a")
+		)
+		(pin "6"
+			(uuid "24b01e5c-f876-47dd-9dcb-f1766b357cd5")
+		)
+		(instances
+			(project ""
+				(path "/f2467cca-a26e-4359-b45a-112582175d42"
+					(reference "J6")
 					(unit 1)
 				)
 			)
