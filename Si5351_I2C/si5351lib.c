@@ -1,10 +1,22 @@
+/*
 #include "hardware/i2c.h"
-#include "stdio.h"
 #include "pico/stdlib.h"
-#include <cstdint>
-#include <cmath>
+*/
+
+#include "ti_msp_dl_config.h"
+#include "stdio.h"
+#include "stdint.h"
+#include "math.h"
+#include "stdbool.h"
 
 #define ADDR 0x60
+
+//4 functions for si5351 WSPR and JS8
+//si5351_init() - turns on PLLs and sets frequency (sets PLL, multisynth divider, and outputs, but does not actually output any signals, we're doing complementary outputs, there's a way to do this using the INV bit)
+
+//start_output() - enable output (now output signal)
+//change_freq() - keep multisynth divider same, only change PLL
+//stop()
 
 enum PLL_SELECT {
     PLL_A,
