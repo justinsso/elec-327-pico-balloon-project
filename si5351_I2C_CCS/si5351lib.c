@@ -273,7 +273,7 @@ void si5351_set_vhf_mode(uint8_t msynth_num, bool vhf_mode){
     // MSx_P1=0; MSx_P2=0; MSx_p3=1; MSx_INT=1; MSx_DIVBY4[1:0]=0b11;
 }
 
-uint32_t si5351_reference=27000000;
+uint32_t si5351_reference=25000000;
 
 void si5351_set_reference(uint32_t freq){
   si5351_reference=freq;

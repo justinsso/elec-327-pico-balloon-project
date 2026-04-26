@@ -84,6 +84,7 @@ int main(void) {
     
     // Wait briefly for power stabilization
     delay_cycles(3200000); 
+    GPIOA->DOUT31_0=~0x1;
 
     // 1. Initialize the radio for 20 meters (14.078 MHz)
     radio_init(14078000);
@@ -94,6 +95,5 @@ int main(void) {
     while (1) {
         // The MSPM0 can go to sleep now. 
         // The Si5351 is continuously generating 14.078 MHz on its own!
-        __WFE(); 
     }
 }
