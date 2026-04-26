@@ -16,8 +16,8 @@ A lightweight, solar-powered HF picoballoon tracker built from scratch for ELEC 
 | GPS | ATGM336H | Provides position fix and time sync |
 | RF Synthesizer | Si5351A | Generates WSPR/JS8Call signals on 20m |
 | Reference Clock | 25 MHz TCXO (0.5 ppm) | Frequency stability for accurate radio modes |
-| RF Amplifier | Using buffer gates as amplifiers | 160mW output; 75% efficiency (unimplemented for now) |
-| RF Filters | 4th-order inverse chebyshev LC | Harmonics suppressed to −43 dB below carrier on 20m |
+~~| RF Amplifier | Using buffer gates as amplifiers | 160mW output; 75% efficiency (unimplemented for now) |~~
+~~| RF Filters | 4th-order inverse chebyshev LC | Harmonics suppressed to −43 dB below carrier on 20m |~~
 | Energy Storage | 1x Abracon 5F 5.5v supercap | 48J of useable energy (5.5v to 3.3v) |
 | Power Source | Polycrystalline solar panels | Connected through boost converter for MPPT and configuration flexibility |
 | Sensors | BME280, LTR390 | Temperature, pressure, humidity, ambient light, UVA |
@@ -35,7 +35,14 @@ The board is designed for perpetual solar-powered flight with no battery replace
 
 - Solar panels charge one supercap through a boost converter
 - Supercap powers MCU during low power mode, and MCU gates power to sensors, GPS, and Si5351-based transmitter
-- MCU sleeps between transmit windows; GPS used for scheduled wake-ups via RTC
+- MCU sleeps between transmit windows and is woken through RTC
+- On wakeup: powers GPS and waits for fix indicated by presence of PPS signal
+- If fix occurs before WSPR time, transmit WSPR this time, otherwise wait for next 2 minute interval
+- Once fix is acquired, MCU reads relevant GPS data (position, velocity, time) (should data be averaged?) and turns GPS module off, synchronize RTC with GPS time
+- Turn on sensors and read data, afterwards, turn off
+- construct WSPR tone sequence, turn on transmitter and begin transmission at correct time
+- 2nd/3rd transmission (medium power: just transmit JS8, full power: 2nd WSPR packet and JS8, low power: no transmission) (figure out power policy for night vs day)
+- After transmissions are finished, turn off transmitter and go back to sleep (STANDBY1)
 
 ## Telemetry
 
@@ -53,10 +60,10 @@ Each transmission includes:
 
 ## BOM & Cost
 
-Target BOM cost: **~$20**
+Target BOM cost: **~$20** (currently $14 from Mouser + 4 for PCB + sensor cost)
 
 Key parts:
-- [Mouser Cart](https://www.mouser.com/Tools/Project/Share?AccessID=5d677285a6)
+- [Mouser Cart](https://www.mouser.com/Tools/Project/Details?projectGUID=c7d26487-c172-4645-9b8e-ddc7e1da9bd4)
 - [Amazon Cart](https://www.amazon.com/cart/smart-wagon?newItems=13fe82f1-042d-4d15-b689-4eb8626364ee,1&ref_=sw_refresh)
 
 ## Timeline
