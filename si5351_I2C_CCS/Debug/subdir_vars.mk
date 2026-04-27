@@ -12,7 +12,7 @@ C_SRCS += \
 ../main.c \
 ./ti_msp_dl_config.c \
 ./boot_config.c \
-C:/ti/mspm0_sdk_2_10_00_04/source/ti/devices/msp/m0p/startup_system_files/ticlang/startup_mspm0g350x_ticlang.c \
+C:/TI/mspm0_sdk_2_10_00_04/source/ti/devices/msp/m0p/startup_system_files/ticlang/startup_mspm0g350x_ticlang.c \
 ../si5351lib.c 
 
 GEN_CMDS += \
@@ -77,7 +77,7 @@ C_SRCS__QUOTED += \
 "../main.c" \
 "./ti_msp_dl_config.c" \
 "./boot_config.c" \
-"C:/ti/mspm0_sdk_2_10_00_04/source/ti/devices/msp/m0p/startup_system_files/ticlang/startup_mspm0g350x_ticlang.c" \
+"C:/TI/mspm0_sdk_2_10_00_04/source/ti/devices/msp/m0p/startup_system_files/ticlang/startup_mspm0g350x_ticlang.c" \
 "../si5351lib.c" 
 
 SYSCFG_SRCS__QUOTED += \
