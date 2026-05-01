@@ -6049,7 +6049,7 @@
 	)
 	(text "I2C1_SCL"
 		(exclude_from_sim no)
-		(at 76.835 316.865 0)
+		(at 76.835 314.325 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6079,7 +6079,7 @@
 	)
 	(text "I2C1_SDA"
 		(exclude_from_sim no)
-		(at 76.835 314.325 0)
+		(at 76.835 316.865 0)
 		(effects
 			(font
 				(size 1.27 1.27)
