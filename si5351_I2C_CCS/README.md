@@ -31,6 +31,10 @@ The next test is to try to emit a standard 20m JS8/WSPR frequency - 14.078 MHz. 
 - updates for si5351_init? Ankit's gemini chat "Si5351 Clock Generator for MSPM0" had ideas on changes
 - what's radio_init supposed to be? Also gemini generated.
 
+## BSL 
+1. BSL shouldn’t matter
+2. Code won’t run after power cycling if we stay in debug mode, either flash at first or leave the debug mode before power cycling
+
 ## References
 
 1. Datasheet: https://cdn-shop.adafruit.com/datasheets/Si5351.pdf
