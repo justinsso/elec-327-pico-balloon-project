@@ -1,47 +1,39 @@
 # Si5351 Code Summary 
 ## BSL Fix Instructions
-Phase 1: The Diagnosis
-The core issue started when you added the Configuration NVM module to your SysConfig to disable the I2C SDA pin from triggering the Bootloader (BSL).
+Here is the complete, step-by-step summary of the battle you just fought (and won) against the MSPM0 NONMAIN security lockout. 
 
-The Problem: SysConfig generated the new boot settings, but the IDE was set to "Erase main memory only."
+This serves as a perfect reference guide for your picoballoon project in case you ever have to set up a new microcontroller from scratch!
 
-The Result: The IDE tried to write the new boot configuration over the old one without erasing it first. This corrupted the NONMAIN memory sector, causing a strict CRC checksum failure. The chip assumed it was under attack and permanently locked the main Cortex-M0+ CPU core, throwing the dreaded 0x0004110A diagnostic error.
+### Phase 1: The Diagnosis
+The core issue started when you added the **Configuration NVM** module to your SysConfig to disable the I2C SDA pin from triggering the Bootloader (BSL).
+* **The Problem:** SysConfig generated the new boot settings, but the IDE was set to "Erase main memory only." 
+* **The Result:** The IDE tried to write the new boot configuration over the old one without erasing it first. This corrupted the NONMAIN memory sector, causing a strict CRC checksum failure. The chip assumed it was under attack and permanently locked the main Cortex-M0+ CPU core, throwing the dreaded `0x0004110A` diagnostic error.
 
-Phase 2: The Factory Reset (Unbricking)
+### Phase 2: The Factory Reset (Unbricking)
 To bypass the locked CPU core, we had to communicate directly with the chip's underlying Debug Access Port (DAP) and trigger a hardware-level mass erase.
 
-Started a Project-less Debug Session: In the CCS Theia Explorer, you expanded the targetConfigs folder, right-clicked your MSPM0G3507.ccxml file, and selected Start Project-less Debug.
+1. **Started a Project-less Debug Session:** In the CCS Theia Explorer, you expanded the `targetConfigs` folder, right-clicked your `MSPM0G3507.ccxml` file, and selected **Start Project-less Debug**.
+2. **Revealed the Hidden DAP:** In the Run and Debug "THREADS" pane, you right-clicked the locked `CORTEX_M0P` core and selected **Show all cores**.
+3. **Connected to the DAP:** You right-clicked the newly revealed `CS_DAP_0` and selected **Connect**. It correctly showed a `HALTED` state.
+4. **Triggered the Mailbox Script:** From the far-right Script Commands panel, you executed the **MSPM0_FactoryReset_Manual** script. 
+5. **Hardware Reboot:** To force the chip to read the reset command in its mailbox, you pressed the physical **RST** button on the LaunchPad. The console confirmed the mass erase, wiping the corrupted NONMAIN sector clean. 
+6. **Terminated Session:** You clicked the red Stop button to disconnect.
 
-Revealed the Hidden DAP: In the Run and Debug "THREADS" pane, you right-clicked the locked CORTEX_M0P core and selected Show all cores.
-
-Connected to the DAP: You right-clicked the newly revealed CS_DAP_0 and selected Connect. It correctly showed a HALTED state.
-
-Triggered the Mailbox Script: From the far-right Script Commands panel, you executed the MSPM0_FactoryReset_Manual script.
-
-Hardware Reboot: To force the chip to read the reset command in its mailbox, you pressed the physical RST button on the LaunchPad. The console confirmed the mass erase, wiping the corrupted NONMAIN sector clean.
-
-Terminated Session: You clicked the red Stop button to disconnect.
-
-Phase 3: Fixing the Project Settings
+### Phase 3: Fixing the Project Settings
 With the chip wiped clean, we set up the IDE to properly write the new boot settings.
 
-SysConfig Setup: You ensured the Configuration NVM module was active and "Enable BSL Invoke Pin Check" was explicitly unchecked.
+1. **SysConfig Setup:** You ensured the **Configuration NVM** module was active and **"Enable BSL Invoke Pin Check"** was explicitly **unchecked**.
+2. **IDE Flash Settings:** You went to Project Properties -> **Debug** -> **Flash Settings** and changed the Erase Options to **Erase MAIN and NONMAIN memory**.
+3. **The First Flash:** You hit the debug/flash button. The IDE cleanly erased the empty memory and successfully wrote both your application code and the new NONMAIN boot policies.
 
-IDE Flash Settings: You went to Project Properties -> Debug -> Flash Settings and changed the Erase Options to Erase MAIN and NONMAIN memory.
-
-The First Flash: You hit the debug/flash button. The IDE cleanly erased the empty memory and successfully wrote both your application code and the new NONMAIN boot policies.
-
-Phase 4: The Relapse & Final Workflow Decision
+### Phase 4: The Relapse & Final Workflow Decision
 After the successful flash, you attempted to switch the IDE back to "Erase main memory only" as a safety precaution, which accidentally bricked the chip a second time.
 
-Why it happened: Because the SysConfig still contained the NVM configuration, the IDE tried to write NONMAIN data to the chip. Since it was instructed not to erase NONMAIN first, it caused a write-without-erase conflict, scrambling the memory and triggering the CRC lockdown again.
-
-The Fix: We performed the DAP Factory Reset (Phase 2) one more time to clear the scrambled memory.
-
-The Final Project Strategy: For this specific project—since it is the "golden image" going into a remote picoballoon that must boot reliably off a supercapacitor—we decided to permanently leave the flash setting on Erase MAIN and NONMAIN memory.
+* **Why it happened:** Because the SysConfig still contained the NVM configuration, the IDE tried to write NONMAIN data to the chip. Since it was instructed *not* to erase NONMAIN first, it caused a write-without-erase conflict, scrambling the memory and triggering the CRC lockdown again.
+* **The Fix:** We performed the DAP Factory Reset (Phase 2) one more time to clear the scrambled memory.
+* **The Final Project Strategy:** For this specific project—since it is the "golden image" going into a remote picoballoon that must boot reliably off a supercapacitor—we decided to permanently leave the flash setting on **Erase MAIN and NONMAIN memory**. 
 
 By leaving both the SysConfig NVM module intact and the Flash Settings configured to erase/write both memory regions, you ensure that every time you flash the board, it receives the exact, safe boot sequence required for your flight hardware!
-
 
 ## New/Updated Functions and Other changes
 - Using polling since the transmission runs very quickly anyway and the CPU processing an interrupt might end up causing more overhead than polling for such a short time
