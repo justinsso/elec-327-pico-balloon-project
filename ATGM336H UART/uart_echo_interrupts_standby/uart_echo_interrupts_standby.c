@@ -34,12 +34,20 @@
 #include "gps_uart.h"
 #include "gps_parse.h"
 
+/* ---------- DEBUG INSTRUMENTATION (remove once GPS is verified) --------- */
+/* Incremented inside UART_1 RX ISR; main loop prints it periodically.
+ * If this stays at 0 forever, no bytes are reaching PA9 -> wiring/J14
+ * problem. If it climbs but no [gga]/[rmc] lines appear, bytes ARE
+ * arriving but the parser is rejecting them (likely baud mismatch). */
+static volatile uint32_t g_uart1_bytes_seen = 0;
+/* ------------------------------------------------------------------------ */
+
 /* ----------------------- UART0 debug print helpers ---------------------- */
 
 /* Blocking single-byte transmit on UART_0 (debug backchannel). */
 static void debug_putc(char c)
 {
-    while (!DL_UART_Main_isTXFIFONotFull(UART_0_INST)) {
+    while (DL_UART_Main_isTXFIFOFull(UART_0_INST)) {
         /* spin */
     }
     DL_UART_Main_transmitData(UART_0_INST, (uint8_t)c);
@@ -97,13 +105,24 @@ int main(void)
                         GPIO_LEDS_USER_LED_1_PIN);
                     gps_fix_t fix;
                     gps_get_fix(&fix);
+                    /* TI compact printf has no %f. Print lat/lon as
+                     * scaled integers: degrees and 100000ths-of-degree. */
+                    long lat_scaled = (long)(fix.latitude_deg  * 100000.0);
+                    long lon_scaled = (long)(fix.longitude_deg * 100000.0);
+                    long spd_scaled = (long)(fix.speed_knots   * 10.0);
                     debug_printf(
-                        "[rmc] valid=%d  lat=%.5f  lon=%.5f  spd=%.1fkn  "
-                        "%02d:%02d:%02d  %02d/%02d/%04d\n",
+                        "[rmc] valid=%d  lat=%d.%05d  lon=%d.%05d  "
+                        "spd=%d.%dkn  %d:%d:%d  %d/%d/%d\n",
                         (int)fix.valid,
-                        (double)fix.latitude_deg,
-                        (double)fix.longitude_deg,
-                        (double)fix.speed_knots,
+                        (int)(lat_scaled / 100000),
+                        (int)(lat_scaled < 0 ? -lat_scaled % 100000
+                                             :  lat_scaled % 100000),
+                        (int)(lon_scaled / 100000),
+                        (int)(lon_scaled < 0 ? -lon_scaled % 100000
+                                             :  lon_scaled % 100000),
+                        (int)(spd_scaled / 10),
+                        (int)(spd_scaled < 0 ? -spd_scaled % 10
+                                             :  spd_scaled % 10),
                         fix.hours, fix.minutes, fix.seconds,
                         fix.day, fix.month, fix.year);
                     break;
@@ -111,11 +130,14 @@ int main(void)
                 case GPS_PARSE_OK_GGA: {
                     gps_fix_t fix;
                     gps_get_fix(&fix);
+                    long alt_scaled = (long)(fix.altitude_m * 10.0);
                     debug_printf(
-                        "[gga] q=%d  sats=%d  alt=%.1fm\n",
+                        "[gga] q=%d  sats=%d  alt=%d.%dm\n",
                         fix.fix_quality,
                         fix.satellites_tracked,
-                        (double)fix.altitude_m);
+                        (int)(alt_scaled / 10),
+                        (int)(alt_scaled < 0 ? -alt_scaled % 10
+                                             :  alt_scaled % 10));
                     break;
                 }
                 case GPS_PARSE_BAD:
@@ -123,22 +145,37 @@ int main(void)
                     break;
                 case GPS_PARSE_IGNORED:
                 default:
-                    /* Comment this out if you want quieter logs. */
-                    debug_printf("[skip] %s\n", line);
+                    /* Suppressed: too verbose at 9600 baud and causes
+                     * line-buffer overflow on the GPS side. Re-enable
+                     * if you want to see every NMEA sentence. */
+                    /* debug_printf("[skip] %s\n", line); */
                     break;
                 }
 
                 uint32_t ovf = gps_uart_overflow_count();
                 static uint32_t s_last_ovf = 0;
                 if (ovf != s_last_ovf) {
-                    debug_printf("[warn] line overflow count = %lu\n",
-                                 (unsigned long)ovf);
+                    debug_printf("[warn] line overflow count = %d\n",
+                                 (int)ovf);
                     s_last_ovf = ovf;
                 }
             }
         } else {
-            /* Idle until the next byte wakes us. */
-            __WFI();
+            /* DEBUG: while idle, periodically print the UART_1 byte counter
+             * so we can see whether bytes are arriving at all. Replace with
+             * __WFI() once the GPS path is verified. */
+            static uint32_t s_idle_spin = 0;
+            static uint32_t s_last_count_printed = 0xFFFFFFFFu;
+            s_idle_spin++;
+            if (s_idle_spin >= 2000000u) {  /* ~a second or two of spin */
+                s_idle_spin = 0;
+                uint32_t cur = g_uart1_bytes_seen;
+                if (cur != s_last_count_printed) {
+                    debug_printf("[diag] uart1_bytes_seen = %d\n",
+                                 (int)cur);
+                    s_last_count_printed = cur;
+                }
+            }
         }
     }
 }
@@ -148,9 +185,15 @@ int main(void)
 void UART_1_INST_IRQHandler(void)
 {
     switch (DL_UART_Main_getPendingInterrupt(UART_1_INST)) {
-    case DL_UART_MAIN_IIDX_RX:
-        gps_uart_feed_byte(DL_UART_Main_receiveData(UART_1_INST));
+    case DL_UART_MAIN_IIDX_RX: {
+        uint8_t b = DL_UART_Main_receiveData(UART_1_INST);
+        /* DEBUG: every received byte tickles LED1 + bumps the counter.
+         * Comment out the next two lines once the GPS path is verified. */
+        g_uart1_bytes_seen++;
+        DL_GPIO_togglePins(GPIO_LEDS_PORT, GPIO_LEDS_USER_LED_1_PIN);
+        gps_uart_feed_byte(b);
         break;
+    }
     default:
         break;
     }
