@@ -30,6 +30,8 @@
  * EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+/*
+
 #include "ti_msp_dl_config.h"
 
 volatile bool gCheckADC;
@@ -44,7 +46,7 @@ int main(void)
 
     gCheckADC = false;
 
-    /* Confirm VREF has settled before triggering ADC12 conversion */
+    // Confirm VREF has settled before triggering ADC12 conversion 
     while (DL_VREF_CTL1_READY_NOTRDY == DL_VREF_getStatus(VREF))
         ;
 
@@ -77,3 +79,4 @@ void ADC12_0_INST_IRQHandler(void)
             break;
     }
 }
+*/

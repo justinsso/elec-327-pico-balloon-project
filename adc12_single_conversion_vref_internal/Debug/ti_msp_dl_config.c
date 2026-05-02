@@ -50,7 +50,7 @@ SYSCONFIG_WEAK void SYSCFG_DL_init(void)
     SYSCFG_DL_GPIO_init();
     /* Module-Specific Initializations*/
     SYSCFG_DL_SYSCTL_init();
-    SYSCFG_DL_ADC12_0_init();
+    SYSCFG_DL_ADC12_1_init();
     SYSCFG_DL_VREF_init();
 }
 
@@ -58,12 +58,12 @@ SYSCONFIG_WEAK void SYSCFG_DL_initPower(void)
 {
     DL_GPIO_reset(GPIOA);
     DL_GPIO_reset(GPIOB);
-    DL_ADC12_reset(ADC12_0_INST);
+    DL_ADC12_reset(ADC12_1_INST);
     DL_VREF_reset(VREF);
 
     DL_GPIO_enablePower(GPIOA);
     DL_GPIO_enablePower(GPIOB);
-    DL_ADC12_enablePower(ADC12_0_INST);
+    DL_ADC12_enablePower(ADC12_1_INST);
     DL_VREF_enablePower(VREF);
     delay_cycles(POWER_STARTUP_DELAY);
 }
@@ -71,10 +71,10 @@ SYSCONFIG_WEAK void SYSCFG_DL_initPower(void)
 SYSCONFIG_WEAK void SYSCFG_DL_GPIO_init(void)
 {
 
-    DL_GPIO_initDigitalOutput(GPIO_LEDS_USER_LED_1_IOMUX);
+    DL_GPIO_initDigitalOutput(GPIO_CAP_MON_EN_IOMUX);
 
-    DL_GPIO_setPins(GPIO_LEDS_PORT, GPIO_LEDS_USER_LED_1_PIN);
-    DL_GPIO_enableOutput(GPIO_LEDS_PORT, GPIO_LEDS_USER_LED_1_PIN);
+    DL_GPIO_setPins(GPIO_PORT, GPIO_CAP_MON_EN_PIN);
+    DL_GPIO_enableOutput(GPIO_PORT, GPIO_CAP_MON_EN_PIN);
 
 }
 
@@ -95,24 +95,29 @@ SYSCONFIG_WEAK void SYSCFG_DL_SYSCTL_init(void)
 }
 
 
-/* ADC12_0 Initialization */
-static const DL_ADC12_ClockConfig gADC12_0ClockConfig = {
+/* ADC12_1 Initialization */
+static const DL_ADC12_ClockConfig gADC12_1ClockConfig = {
     .clockSel       = DL_ADC12_CLOCK_ULPCLK,
-    .divideRatio    = DL_ADC12_CLOCK_DIVIDE_8,
+    .divideRatio    = DL_ADC12_CLOCK_DIVIDE_1,
     .freqRange      = DL_ADC12_CLOCK_FREQ_RANGE_24_TO_32,
 };
-SYSCONFIG_WEAK void SYSCFG_DL_ADC12_0_init(void)
+SYSCONFIG_WEAK void SYSCFG_DL_ADC12_1_init(void)
 {
-    DL_ADC12_setClockConfig(ADC12_0_INST, (DL_ADC12_ClockConfig *) &gADC12_0ClockConfig);
-    DL_ADC12_configConversionMem(ADC12_0_INST, ADC12_0_ADCMEM_0,
-        DL_ADC12_INPUT_CHAN_2, DL_ADC12_REFERENCE_VOLTAGE_INTREF, DL_ADC12_SAMPLE_TIMER_SOURCE_SCOMP0, DL_ADC12_AVERAGING_MODE_DISABLED,
+    DL_ADC12_setClockConfig(ADC12_1_INST, (DL_ADC12_ClockConfig *) &gADC12_1ClockConfig);
+    DL_ADC12_initSingleSample(ADC12_1_INST,
+        DL_ADC12_REPEAT_MODE_ENABLED, DL_ADC12_SAMPLING_SOURCE_AUTO, DL_ADC12_TRIG_SRC_SOFTWARE,
+        DL_ADC12_SAMP_CONV_RES_12_BIT, DL_ADC12_SAMP_CONV_DATA_FORMAT_UNSIGNED);
+    DL_ADC12_configConversionMem(ADC12_1_INST, ADC12_1_ADCMEM_0,
+        DL_ADC12_INPUT_CHAN_0, DL_ADC12_REFERENCE_VOLTAGE_VDDA, DL_ADC12_SAMPLE_TIMER_SOURCE_SCOMP0, DL_ADC12_AVERAGING_MODE_DISABLED,
         DL_ADC12_BURN_OUT_SOURCE_DISABLED, DL_ADC12_TRIGGER_MODE_AUTO_NEXT, DL_ADC12_WINDOWS_COMP_MODE_DISABLED);
-    DL_ADC12_setPowerDownMode(ADC12_0_INST,DL_ADC12_POWER_DOWN_MODE_MANUAL);
-    DL_ADC12_setSampleTime0(ADC12_0_INST,500);
+    DL_ADC12_configConversionMem(ADC12_1_INST, ADC12_1_ADCMEM_1,
+        DL_ADC12_INPUT_CHAN_1, DL_ADC12_REFERENCE_VOLTAGE_VDDA, DL_ADC12_SAMPLE_TIMER_SOURCE_SCOMP0, DL_ADC12_AVERAGING_MODE_DISABLED,
+        DL_ADC12_BURN_OUT_SOURCE_DISABLED, DL_ADC12_TRIGGER_MODE_AUTO_NEXT, DL_ADC12_WINDOWS_COMP_MODE_DISABLED);
+    DL_ADC12_setSampleTime0(ADC12_1_INST,2);
     /* Enable ADC12 interrupt */
-    DL_ADC12_clearInterruptStatus(ADC12_0_INST,(DL_ADC12_INTERRUPT_MEM0_RESULT_LOADED));
-    DL_ADC12_enableInterrupt(ADC12_0_INST,(DL_ADC12_INTERRUPT_MEM0_RESULT_LOADED));
-    DL_ADC12_enableConversions(ADC12_0_INST);
+    DL_ADC12_clearInterruptStatus(ADC12_1_INST,(DL_ADC12_INTERRUPT_MEM0_RESULT_LOADED));
+    DL_ADC12_enableInterrupt(ADC12_1_INST,(DL_ADC12_INTERRUPT_MEM0_RESULT_LOADED));
+    DL_ADC12_enableConversions(ADC12_1_INST);
 }
 
 
@@ -122,7 +127,7 @@ static const DL_VREF_ClockConfig gVREFClockConfig = {
 };
 static const DL_VREF_Config gVREFConfig = {
     .vrefEnable     = DL_VREF_ENABLE_ENABLE,
-    .bufConfig      = DL_VREF_BUFCONFIG_OUTPUT_2_5V,
+    .bufConfig      = DL_VREF_BUFCONFIG_OUTPUT_1_4V,
     .shModeEnable   = DL_VREF_SHMODE_DISABLE,
     .holdCycleCount = DL_VREF_HOLD_MIN,
     .shCycleCount   = DL_VREF_SH_MIN,

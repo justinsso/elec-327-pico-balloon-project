@@ -79,31 +79,38 @@ extern "C" {
 
 
 
-/* Defines for ADC12_0 */
-#define ADC12_0_INST                                                        ADC0
-#define ADC12_0_INST_IRQHandler                                  ADC0_IRQHandler
-#define ADC12_0_INST_INT_IRQN                                    (ADC0_INT_IRQn)
-#define ADC12_0_ADCMEM_0                                      DL_ADC12_MEM_IDX_0
-#define ADC12_0_ADCMEM_0_REF                   DL_ADC12_REFERENCE_VOLTAGE_INTREF
-#define ADC12_0_ADCMEM_0_REF_VOLTAGE_V                                      2.50
-#define GPIO_ADC12_0_C2_PORT                                               GPIOA
-#define GPIO_ADC12_0_C2_PIN                                       DL_GPIO_PIN_25
-#define GPIO_ADC12_0_IOMUX_C2                                    (IOMUX_PINCM55)
-#define GPIO_ADC12_0_IOMUX_C2_FUNC                (IOMUX_PINCM55_PF_UNCONNECTED)
+/* Defines for ADC12_1 */
+#define ADC12_1_INST                                                        ADC1
+#define ADC12_1_INST_IRQHandler                                  ADC1_IRQHandler
+#define ADC12_1_INST_INT_IRQN                                    (ADC1_INT_IRQn)
+#define ADC12_1_ADCMEM_0                                      DL_ADC12_MEM_IDX_0
+#define ADC12_1_ADCMEM_0_REF                     DL_ADC12_REFERENCE_VOLTAGE_VDDA
+#define ADC12_1_ADCMEM_0_REF_VOLTAGE_V                                       3.3
+#define ADC12_1_ADCMEM_1                                      DL_ADC12_MEM_IDX_1
+#define ADC12_1_ADCMEM_1_REF                     DL_ADC12_REFERENCE_VOLTAGE_VDDA
+#define ADC12_1_ADCMEM_1_REF_VOLTAGE_V                                       3.3
+#define GPIO_ADC12_1_C0_PORT                                               GPIOA
+#define GPIO_ADC12_1_C0_PIN                                       DL_GPIO_PIN_15
+#define GPIO_ADC12_1_IOMUX_C0                                    (IOMUX_PINCM37)
+#define GPIO_ADC12_1_IOMUX_C0_FUNC                (IOMUX_PINCM37_PF_UNCONNECTED)
+#define GPIO_ADC12_1_C1_PORT                                               GPIOA
+#define GPIO_ADC12_1_C1_PIN                                       DL_GPIO_PIN_16
+#define GPIO_ADC12_1_IOMUX_C1                                    (IOMUX_PINCM38)
+#define GPIO_ADC12_1_IOMUX_C1_FUNC                (IOMUX_PINCM38_PF_UNCONNECTED)
 
 
 /* Defines for VREF */
-#define VREF_VOLTAGE_MV                                                     2500
+#define VREF_VOLTAGE_MV                                                     1400
 
 
 
 
-/* Port definition for Pin Group GPIO_LEDS */
-#define GPIO_LEDS_PORT                                                   (GPIOA)
+/* Port definition for Pin Group GPIO */
+#define GPIO_PORT                                                        (GPIOA)
 
-/* Defines for USER_LED_1: GPIOA.0 with pinCMx 1 on package pin 33 */
-#define GPIO_LEDS_USER_LED_1_PIN                                 (DL_GPIO_PIN_0)
-#define GPIO_LEDS_USER_LED_1_IOMUX                                (IOMUX_PINCM1)
+/* Defines for CAP_MON_EN: GPIOA.0 with pinCMx 1 on package pin 33 */
+#define GPIO_CAP_MON_EN_PIN                                      (DL_GPIO_PIN_0)
+#define GPIO_CAP_MON_EN_IOMUX                                     (IOMUX_PINCM1)
 
 
 /* clang-format on */
@@ -112,7 +119,7 @@ void SYSCFG_DL_init(void);
 void SYSCFG_DL_initPower(void);
 void SYSCFG_DL_GPIO_init(void);
 void SYSCFG_DL_SYSCTL_init(void);
-void SYSCFG_DL_ADC12_0_init(void);
+void SYSCFG_DL_ADC12_1_init(void);
 void SYSCFG_DL_VREF_init(void);
 
 

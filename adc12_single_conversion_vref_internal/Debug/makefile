@@ -13,6 +13,7 @@ ORDERED_OBJS += \
 "./adc12_single_conversion_vref_internal.o" \
 "./ti_msp_dl_config.o" \
 "./startup_mspm0g350x_ticlang.o" \
+"./adc_main.o" \
 $(GEN_CMDS__FLAG) \
 -Wl,-ldevice.cmd.genlibs \
 -Wl,-llibc.a \
@@ -137,8 +138,8 @@ adc12_single_conversion_vref_internal.out: $(OBJS) $(GEN_CMDS)
 # Other Targets
 clean:
 	-$(RM) $(GEN_MISC_FILES__QUOTED)$(GEN_FILES__QUOTED)$(EXE_OUTPUTS__QUOTED)
-	-$(RM) "adc12_single_conversion_vref_internal.o" "ti_msp_dl_config.o" "startup_mspm0g350x_ticlang.o" 
-	-$(RM) "adc12_single_conversion_vref_internal.d" "ti_msp_dl_config.d" "startup_mspm0g350x_ticlang.d" 
+	-$(RM) "adc12_single_conversion_vref_internal.o" "ti_msp_dl_config.o" "startup_mspm0g350x_ticlang.o" "adc_main.o" 
+	-$(RM) "adc12_single_conversion_vref_internal.d" "ti_msp_dl_config.d" "startup_mspm0g350x_ticlang.d" "adc_main.d" 
 	-@echo 'Finished clean'
 	-@echo ' '
 
