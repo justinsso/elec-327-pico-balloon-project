@@ -34,13 +34,13 @@ ADC121.peripheral.$assign                = "ADC1";
 ADC121.adcPin1Config.$name               = "ti_driverlib_gpio_GPIOPinGeneric0";
 
 
-GPIO1.$name                          = "GPIO_LEDS";
 GPIO1.port                           = "PORTA";
 GPIO1.portSegment                    = "Lower";
-GPIO1.associatedPins[0].$name        = "USER_LED_1";
+GPIO1.$name                          = "GPIO";
 GPIO1.associatedPins[0].assignedPin  = "0";
 GPIO1.associatedPins[0].initialValue = "SET";
-GPIO1.associatedPins[0].pin.$assign  = "PA0";
+GPIO1.associatedPins[0].$name        = "CAP_MON_EN";
+GPIO1.associatedPins[0].ioStructure  = "OD";
 
 SYSCTL.forceDefaultClkConfig = true;
 SYSCTL.clockTreeEn           = true;
@@ -56,8 +56,9 @@ VREF.vrefPosPinConfig.$name        = "ti_driverlib_gpio_GPIOPinGeneric1";
  * version of the tool will not impact the pinmux you originally saw.  These lines can be completely deleted in order to
  * re-solve from scratch.
  */
-ADC121.peripheral.adcPin0.$suggestSolution = "PA15";
-ADC121.peripheral.adcPin1.$suggestSolution = "PA16";
-Board.peripheral.$suggestSolution          = "DEBUGSS";
-Board.peripheral.swclkPin.$suggestSolution = "PA20";
-Board.peripheral.swdioPin.$suggestSolution = "PA19";
+ADC121.peripheral.adcPin0.$suggestSolution   = "PA15";
+ADC121.peripheral.adcPin1.$suggestSolution   = "PA16";
+Board.peripheral.$suggestSolution            = "DEBUGSS";
+Board.peripheral.swclkPin.$suggestSolution   = "PA20";
+Board.peripheral.swdioPin.$suggestSolution   = "PA19";
+GPIO1.associatedPins[0].pin.$suggestSolution = "PA0";

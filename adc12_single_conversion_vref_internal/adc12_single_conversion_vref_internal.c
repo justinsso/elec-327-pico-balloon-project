@@ -57,8 +57,8 @@ int main(void)
 
         adcResult = DL_ADC12_getMemResult(ADC12_0_INST, DL_ADC12_MEM_IDX_0);
 
-        if (adcResult < 0x7ff) { // I changed to less than cuz greater than wouldn't turn on w/o applied V+
-            DL_GPIO_clearPins(GPIO_LEDS_PORT, GPIO_LEDS_USER_LED_1_PIN); // turns on LED 1 - active low with PA0 output
+        if (adcResult < 0x7ff) { 
+            DL_GPIO_clearPins(GPIO_LEDS_PORT, GPIO_LEDS_USER_LED_1_PIN); 
         } else {
             DL_GPIO_setPins(GPIO_LEDS_PORT, GPIO_LEDS_USER_LED_1_PIN);
         }
