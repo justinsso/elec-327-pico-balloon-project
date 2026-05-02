@@ -1,0 +1,141 @@
+/**
+ * These arguments were used when this file was generated. They will be automatically applied on subsequent loads
+ * via the GUI or CLI. Run CLI with '--help' for additional information on how to override these arguments.
+ * @cliArgs --device "MSPM0G350X" --part "Default" --package "LQFP-64(PM)" --product "mspm0_sdk@2.10.00.04"
+ * @v2CliArgs --device "MSPM0G3507" --package "LQFP-64(PM)" --product "mspm0_sdk@2.10.00.04"
+ * @versions {"tool":"1.26.2+4477"}
+ *
+ * ---------------------------------------------------------------------------
+ * Pico balloon master SysConfig
+ * ---------------------------------------------------------------------------
+ * Combines the peripheral setup from the two subsystem prototypes:
+ *   - ATGM336H UART/uart_echo_interrupts_standby/uart_echo_interrupts_standby.syscfg
+ *       -> GPIO LEDs, UART_0 (debug, LFCLK-clocked), UART_1 (GPS), STANDBY0
+ *   - si5351_I2C_CCS/si5351.syscfg
+ *       -> I2C (Si5351), NONMAIN, EXHFMUX = external HF crystal
+ *
+ * Pin map (MSPM0G3507, LQFP-64):
+ *   PA0   -> USER_LED_1   (GPIO output, init SET)
+ *   PA8   -> UART_1 TX    (GPS - to ATGM336H RX)
+ *   PA9   -> UART_1 RX    (GPS - from ATGM336H TX)
+ *   PA10  -> UART_0 TX    (debug printf, LFCLK-clocked for STANDBY wake)
+ *   PA11  -> UART_0 RX    (debug)
+ *   PA15  -> USER_TEST    (GPIO output, init SET)
+ *   PA17  -> I2C SCL      (Si5351)
+ *   PA18  -> I2C SDA      (Si5351)
+ *   PA19  -> SWDIO        (debug probe)
+ *   PA20  -> SWCLK        (debug probe)
+ *
+ * ADC pins are NOT yet allocated here -- waiting on teammate's ADC branch.
+ * When that lands, add an ADC instance and assign pins that don't collide
+ * with anything above.
+ * ---------------------------------------------------------------------------
+ */
+
+/**
+ * Import the modules used in this configuration.
+ */
+const GPIO    = scripting.addModule("/ti/driverlib/GPIO", {}, false);
+const GPIO1   = GPIO.addInstance();
+const I2C     = scripting.addModule("/ti/driverlib/I2C", {}, false);
+const I2C1    = I2C.addInstance();
+const NONMAIN = scripting.addModule("/ti/driverlib/NONMAIN");
+const UART    = scripting.addModule("/ti/driverlib/UART", {}, false);
+const UART1   = UART.addInstance();
+const UART2   = UART.addInstance();
+
+/**
+ * Write custom configuration values to the imported modules.
+ */
+
+/* ---------- Clock tree -------------------------------------------------- */
+/* Si5351 needs a stable reference; route the external HF crystal through
+ * EXHFMUX so HFXT/HFCLK is available. */
+const mux4       = system.clockTree["EXHFMUX"];
+mux4.inputSelect = "EXHFMUX_XTAL";
+
+/* ---------- GPIO LEDs / test pins --------------------------------------- */
+GPIO1.$name                          = "GPIO_LEDS";
+GPIO1.port                           = "PORTA";
+GPIO1.associatedPins.create(2);
+GPIO1.associatedPins[0].$name        = "USER_LED_1";
+GPIO1.associatedPins[0].assignedPort = "PORTA";
+GPIO1.associatedPins[0].initialValue = "SET";
+GPIO1.associatedPins[0].assignedPin  = "0";
+GPIO1.associatedPins[0].pin.$assign  = "PA0";
+GPIO1.associatedPins[1].$name        = "USER_TEST";
+GPIO1.associatedPins[1].assignedPort = "PORTA";
+GPIO1.associatedPins[1].assignedPin  = "15";
+GPIO1.associatedPins[1].initialValue = "SET";
+
+/* ---------- Board (debug pins, drive unused pins low) ------------------- */
+const Board                       = scripting.addModule("/ti/driverlib/Board", {}, false);
+Board.configureUnused             = true;
+Board.peripheral.$assign          = "DEBUGSS";
+Board.peripheral.swclkPin.$assign = "PA20";
+Board.peripheral.swdioPin.$assign = "PA19";
+
+/* ---------- SYSCTL (low-power flight policy) ---------------------------- */
+const SYSCTL                 = scripting.addModule("/ti/driverlib/SYSCTL", {}, false);
+SYSCTL.powerPolicy           = "STANDBY0";
+SYSCTL.forceDefaultClkConfig = true;
+SYSCTL.clockTreeEn           = true;
+
+/* ---------- NONMAIN (flash NONMAIN sector config) ----------------------- */
+NONMAIN.nonmainWarning    = true;
+NONMAIN.bslInvokePinCheck = false;
+
+/* ---------- UART_0 : debug backchannel (PA10/PA11, LFCLK) --------------- *
+ * LFCLK clocking is intentional -- it lets this UART operate (and wake the
+ * MCU) in STANDBY0. ovsRate=3 + LFCLK gives ~9600 baud out of 32768 Hz.   */
+UART1.$name                    = "UART_0";
+UART1.rxFifoThreshold          = "DL_UART_RX_FIFO_LEVEL_ONE_ENTRY";
+UART1.enableDMARX              = false;
+UART1.enableDMATX              = false;
+UART1.uartClkSrc               = "LFCLK";
+UART1.ovsRate                  = "3";
+UART1.enabledInterrupts        = ["RX"];
+UART1.peripheral.$assign       = "UART0";
+UART1.peripheral.rxPin.$assign = "PA11";
+UART1.peripheral.txPin.$assign = "PA10";
+UART1.txPinConfig.$name        = "ti_driverlib_gpio_GPIOPinGeneric0";
+UART1.rxPinConfig.$name        = "ti_driverlib_gpio_GPIOPinGeneric1";
+
+/* ---------- UART_1 : ATGM336H GPS module (PA8/PA9) ---------------------- *
+ * Default clocking; FIFO + RX interrupt enabled. NMEA framing is handled
+ * in software by minmea after gps_uart line-buffers each sentence. */
+UART2.$name                    = "UART_1";
+UART2.enableFIFO               = true;
+UART2.rxFifoThreshold          = "DL_UART_RX_FIFO_LEVEL_ONE_ENTRY";
+UART2.enabledInterrupts        = ["RX"];
+UART2.peripheral.$assign       = "UART1";
+UART2.peripheral.rxPin.$assign = "PA9";
+UART2.peripheral.txPin.$assign = "PA8";
+UART2.txPinConfig.$name        = "ti_driverlib_gpio_GPIOPinGeneric2";
+UART2.rxPinConfig.$name        = "ti_driverlib_gpio_GPIOPinGeneric3";
+
+/* ---------- I2C : Si5351 clock generator (PA17 SCL, PA18 SDA) ----------- */
+I2C1.$name                             = "I2C";
+I2C1.basicEnableController             = true;
+I2C1.basicControllerBusSpeed           = 400000;
+I2C1.advControllerTXFIFOTRIG           = "BYTES_1";
+I2C1.advAnalogGlitchFilter             = "DISABLED";
+I2C1.peripheral.$assign                = "I2C1";
+I2C1.peripheral.sdaPin.$assign         = "PA18";
+I2C1.peripheral.sclPin.$assign         = "PA17";
+I2C1.sdaPinConfig.$name                = "ti_driverlib_gpio_GPIOPinGeneric4";
+I2C1.sdaPinConfig.hideOutputInversion  = scripting.forceWrite(false);
+I2C1.sdaPinConfig.onlyInternalResistor = scripting.forceWrite(false);
+I2C1.sdaPinConfig.passedPeripheralType = scripting.forceWrite("Digital");
+I2C1.sdaPinConfig.enableConfig         = true;
+I2C1.sclPinConfig.$name                = "ti_driverlib_gpio_GPIOPinGeneric5";
+I2C1.sclPinConfig.hideOutputInversion  = scripting.forceWrite(false);
+I2C1.sclPinConfig.onlyInternalResistor = scripting.forceWrite(false);
+I2C1.sclPinConfig.passedPeripheralType = scripting.forceWrite("Digital");
+
+/**
+ * Pinmux solution for unlocked pins/peripherals. This ensures that minor changes to the automatic solver in a future
+ * version of the tool will not impact the pinmux you originally saw.  These lines can be completely deleted in order to
+ * re-solve from scratch.
+ */
+GPIO1.associatedPins[1].pin.$suggestSolution = "PA15";
