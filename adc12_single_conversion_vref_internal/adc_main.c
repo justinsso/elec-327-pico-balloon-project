@@ -16,18 +16,17 @@ int main(void)
     // 1. Wait for the 1.4V Internal VREF to stabilize before doing anything
     while (DL_VREF_CTL1_READY_NOTRDY == DL_VREF_getStatus(VREF));
     
-    float current_solar_v = 0.0f;
-    printf("%f", current_solar_v); 
+    volatile float current_solar_v = 1.0f;
 
-    /*
+    
     while (1) {
         
         // Read the voltages
-        float current_solar_v = read_solar_voltage();
-        float current_cap_v = read_supercap_voltage();
+        current_solar_v = read_solar_voltage();
+        // float current_cap_v = read_supercap_voltage();
         delay_cycles(320000);
     }
-    */
+    
 }
 
 float read_solar_voltage(void)
