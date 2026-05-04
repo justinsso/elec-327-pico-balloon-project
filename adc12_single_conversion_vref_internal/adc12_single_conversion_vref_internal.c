@@ -59,7 +59,7 @@ int main(void)
 
         adcResult = DL_ADC12_getMemResult(ADC12_0_INST, DL_ADC12_MEM_IDX_0);
 
-        if (adcResult < 0x7ff) { 
+        if (adcResult > 0x7ff) { // changed to < 0x7ff, LED turned on correctly, but didn't try applying V(needs above 1/2 * VRef)
             DL_GPIO_clearPins(GPIO_LEDS_PORT, GPIO_LEDS_USER_LED_1_PIN); 
         } else {
             DL_GPIO_setPins(GPIO_LEDS_PORT, GPIO_LEDS_USER_LED_1_PIN);
