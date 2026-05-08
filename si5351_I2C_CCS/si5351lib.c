@@ -58,10 +58,6 @@ uint8_t si5351_read_reg(uint8_t reg){
     
     return dat_out;
   }
-    
-    
-
-
 
 void si5351_write_sub_reg(uint8_t reg, uint8_t data, uint8_t b, uint8_t a, bool skipread){ 
     uint8_t bitlen = b-a+1;
@@ -170,9 +166,6 @@ void si5351_set_pll(enum PLL_SELECT pll, uint32_t a, uint32_t b, uint32_t c){
       P2_mid,
       P2_low,
     };
-    
-    // Old Pico Code: i2c_write_blocking(i2c0, ADDR, databuf, 9, false);
-    // TODO: TEST TI Driverlib block I2C Write (9 bytes)
 
     // polling block for 9 bytes
     uint32_t bytesSent = 0;
@@ -199,7 +192,6 @@ void si5351_set_pll(enum PLL_SELECT pll, uint32_t a, uint32_t b, uint32_t c){
     
 }
 
-// May change due to using 2 pins for output, not just 1 - see top comments
 void si5351_set_div(uint8_t msynth_num, uint32_t a, uint32_t b, uint32_t c){ 
     //set MSx_INT=1 when int_mode is true
     //int mode can't be used with phase offset
