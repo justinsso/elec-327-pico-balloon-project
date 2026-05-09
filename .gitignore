@@ -1,3 +1,23 @@
+# --- Build Artifacts ---
+# Exclude the folders where binary output (hex, out) and object files are stored.
+# Common defaults are Debug/ and Release/, but you may have custom configurations.
+[Dd]ebug/
+[Rr]elease/
+*.out
+*.map
+*.obj
+
+# --- Local User Settings ---
+# These contain absolute paths or local workspace preferences that shouldn't be shared.
+.settings/
+.launches/
+.metadata/
+
+# --- CCS Specific ---
+# Temporary files generated during the build process
+.config/
+Debug_RAM/
+
 # For PCBs designed using KiCad: https://www.kicad.org/
 # Format documentation: https://kicad.org/help/file-formats/
 
@@ -35,6 +55,9 @@ fp-info-cache
 
 # Archived Backups (KiCad 6.0)
 **/*-backups/*.zip
+
+# Local git-based history (KiCad 9.0+)
+.history
 
 # Local project settings
 *.kicad_prl

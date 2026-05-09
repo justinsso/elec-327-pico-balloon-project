@@ -1,4 +1,3 @@
-"./adc12_single_conversion_vref_internal.o"
 "./ti_msp_dl_config.o"
 "./startup_mspm0g350x_ticlang.o"
 "./adc_main.o"

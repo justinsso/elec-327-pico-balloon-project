@@ -4,13 +4,12 @@
 
 SHELL = cmd.exe
 
-CG_TOOL_ROOT := C:/Users/ringa/ti/ccs2041/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS
+CG_TOOL_ROOT := C:/ti/ccs2041/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS
 
 GEN_OPTS__FLAG := @"./device.opt" 
 GEN_CMDS__FLAG := -Wl,-l"./device_linker.cmd" 
 
 ORDERED_OBJS += \
-"./adc12_single_conversion_vref_internal.o" \
 "./ti_msp_dl_config.o" \
 "./startup_mspm0g350x_ticlang.o" \
 "./adc_main.o" \
@@ -131,15 +130,15 @@ all: $(OBJS) $(GEN_CMDS)
 adc12_single_conversion_vref_internal.out: $(OBJS) $(GEN_CMDS)
 	@echo 'Building target: "$@"'
 	@echo 'Invoking: Arm Linker'
-	"C:/Users/ringa/ti/ccs2041/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/bin/tiarmclang.exe" @"device.opt"  -march=thumbv6m -mcpu=cortex-m0plus -mfloat-abi=soft -mlittle-endian -mthumb -O2 -gdwarf-3 -Wall -Wl,-m"adc12_single_conversion_vref_internal.map" -Wl,-i"C:/TI/mspm0_sdk_2_10_00_04/source" -Wl,-i"C:/Users/ringa/elec-327-pico-balloon-project/adc12_single_conversion_vref_internal" -Wl,-i"C:/Users/ringa/elec-327-pico-balloon-project/adc12_single_conversion_vref_internal/Debug/syscfg" -Wl,-i"C:/Users/ringa/ti/ccs2041/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/lib" -Wl,--diag_wrap=off -Wl,--display_error_number -Wl,--warn_sections -Wl,--xml_link_info="adc12_single_conversion_vref_internal_linkInfo.xml" -Wl,--rom_model -o "adc12_single_conversion_vref_internal.out" $(ORDERED_OBJS)
+	"C:/ti/ccs2041/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/bin/tiarmclang.exe" @"device.opt"  -march=thumbv6m -mcpu=cortex-m0plus -mfloat-abi=soft -mlittle-endian -mthumb -O2 -gdwarf-3 -Wall -Wl,-m"adc12_single_conversion_vref_internal.map" -Wl,-i"C:/ti/mspm0_sdk_2_10_00_04/source" -Wl,-i"D:/Projects/elec-327-pico-balloon-project/adc12_single_conversion_vref_internal" -Wl,-i"D:/Projects/elec-327-pico-balloon-project/adc12_single_conversion_vref_internal/Debug/syscfg" -Wl,-i"C:/ti/ccs2041/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/lib" -Wl,--diag_wrap=off -Wl,--display_error_number -Wl,--warn_sections -Wl,--xml_link_info="adc12_single_conversion_vref_internal_linkInfo.xml" -Wl,--rom_model -o "adc12_single_conversion_vref_internal.out" $(ORDERED_OBJS)
 	@echo 'Finished building target: "$@"'
 	@echo ' '
 
 # Other Targets
 clean:
 	-$(RM) $(GEN_MISC_FILES__QUOTED)$(GEN_FILES__QUOTED)$(EXE_OUTPUTS__QUOTED)
-	-$(RM) "adc12_single_conversion_vref_internal.o" "ti_msp_dl_config.o" "startup_mspm0g350x_ticlang.o" "adc_main.o" 
-	-$(RM) "adc12_single_conversion_vref_internal.d" "ti_msp_dl_config.d" "startup_mspm0g350x_ticlang.d" "adc_main.d" 
+	-$(RM) "ti_msp_dl_config.o" "startup_mspm0g350x_ticlang.o" "adc_main.o" 
+	-$(RM) "ti_msp_dl_config.d" "startup_mspm0g350x_ticlang.d" "adc_main.d" 
 	-@echo 'Finished clean'
 	-@echo ' '
 
