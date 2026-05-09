@@ -7,9 +7,8 @@ environment, and transmit position and telemetry over **WSPR** and **JS8Call** o
 the 20 m amateur band — where a global network of receivers logs the signal and
 reports it to public databases like [WSPRnet](https://www.wsprnet.org).
 
-> **Project website:** _coming soon_ — will be hosted at
+> **Project website:** —
 > `https://justinsso.github.io/elec-327-pico-balloon-project/`
-> once the `docs/` directory is published via GitHub Pages.
 
 ## Team
 
