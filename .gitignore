@@ -5,6 +5,9 @@
 [Rr]elease/
 *.out
 *.map
+*.d
+*.o
+*.out
 *.obj
 
 # --- Local User Settings ---
@@ -12,6 +15,7 @@
 .settings/
 .launches/
 .metadata/
+targetConfigs/
 
 # --- CCS Specific ---
 # Temporary files generated during the build process
