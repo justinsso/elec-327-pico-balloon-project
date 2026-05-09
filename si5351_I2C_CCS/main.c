@@ -3,12 +3,23 @@
 #include <stdio.h>
 #include "si5351lib.h"
 
+typedef struct{
+    uint32_t a;
+    uint32_t b;
+    uint32_t c;
+    uint32_t d;
+} pll_setting_t;
+
+pll_setting_t freq_settings[2];
+
 int main(void) {
     SYSCFG_DL_init();
     
     // Wait for power stabilization (~100ms at 32MHz)
     delay_cycles(3200000); 
-    GPIOA->DOUT31_0=~0x1;
+    GPIOA->DOUTCLR31_0=1;
+    GPIOA->DOUTSET31_0=1<<22;
+    delay_cycles(3200000);
 
     // Define two frequencies for FSK test. 
     // 14.078 MHz is the base, and we add an audible 100 Hz shift for testing.
