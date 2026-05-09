@@ -13,7 +13,8 @@ C_SRCS += \
 ./ti_msp_dl_config.c \
 ./boot_config.c \
 C:/TI/mspm0_sdk_2_10_00_04/source/ti/devices/msp/m0p/startup_system_files/ticlang/startup_mspm0g350x_ticlang.c \
-../si5351lib.c 
+../si5351lib.c \
+../wspr.c 
 
 GEN_CMDS += \
 ./device_linker.cmd 
@@ -29,7 +30,8 @@ C_DEPS += \
 ./ti_msp_dl_config.d \
 ./boot_config.d \
 ./startup_mspm0g350x_ticlang.d \
-./si5351lib.d 
+./si5351lib.d \
+./wspr.d 
 
 GEN_OPTS += \
 ./device.opt 
@@ -39,7 +41,8 @@ OBJS += \
 ./ti_msp_dl_config.o \
 ./boot_config.o \
 ./startup_mspm0g350x_ticlang.o \
-./si5351lib.o 
+./si5351lib.o \
+./wspr.o 
 
 GEN_MISC_FILES += \
 ./device.cmd.genlibs \
@@ -52,7 +55,8 @@ OBJS__QUOTED += \
 "ti_msp_dl_config.o" \
 "boot_config.o" \
 "startup_mspm0g350x_ticlang.o" \
-"si5351lib.o" 
+"si5351lib.o" \
+"wspr.o" 
 
 GEN_MISC_FILES__QUOTED += \
 "device.cmd.genlibs" \
@@ -65,7 +69,8 @@ C_DEPS__QUOTED += \
 "ti_msp_dl_config.d" \
 "boot_config.d" \
 "startup_mspm0g350x_ticlang.d" \
-"si5351lib.d" 
+"si5351lib.d" \
+"wspr.d" 
 
 GEN_FILES__QUOTED += \
 "device_linker.cmd" \
@@ -78,7 +83,8 @@ C_SRCS__QUOTED += \
 "./ti_msp_dl_config.c" \
 "./boot_config.c" \
 "C:/TI/mspm0_sdk_2_10_00_04/source/ti/devices/msp/m0p/startup_system_files/ticlang/startup_mspm0g350x_ticlang.c" \
-"../si5351lib.c" 
+"../si5351lib.c" \
+"../wspr.c" 
 
 SYSCFG_SRCS__QUOTED += \
 "../si5351.syscfg" 

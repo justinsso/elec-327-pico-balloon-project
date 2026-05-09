@@ -15,6 +15,7 @@ ORDERED_OBJS += \
 "./boot_config.o" \
 "./startup_mspm0g350x_ticlang.o" \
 "./si5351lib.o" \
+"./wspr.o" \
 $(GEN_CMDS__FLAG) \
 -Wl,-ldevice.cmd.genlibs \
 -Wl,-llibc.a \
@@ -139,8 +140,8 @@ si5351_I2C_CCS.out: $(OBJS) $(GEN_CMDS)
 # Other Targets
 clean:
 	-$(RM) $(GEN_MISC_FILES__QUOTED)$(GEN_FILES__QUOTED)$(EXE_OUTPUTS__QUOTED)
-	-$(RM) "main.o" "ti_msp_dl_config.o" "boot_config.o" "startup_mspm0g350x_ticlang.o" "si5351lib.o" 
-	-$(RM) "main.d" "ti_msp_dl_config.d" "boot_config.d" "startup_mspm0g350x_ticlang.d" "si5351lib.d" 
+	-$(RM) "main.o" "ti_msp_dl_config.o" "boot_config.o" "startup_mspm0g350x_ticlang.o" "si5351lib.o" "wspr.o" 
+	-$(RM) "main.d" "ti_msp_dl_config.d" "boot_config.d" "startup_mspm0g350x_ticlang.d" "si5351lib.d" "wspr.d" 
 	-@echo 'Finished clean'
 	-@echo ' '
 

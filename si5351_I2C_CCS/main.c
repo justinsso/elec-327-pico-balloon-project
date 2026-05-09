@@ -2,6 +2,7 @@
 #include "ti_msp_dl_config.h"
 #include <stdio.h>
 #include "si5351lib.h"
+#include "wspr.h"
 
 int main(void) {
     SYSCFG_DL_init();

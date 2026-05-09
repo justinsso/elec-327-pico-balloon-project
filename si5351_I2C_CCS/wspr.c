@@ -1,3 +1,9 @@
+#include "wspr.h"
+
+static char callsign[12];
+static char locator[7];
+static int8_t power;
+
 /*
  * wspr_encode(const char * call, const char * loc, const uint8_t dbm, uint8_t * symbols)
  *
@@ -11,7 +17,7 @@
  *  Ensure that you pass a uint8_t array of at least size WSPR_SYMBOL_COUNT to the method.
  *
  */
-void JTEncode::wspr_encode(const char * call, const char * loc, const int8_t dbm, uint8_t * symbols)
+void wspr_encode(const char * call, const char * loc, const int8_t dbm, uint8_t * symbols)
 {
   char call_[13];
   char loc_[7];
@@ -25,7 +31,7 @@ void JTEncode::wspr_encode(const char * call, const char * loc, const int8_t dbm
 
   // Bit packing
   // -----------
-  uint8_t c[11];
+  uint8_t c[11] = {0};
   wspr_bit_packing(c);
 
   // Convolutional Encoding
@@ -42,7 +48,16 @@ void JTEncode::wspr_encode(const char * call, const char * loc, const int8_t dbm
   wspr_merge_sync_vector(s, symbols);
 }
 
-void JTEncode::wspr_message_prep(char * call, char * loc, int8_t dbm)
+void pad_callsign(char * call) {
+    int len = strlen(call);
+    // Pad the string with spaces until it is 6 characters long
+    while (len < 6) {
+        call[len++] = ' ';
+    }
+    call[6] = '\0';
+}
+
+void wspr_message_prep(char * call, char * loc, int8_t dbm)
 {
   // Callsign validation and padding
   // -------------------------------
@@ -109,7 +124,7 @@ void JTEncode::wspr_message_prep(char * call, char * loc, int8_t dbm)
 		dbm = 60;
 	}
   const uint8_t VALID_DBM_SIZE = 28;
-  const int8_t valid_dbm[VALID_DBM_SIZE] =
+  const int8_t valid_dbm[] =
     {-30, -27, -23, -20, -17, -13, -10, -7, -3, 
      0, 3, 7, 10, 13, 17, 20, 23, 27, 30, 33, 37, 40,
      43, 47, 50, 53, 57, 60};
@@ -130,12 +145,14 @@ void JTEncode::wspr_message_prep(char * call, char * loc, int8_t dbm)
   }
 }
 
-void JTEncode::wspr_bit_packing(uint8_t * c)
+void wspr_bit_packing(uint8_t * c)
 {
-  uint32_t n, m;
+	
+uint32_t n = 0, m = 0;
 
   // Determine if type 1, 2 or 3 message
 	char* slash_avail = strchr(callsign, (int)'/');
+	/*
 	if(callsign[0] == '<')
 	{
 		// Type 3 message
@@ -167,7 +184,8 @@ void JTEncode::wspr_bit_packing(uint8_t * c)
 
 		m = (hash * 128) - (power + 1) + 64;
 	}
-	else if(slash_avail == (void *)0)
+	*/
+	if(slash_avail == (void *)0)
 	{
 		// Type 1 message
 		pad_callsign(callsign);
@@ -182,6 +200,7 @@ void JTEncode::wspr_bit_packing(uint8_t * c)
 			(10 * (locator[1] - 'A')) + (locator[3] - '0');
 		m = (m * 128) + power + 64;
 	}
+	/*
 	else if(slash_avail)
 	{
 		// Type 2 message
@@ -311,6 +330,7 @@ void JTEncode::wspr_bit_packing(uint8_t * c)
 			}
 		}
 	}
+	*/
 
   // Callsign is 28 bits, locator/power is 22 bits.
 	// A little less work to start with the least-significant bits
@@ -335,7 +355,7 @@ void JTEncode::wspr_bit_packing(uint8_t * c)
 	c[10] = 0;
 }
 
-uint8_t JTEncode::wspr_code(char c)
+uint8_t wspr_code(char c)
 {
   // Validate the input then return the proper integer code.
   // Change character to a space if the char is not allowed.
@@ -358,7 +378,7 @@ uint8_t JTEncode::wspr_code(char c)
 	}
 }
 
-void JTEncode::wspr_interleave(uint8_t * s)
+void wspr_interleave(uint8_t * s)
 {
   uint8_t d[WSPR_BIT_COUNT];
 	uint8_t rev, index_temp, i, j, k;
@@ -395,7 +415,7 @@ void JTEncode::wspr_interleave(uint8_t * s)
   memcpy(s, d, WSPR_BIT_COUNT);
 }
 
-void JTEncode::wspr_merge_sync_vector(uint8_t * g, uint8_t * symbols)
+void wspr_merge_sync_vector(uint8_t * g, uint8_t * symbols)
 {
   uint8_t i;
   const uint8_t sync_vector[WSPR_SYMBOL_COUNT] =
@@ -414,7 +434,7 @@ void JTEncode::wspr_merge_sync_vector(uint8_t * g, uint8_t * symbols)
 	}
 }
 
-void JTEncode::convolve(uint8_t * c, uint8_t * s, uint8_t message_size, uint8_t bit_size)
+void convolve(uint8_t * c, uint8_t * s, uint8_t message_size, uint8_t bit_size)
 {
   uint32_t reg_0 = 0;
   uint32_t reg_1 = 0;
