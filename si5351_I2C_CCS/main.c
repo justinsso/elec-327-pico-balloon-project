@@ -18,8 +18,12 @@ int main(void) {
     
     // Wait for power stabilization (~100ms at 32MHz)
     delay_cycles(3200000); 
+    
     GPIOA->DOUTCLR31_0=1;
     GPIOA->DOUTSET31_0=1<<22;
+    
+    // Set test LED
+    GPIOA->DOUTSET31_0=1<<9;
     delay_cycles(3200000);
 
     // Define two frequencies for FSK test. 
