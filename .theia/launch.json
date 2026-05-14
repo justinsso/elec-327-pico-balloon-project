@@ -43,6 +43,34 @@
                 "name": "adc12_single_conversion_vref_internal",
                 "resourceId": "/adc12_single_conversion_vref_internal"
             }
+        },
+        {
+            "name": "master",
+            "type": "ccs-debug",
+            "request": "launch",
+            "projectInfo": {
+                "name": "master",
+                "resourceId": "/master"
+            },
+            "connections": [
+                {
+                    "name": "Texas Instruments XDS110 USB Debug Probe",
+                    "cores": [
+                        {
+                            "name": "CORTEX_M0P",
+                            "debuggerSettings": {
+                                "data": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\" ?>\n<PropertyValues>\n\n  <property id=\"FlashEraseSelection\">\n    <curValue>Erase MAIN and NONMAIN memory (see warning above)</curValue>\n  </property>\n\n</PropertyValues>\n"
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "MSPM0G3507.ccxml (2)",
+            "type": "ccs-debug",
+            "request": "launch",
+            "targetConfig": "${workspaceFolder}\\master\\targetConfigs\\MSPM0G3507.ccxml"
         }
     ]
 }

@@ -1,14 +1,13 @@
 # master - integrated pico balloon firmware (SCAFFOLD)
 
-> **Status: UNTESTED SCAFFOLD. Do not flash to a flight payload.**
+> **Status: Flashes correctly**
 > This folder exists so we have one place to assemble the integrated
-> firmware as each subsystem stabilises. As of the latest commit, only
-> the build itself has been verified - nothing has been run on hardware.
+> firmware as each subsystem stabilises. 
 
 ## Current status (2026-05-02)
 
 **What works:**
-  - The CCS project imports and builds cleanly (`master.out` is produced
+  - The CCS project imports, builds, and flashes cleanly (`master.out` is produced
     with no errors; the SDK 2.09 vs 2.10 mismatch is cosmetic).
   - The merged `master.syscfg` has no pin conflicts in the SysConfig GUI.
   - The GPS source files (`gps_uart.c`, `gps_parse.c`, `minmea*`) are the
@@ -23,10 +22,6 @@
     C-code side; only the SysConfig is reportedly stable.  Pulling it in
     now would mean chasing a moving target.  See "Adding the ADC" below
     for the merge plan once that branch settles.
-  - **No hardware integration test has been run.** The build succeeds
-    but `master.out` has not been flashed to any board, with or without
-    GPS / Si5351 attached.  The first time someone flashes this, expect
-    bring-up issues that did not appear in the standalone prototypes.
   - **`HAS_SI5351` is set to 0 in `main.c`.** This deliberately skips
     `radio_init()` because without the Si5351 breakout wired to PA17/PA18
     the I2C bus has no pullups, so any I2C transaction would hang the
