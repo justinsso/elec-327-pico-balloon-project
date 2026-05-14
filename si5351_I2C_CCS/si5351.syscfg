@@ -21,14 +21,10 @@ const NONMAIN = scripting.addModule("/ti/driverlib/NONMAIN");
 const mux4       = system.clockTree["EXHFMUX"];
 mux4.inputSelect = "EXHFMUX_XTAL";
 
-GPIO1.$name                          = "GPIO_LEDS";
-GPIO1.port                           = "PORTA";
-GPIO1.associatedPins.create(2);
-GPIO1.associatedPins[0].$name        = "USER_TEST";
-GPIO1.associatedPins[0].initialValue = "SET";
-GPIO1.associatedPins[0].assignedPin  = "15";
-GPIO1.associatedPins[1].$name        = "DEBUG_LED";
-GPIO1.associatedPins[1].pin.$assign  = "PA9";
+GPIO1.$name                         = "GPIO_LEDS";
+GPIO1.port                          = "PORTA";
+GPIO1.associatedPins[0].$name       = "DEBUG_LED";
+GPIO1.associatedPins[0].pin.$assign = "PA9";
 
 const Board                       = scripting.addModule("/ti/driverlib/Board", {}, false);
 Board.peripheral.$assign          = "DEBUGSS";
@@ -59,10 +55,3 @@ NONMAIN.bslInvokePinCheck = false;
 const SYSCTL                 = scripting.addModule("/ti/driverlib/SYSCTL", {}, false);
 SYSCTL.forceDefaultClkConfig = true;
 SYSCTL.clockTreeEn           = true;
-
-/**
- * Pinmux solution for unlocked pins/peripherals. This ensures that minor changes to the automatic solver in a future
- * version of the tool will not impact the pinmux you originally saw.  These lines can be completely deleted in order to
- * re-solve from scratch.
- */
-GPIO1.associatedPins[0].pin.$suggestSolution = "PA15";

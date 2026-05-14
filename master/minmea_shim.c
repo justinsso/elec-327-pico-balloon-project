@@ -11,6 +11,8 @@
  *
  * If the host build (PC test harness) already has timegm() in libc, this
  * file is simply not compiled in that build (see pc_test/Makefile).
+ * 
+ * There is a warning related to this code when flashed, that the timegm() function isn't declared, but it's not important. 
  */
 
 #include <time.h>
