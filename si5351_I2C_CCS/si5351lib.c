@@ -58,10 +58,6 @@ uint8_t si5351_read_reg(uint8_t reg){
     
     return dat_out;
   }
-    
-    
-
-
 
 void si5351_write_sub_reg(uint8_t reg, uint8_t data, uint8_t b, uint8_t a, bool skipread){ 
     uint8_t bitlen = b-a+1;
@@ -145,8 +141,9 @@ void si5351_set_pll(enum PLL_SELECT pll, uint32_t a, uint32_t b, uint32_t c){
     //MSNx_P1[17:0] = 128*a+((128*b)/c)-512;
     //MSNx_P2[19:0] = 128*b-c*((128*b)/c); //this is directly from AN619. It says to floor the 128*b/c before multiplying by c
     //MSNx_P3[19:0] = c
-    uint32_t P1 = (128*a+((128*b)/c)-512)&((1<<18)-1);
-    uint32_t P2 = (128*b-c*((128*b)/c))&((1<<20)-1);
+    uint32_t floored_ratio = (uint32_t)(floor(128.0f*((double)b/(double)c)));
+    uint32_t P1 = (128*a+floored_ratio-512)&((1<<18)-1);
+    uint32_t P2 = (128*b-c*floored_ratio)&((1<<20)-1);
     uint32_t P3 = c&((1<<20)-1);
     uint8_t P3_high = (P3>>16)&0x0F;
     uint8_t P3_mid = (P3>>8)&0xFF;
@@ -170,9 +167,6 @@ void si5351_set_pll(enum PLL_SELECT pll, uint32_t a, uint32_t b, uint32_t c){
       P2_mid,
       P2_low,
     };
-    
-    // Old Pico Code: i2c_write_blocking(i2c0, ADDR, databuf, 9, false);
-    // TODO: TEST TI Driverlib block I2C Write (9 bytes)
 
     // polling block for 9 bytes
     uint32_t bytesSent = 0;
@@ -199,7 +193,6 @@ void si5351_set_pll(enum PLL_SELECT pll, uint32_t a, uint32_t b, uint32_t c){
     
 }
 
-// May change due to using 2 pins for output, not just 1 - see top comments
 void si5351_set_div(uint8_t msynth_num, uint32_t a, uint32_t b, uint32_t c){ 
     //set MSx_INT=1 when int_mode is true
     //int mode can't be used with phase offset
@@ -273,7 +266,7 @@ void si5351_set_vhf_mode(uint8_t msynth_num, bool vhf_mode){
     // MSx_P1=0; MSx_P2=0; MSx_p3=1; MSx_INT=1; MSx_DIVBY4[1:0]=0b11;
 }
 
-uint32_t si5351_reference=25000000;
+uint32_t si5351_reference=24000000;
 
 void si5351_set_reference(uint32_t freq){
   si5351_reference=freq;
@@ -364,12 +357,15 @@ rational_t rational_approximation(double target, uint32_t maxdenom)
 #define VCO_MAX 900000000 //900MHz
 
 uint32_t si5351_calc_settings(uint32_t freq, uint32_t *a, uint32_t *b, uint32_t *c, uint32_t *d){
+  //find bounds for "multisynth" divider
+  //this must be an even integer to reduce jitter as much as possible
   uint16_t d_min = 2*(VCO_MIN/(2*freq)); 
   uint16_t d_max = 2*(VCO_MAX/(2*freq)); 
 
   uint32_t min_error = si5351_reference;
   uint32_t min_d = d_min; // Initialize to prevent uninitialized usage
   
+  //find divider value that minimizes PLL multiplication value needed
   for(int div=d_min; div<d_max+1; div+=2){
     uint32_t error = (div*freq)%si5351_reference;
     if (error<min_error){
@@ -377,19 +373,20 @@ uint32_t si5351_calc_settings(uint32_t freq, uint32_t *a, uint32_t *b, uint32_t 
       min_d=div;
     }
   }
-
+  //TODO: make sure a is always between 15 and 90
   *d=min_d;
 
+  //calculate PLL multiplication value (is bug related to floating point imprecision?)
   double pll_n=(double)(min_d*freq)/si5351_reference;
-  *a=(int32_t)floor(pll_n); 
-  double frac_div=pll_n-*a; 
+  *a=(int32_t)floor(pll_n); //integer component of multiplier is just the integer component
+  double frac_div=pll_n - *a; //extract just fractional component
 
-  rational_t rational_frac_div = rational_approximation(frac_div, (1<<20));
+  rational_t rational_frac_div = rational_approximation(frac_div, (1<<20)); //find b, c such that b/c is the fractional component
 
   *b = rational_frac_div.numerator;
   *c = rational_frac_div.denominator;
 
-  uint32_t fout_real = (uint32_t)(si5351_reference*(*a+(double)*b/(*c))/(double)min_d);
+  uint32_t fout_real = (uint32_t)(si5351_reference*(*a+(double)*b/(*c))/(double)min_d); //compute error (this always returns 0 even when the frequency is off!)
   return freq-fout_real; 
 }
 
