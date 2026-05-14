@@ -77,28 +77,22 @@ In rough order of dependency:
 
 ## Pin map
 
-| Pin   | Peripheral | Purpose                                  |
-|-------|------------|------------------------------------------|
-| PA0   | GPIO out   | `USER_LED_1` - heartbeat / GPS-fix blink |
-| PA8   | UART1 TX   | GPS UART (to ATGM336H RX)                |
-| PA9   | UART1 RX   | GPS UART (from ATGM336H TX)              |
-| PA10  | UART0 TX   | Debug printf (XDS-110 backchannel)       |
-| PA11  | UART0 RX   | Debug RX (LFCLK-clocked, wakes STANDBY)  |
-| PA15  | GPIO out   | `USER_TEST` - general-purpose test pin   |
-| PA17  | I2C1 SCL   | Si5351 clock                             |
-| PA18  | I2C1 SDA   | Si5351 data                              |
-| PA19  | DEBUGSS    | SWDIO                                    |
-| PA20  | DEBUGSS    | SWCLK                                    |
-| ???   | ADC        | TBD - waiting on teammate's ADC branch   |
+| Pin  | Peripheral | Purpose                                    |
+|------|------------|--------------------------------------------|
+| PA5  | GPIO out   | `GPS_PWR` - GPS power control              |
+| PA6  | GPIO in    | `DEBUG_BUTTON` - general-purpose test pin  |
+| PA9  | GPIO out   | `DEBUG_LED` - heartbeat / status blink     |
+| PA10 | UART0 TX   | `HOST_UART_TX` - Debug printf              |
+| PA17 | I2C1 SCL   | `SCL` - Si5351 clock                       |
+| PA18 | I2C1 SDA   | `SDA` - Si5351 data                        |
+| PA19 | DEBUGSS    | `SWDIO`                                    |
+| PA20 | DEBUGSS    | `SWCLK`                                    |
+| PA24 | TIMG7_C1   | `PPS` - GPS Pulse Per Second               |
+| PA25 | UART3 RX   | `UART_RX` - GPS UART (from ATGM336H TX)    |
+| PA26 | UART3 TX   | `UART_TX` - GPS UART (to ATGM336H RX)      |
+| PA27 | GPIO out   | `GPS_RESET` - GPS reset control            |
 
-These pin assignments came from the two prototype `.syscfg` files
-verbatim.  They have NOT been cross-checked against the PCB schematic.
-
-Free pins for future allocation (e.g. ADC, more LEDs): PA1-PA7, PA12-PA14,
-PA16, PA21-PA31, all of port B.  Note that the ADC branch already wants
-PA15 (channel 0), PA16 (channel 1), PA23 (VREF+), and PA0
-(`CAP_MON_EN`) - so PA15 and PA0 will collide with what's currently in
-master and need to be re-discussed.
+These pin assignments have been cross-checked against the PCB schematic.
 
 ## File layout
 
