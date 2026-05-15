@@ -1,6 +1,7 @@
 # master - integrated pico balloon firmware (SCAFFOLD)
 
 > **Status: Flashes correctly**
+
 > This folder exists so we have one place to assemble the integrated
 > firmware as each subsystem stabilises. 
 
@@ -113,19 +114,6 @@ These pin assignments have been cross-checked against the PCB schematic.
   - `si5351lib.[ch]`    - Si5351 driver + radio helpers (only called
                           when `HAS_SI5351 = 1` in `main.c`)
 
-## Reference projects (intentionally untouched)
-
-These are the original single-subsystem projects.  They remain in the
-repo so that if integration breaks, we can fall back to them and confirm
-the hardware/wiring works in isolation:
-
-  - `../ATGM336H UART/uart_echo_interrupts_standby/` - GPS-only
-  - `../si5351_I2C_CCS/`                             - Si5351-only
-  - `../adc12_single_conversion_vref_internal/`      - ADC-only (active)
-
-Do NOT delete these once `master/` works.  They are the bring-up
-fallbacks for future hardware revisions and for new teammates.
-
 ## Build switches (in `main.c`)
 
 | `#define`             | Default | Set to 1 when...                       |
@@ -136,38 +124,9 @@ fallbacks for future hardware revisions and for new teammates.
 `RADIO_BASE_FREQ_HZ` defaults to 14078000 (20 m WSPR sub-band) and is
 ignored when `HAS_SI5351 = 0`.
 
-## How to import this project into CCS
-
-The first time you open this folder in CCS:
-
-  1. **File -> Import -> CCS Projects.**
-  2. Browse to the repo root, select the `master` folder.
-  3. Make sure "Copy projects into workspace" is **unchecked** so the
-     project stays linked to the repo.
-  4. Click Finish.
-  5. Right-click the project -> **Properties -> General** -> verify
-     device is `MSPM0G3507`, package `LQFP-64(PM)`, SDK is whatever
-     2.x version you have installed (currently 2.09 on the verified
-     machine; the syscfg cliArgs comment says 2.10 but it's tolerant).
-  6. Open `master.syscfg` in the SysConfig GUI and save it once - this
-     regenerates `Debug/ti_msp_dl_config.[ch]` and confirms no pin
-     conflicts.
-  7. Build.  First build takes a minute because SysConfig runs from
-     scratch.
-
 ## Adding the ADC (when teammate's branch is stable)
 
-Two pin conflicts will need to be resolved with the teammate before
-merging:
-
-  - **PA15** in master is `USER_TEST` (a free GPIO).  The ADC project
-    wants PA15 for channel 0.  Easy: drop `USER_TEST`, give PA15 to ADC.
-  - **PA0** in master is `USER_LED_1` (heartbeat blink).  The ADC project
-    wants PA0 for `CAP_MON_EN` (cap-monitor enable, open-drain).  Both
-    are functional - need to pick which one keeps PA0 and which one
-    moves.  Probably driven by what the schematic says.
-
-Once decisions are made, the merge in `master.syscfg` is:
+The merge in `master.syscfg` is:
   1. Open `master.syscfg` in the SysConfig GUI.
   2. Add an ADC12 instance, set `repeatMode = true`, configure channels
      and sample times to match the teammate's ADC syscfg.
@@ -193,7 +152,7 @@ not because `main()` busy-spins.  Two implications:
 This is a placeholder to populate as integration progresses.  None of
 these have been ticked yet:
 
-  - [ ] Pin map matches the PCB schematic.
+  - [Y] Pin map matches the PCB schematic.
   - [ ] GPS path verified on bench (`[fix]` lines appear with antenna).
   - [ ] Si5351 path verified on bench (continuous tone on receiver).
   - [ ] ADC integrated and battery / temperature reads sensible.

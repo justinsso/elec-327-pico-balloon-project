@@ -10,13 +10,8 @@
  *   - The actual transmit-decision logic for flight (when to key the radio,
  *     what frequency, what payload).  That belongs in flight_loop() below.
  *
- * Hardware map (see master.syscfg for full pin list):
- *   UART_0   PA10/PA11  XDS-110 debug backchannel (printf)
- *   UART_1   PA8/PA9    ATGM336H GPS, 9600 8N1, RX-interrupt driven
- *   I2C      PA17/PA18  Si5351 clock generator (radio)
- *   LED1     PA0        Heartbeat / "GPS sentence parsed"
- *   USER     PA15       General-purpose test pin
- *   SWD      PA19/PA20  Debug probe
+ * See master.syscfg for full pin list
+ * 
  */
 
 #include <stdint.h>
@@ -92,7 +87,7 @@ static void debug_printf(const char *fmt, ...)
  * behaviour lives: decide whether to transmit, what payload to encode,
  * whether to sleep, whether to log, etc.
  *
- * For now it just blinks LED1 and prints the fix.  Replace the body with
+ * For now it just blinks the debug led and prints the fix.  Replace the body with
  * the real flight logic as the project comes together.
  *
  * TODO(adc): once the ADC branch is merged, read battery / temperature
@@ -100,7 +95,7 @@ static void debug_printf(const char *fmt, ...)
  */
 static void flight_loop_on_rmc(const gps_fix_t *fix)
 {
-    DL_GPIO_togglePins(GPIO_LEDS_PORT, GPIO_LEDS_USER_LED_1_PIN);
+    DL_GPIO_togglePins(GPIO_LEDS_PORT, GPIO_LEDS_DEBUG_LED_PIN);
 
     long lat_scaled = (long)(fix->latitude_deg  * 100000.0);
     long lon_scaled = (long)(fix->longitude_deg * 100000.0);
@@ -131,9 +126,11 @@ static void flight_loop_on_gga(const gps_fix_t *fix)
 
 int main(void)
 {
+    
     SYSCFG_DL_init();
-
+    
     /* GPS UART RX wakeup interrupt */
+    
     NVIC_ClearPendingIRQ(UART_1_INST_INT_IRQN);
     NVIC_EnableIRQ(UART_1_INST_INT_IRQN);
 
@@ -141,8 +138,8 @@ int main(void)
     gps_parse_reset();
 
     debug_puts("\n[boot] picoballoon master fw online.\n");
-    debug_puts("[boot] GPS on UART_1 (PA8/PA9, 9600 8N1)\n");
-
+    debug_puts("[boot] GPS on UART_1 (PA25/PA26, 9600 8N1)\n");
+    
 #if HAS_SI5351
     debug_puts("[boot] Si5351 on I2C (PA17 SCL / PA18 SDA)\n");
 
@@ -208,6 +205,7 @@ int main(void)
             }
         }
     }
+    
 }
 
 /* ---------------- IRQ handlers ---------------------------------------- */
