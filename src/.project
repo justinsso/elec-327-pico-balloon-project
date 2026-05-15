@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <projectDescription>
-	<name>master</name>
+	<name>src</name>
 	<comment>Pico balloon integrated flight firmware (UART GPS + I2C Si5351, ADC TBD)</comment>
 	<projects>
 	</projects>

@@ -45,12 +45,12 @@
             }
         },
         {
-            "name": "master",
+            "name": "src",
             "type": "ccs-debug",
             "request": "launch",
             "projectInfo": {
-                "name": "master",
-                "resourceId": "/master"
+                "name": "src",
+                "resourceId": "/src"
             },
             "connections": [
                 {
