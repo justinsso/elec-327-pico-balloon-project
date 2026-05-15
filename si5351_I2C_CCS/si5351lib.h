@@ -20,6 +20,20 @@ enum PLL_SELECT {
 };
 //add pll assignment array perhaps
 
+enum CLK_SRC {
+  SRC_XTAL,
+  SRC_CLKIN,
+  SRC_RSVD,
+  SRC_MS
+};
+
+enum clk_drive_strength {
+  DRV_2MA,
+  DRV_4MA,
+  DRV_6MA,
+  DRV_8MA
+};
+
 //set XTAL_CL[1:0]
 enum LOAD_SELECT {
     LOAD_NONE, //do not use
@@ -74,9 +88,13 @@ uint32_t si5351_read_sub_reg(uint8_t reg, uint8_t b, uint8_t a);
 // Core Si5351 Configuration Functions
 // -----------------------------------------------------------------------------
 
-//todo: break out all of the settings for each pin
-void si5351_set_output(uint8_t output_pin, bool enabled);
 
+void si5351_set_output(uint8_t output_pin, bool enabled, bool int_mode, enum PLL_SELECT ms_src, bool inv, enum CLK_SRC clk_src, enum clk_drive_strength drive);
+
+//atomically enable/disable si5351 outputs (1 means enable, 0 means disable)
+void si5351_mask_enable(uint8_t mask);
+
+//toggle all ouputs per etherkit's si5351 library
 void si5351_reset(void);
 
 // Set load capacitor (required for correct functioning, default 10 pF)
@@ -113,7 +131,6 @@ void si5351_set_reference(uint32_t freq);
 // -----------------------------------------------------------------------------
 
 //higher level stuff like direct frequency setting
-//since I only need something specific, the library automatically outputs quadrature (for now). I may expand it, but there are better, more general libraries
 
 rational_t rational_approximation(double target, uint32_t maxdenom);
 
@@ -129,13 +146,13 @@ uint32_t si5351_set_freq_quadrature(uint32_t freq);
 
 //4 functions for si5351 WSPR and JS8
 
-void radio_init(uint32_t base_freq);
+void radio_init();
 
 // start output - enable output (now output signal)
 void start_output(void);
 
-// change frequency - keep multisynth divider same, only change PLL
-void change_freq(uint32_t new_a, uint32_t new_b, uint32_t new_c);
+// change frequency
+void change_freq(uint32_t new_a, uint32_t new_b, uint32_t new_c, uint32_t new_d);
 
 // stops transmission 
 void stop(void);
