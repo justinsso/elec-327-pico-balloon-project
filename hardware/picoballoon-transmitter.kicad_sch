@@ -821,6 +821,146 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Device:C_Small"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.254)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "C"
+				(at 0.254 1.778 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "C_Small"
+				(at 0.254 -2.032 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "~"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Unpolarized capacitor, small symbol"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "capacitor cap"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "C_*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "C_Small_0_1"
+				(polyline
+					(pts
+						(xy -1.524 0.508) (xy 1.524 0.508)
+					)
+					(stroke
+						(width 0.3048)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.524 -0.508) (xy 1.524 -0.508)
+					)
+					(stroke
+						(width 0.3302)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "C_Small_1_1"
+				(pin passive line
+					(at 0 2.54 270)
+					(length 2.032)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -2.54 90)
+					(length 2.032)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Device:Crystal"
 			(pin_numbers
 				(hide yes)
@@ -6037,16 +6177,6 @@
 		)
 		(uuid "378ed78f-eb03-44f6-9c38-b7b023f257e6")
 	)
-	(text "TIMG7_C0"
-		(exclude_from_sim no)
-		(at 73.66 328.93 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "448c4403-2885-4be0-a6a1-c004181b7f7f")
-	)
 	(text "I2C1_SCL"
 		(exclude_from_sim no)
 		(at 76.835 314.325 0)
@@ -6067,9 +6197,9 @@
 		)
 		(uuid "54367f91-8ee1-47da-8222-464debed047e")
 	)
-	(text "UART2_TX"
+	(text "UART0_TX"
 		(exclude_from_sim no)
-		(at 67.31 323.85 0)
+		(at 67.31 295.91 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6429,6 +6559,12 @@
 		(uuid "0ba7feb9-a71a-4fdc-8475-423392f533a5")
 	)
 	(junction
+		(at 57.15 328.93)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "1752c7fe-bb12-4561-a757-c5a262edb387")
+	)
+	(junction
 		(at 367.665 88.9)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -6567,6 +6703,12 @@
 		(uuid "edcfaa97-7426-4810-a4ee-a93859f2b200")
 	)
 	(junction
+		(at 57.15 323.85)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "eefc4359-dd99-4636-9890-e3cb930868c8")
+	)
+	(junction
 		(at 120.015 395.605)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -6589,10 +6731,6 @@
 	(no_connect
 		(at 88.265 306.07)
 		(uuid "4600dc02-5316-4dc1-bc65-cda469b02db4")
-	)
-	(no_connect
-		(at 88.265 295.91)
-		(uuid "47f75aba-c0cc-4570-ac6f-139fe5fbb2d2")
 	)
 	(no_connect
 		(at 54.61 167.64)
@@ -7017,6 +7155,26 @@
 			(type default)
 		)
 		(uuid "86fb5231-0450-4a93-8f73-382edd01d131")
+	)
+	(wire
+		(pts
+			(xy 57.15 323.85) (xy 88.265 323.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8a1154f5-d3c2-400a-a022-7e71799879f9")
+	)
+	(wire
+		(pts
+			(xy 57.15 328.93) (xy 88.265 328.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8aafdbb8-b253-4743-b303-913d4ecd6e1b")
 	)
 	(wire
 		(pts
@@ -8074,28 +8232,6 @@
 			)
 		)
 	)
-	(global_label "REFCLK"
-		(shape input)
-		(at 88.265 328.93 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "59ffac89-e1c7-40f4-847a-dc1b3eeeeceb")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 78.2041 328.93 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-				(hide yes)
-			)
-		)
-	)
 	(global_label "CAP_MON"
 		(shape input)
 		(at 88.265 308.61 180)
@@ -8307,28 +8443,6 @@
 		(uuid "7cb1152c-760b-40a6-a0fd-d6ece7b6a0bc")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 81.7722 313.69 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-				(hide yes)
-			)
-		)
-	)
-	(global_label "HOST_UART_TX"
-		(shape input)
-		(at 88.265 323.85 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "840d7b4d-4e6c-4df1-b911-735fa497878a")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 71.6727 323.85 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8593,6 +8707,28 @@
 		(uuid "ba8fa976-3cde-4c6e-98c2-be4f3fb7ba96")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 26.7691 81.915 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+				(hide yes)
+			)
+		)
+	)
+	(global_label "HOST_UART_TX"
+		(shape input)
+		(at 88.265 295.91 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "be78a44a-03d3-4b59-99da-6a9dcded5a3c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 71.6727 295.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10338,6 +10474,76 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:C_Small")
+		(at 57.15 326.39 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "21ac8758-6941-4169-9f96-55a4f09f78ed")
+		(property "Reference" "C7"
+			(at 59.69 325.1262 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "1u"
+			(at 59.69 327.6662 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 57.15 326.39 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 57.15 326.39 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Unpolarized capacitor, small symbol"
+			(at 57.15 326.39 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "2"
+			(uuid "0f6d4322-fded-4d0d-9f70-aca3b899d10d")
+		)
+		(pin "1"
+			(uuid "b00e3f52-f54d-4758-ae34-a6d2692813ca")
+		)
+		(instances
+			(project ""
+				(path "/f2467cca-a26e-4359-b45a-112582175d42"
+					(reference "C7")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 240.665 192.405 0)
 		(unit 1)
@@ -11209,6 +11415,73 @@
 			(project "picoballoon-transmitter"
 				(path "/f2467cca-a26e-4359-b45a-112582175d42"
 					(reference "R3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 57.15 328.93 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "50a66aea-174f-469e-9586-7d820c2dda41")
+		(property "Reference" "TP2"
+			(at 59.69 330.9619 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "VREF"
+			(at 59.69 333.5019 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm"
+			(at 52.07 328.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 52.07 328.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "test point"
+			(at 57.15 328.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "152f0015-97b9-4d5c-b150-bd0e86944be5")
+		)
+		(instances
+			(project "picoballoon-transmitter"
+				(path "/f2467cca-a26e-4359-b45a-112582175d42"
+					(reference "TP2")
 					(unit 1)
 				)
 			)
@@ -16551,6 +16824,72 @@
 			(project "picoballoon-transmitter"
 				(path "/f2467cca-a26e-4359-b45a-112582175d42"
 					(reference "#PWR036")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 57.15 323.85 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "f333170e-a815-4210-a30c-abc9c72b7eec")
+		(property "Reference" "#PWR026"
+			(at 57.15 317.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 57.15 319.405 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 57.15 323.85 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 57.15 323.85 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 57.15 323.85 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "dea6f206-b4e0-4475-b252-48d9f26646cf")
+		)
+		(instances
+			(project "picoballoon-transmitter"
+				(path "/f2467cca-a26e-4359-b45a-112582175d42"
+					(reference "#PWR026")
 					(unit 1)
 				)
 			)
