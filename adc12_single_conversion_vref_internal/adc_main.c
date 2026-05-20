@@ -7,28 +7,46 @@
 #include <stdio.h>
 #include <stdbool.h>
 
-#define VREF_VOLTAGE 1400
+#define EN_DEBUG
+
+#define VREF_VOLTAGE_MV 1400
 #define ADC_MAX_VAL 4095
-#define DIVIDER_RATIO 0.233f
+#define DIV_RATIO_SOL 4
+#define DIV_RATIO_CAP 4
+#define DIV_RATIO_VMCU 3
+
+//voltage calculation is V=(raw*k)>>10
+//bitshift divides by 1024
+#define K_SOL ((1024*VREF_VOLTAGE_MV*DIV_RATIO_SOL)/ADC_MAX_VAL)
+#define K_CAP ((1024*VREF_VOLTAGE_MV*DIV_RATIO_CAP)/ADC_MAX_VAL)
+#define K_VMCU ((1024*VREF_VOLTAGE_MV*DIV_RATIO_VMCU)/ADC_MAX_VAL)
 
 
 volatile bool g_adc_conv_done = false;
 volatile bool g_timg0_wkup = false;
 
-volatile uint16_t g_raw_adc_sol = 0;
-volatile uint16_t g_raw_adc_cap = 0;
-volatile uint16_t g_raw_adc_vmcu = 0;
+volatile uint16_t g_sol_mv = 0;
+volatile uint16_t g_cap_mv = 0;
+volatile uint16_t g_vmcu_mv = 0;
+
+uint16_t g_ctr_load = 0;
 
 void ADC12_1_INST_IRQHandler(void)
 {
     switch (DL_ADC12_getPendingInterrupt(ADC12_1_INST)) {
         case DL_ADC12_IIDX_MEM2_RESULT_LOADED:
             g_adc_conv_done = true;
-            g_raw_adc_sol = DL_ADC12_getMemResult(ADC12_1_INST, DL_ADC12_MEM_IDX_0);
-            g_raw_adc_cap = DL_ADC12_getMemResult(ADC12_1_INST, DL_ADC12_MEM_IDX_1);
-            g_raw_adc_vmcu = DL_ADC12_getMemResult(ADC12_1_INST, DL_ADC12_MEM_IDX_2);
+            volatile uint16_t sol_raw = DL_ADC12_getMemResult(ADC12_1_INST, DL_ADC12_MEM_IDX_0);
+            volatile uint16_t cap_raw = DL_ADC12_getMemResult(ADC12_1_INST, DL_ADC12_MEM_IDX_1);
+            volatile uint16_t vmcu_raw = DL_ADC12_getMemResult(ADC12_1_INST, DL_ADC12_MEM_IDX_2);
+            g_sol_mv = (sol_raw * K_SOL)>>10;
+            g_cap_mv = (cap_raw * K_CAP)>>10;
+            g_vmcu_mv = (vmcu_raw * K_VMCU)>>10;
             DL_GPIO_setPins(GPIOA, GPIO_CAP_MON_EN_PIN); //disable monitor mosfet
             DL_ADC12_disableConversions(ADC12_1_INST); //disable ADC to save power??
+            break;
+        default:
+            break;
     }
 }
 
@@ -73,40 +91,9 @@ static void debug_printf(const char *fmt, ...)
     }
 }
 
-void init_TIMG0(void){
-    /* --------------------------------------------------------------------- */
-    /* Timer module and Sleep Mode Initialization */
-    // 1. Step 1 is always to reset and enable
-    TIMG0->GPRCM.RSTCTL = (GPIO_RSTCTL_KEY_UNLOCK_W | GPIO_RSTCTL_RESETSTKYCLR_CLR | GPIO_RSTCTL_RESETASSERT_ASSERT);
-    TIMG0->GPRCM.PWREN = (GPIO_PWREN_KEY_UNLOCK_W | GPIO_PWREN_ENABLE_ENABLE);
-    delay_cycles(16); // delay to enable module to turn on and reset
-
-    // 2. Step 2 is to choose the desired clock. We want UPCLK (LFCLK) so we can use a LPM
-    // TIMG0->CLKSEL = GPTIMER_CLKSEL_BUSCLK_SEL_ENABLE;
-    TIMG0->CLKSEL = GPTIMER_CLKSEL_LFCLK_SEL_ENABLE;
-
-    // 3. By default, the timer counts down to zero and then stops. Configure it to repeat.
-    TIMG0->COUNTERREGS.CTRCTL = GPTIMER_CTRCTL_REPEAT_REPEAT_1;
-
-    // 4. Enable timer interrupt when we reach 0
-    TIMG0->CPU_INT.IMASK |= GPTIMER_CPU_INT_IMASK_Z_SET;
-
-    // 5. Enable the clock input to the timer. (The timer itself is still not enabled!)
-    TIMG0->COMMONREGS.CCLKCTL = GPTIMER_CCLKCTL_CLKEN_ENABLED;
-
-    TIMG0->COUNTERREGS.LOAD = 32768; // 1 second delay for now
-    TIMG0->COUNTERREGS.CTRCTL |= (GPTIMER_CTRCTL_EN_ENABLED);
-    NVIC_EnableIRQ(TIMG0_INT_IRQn); // Enable the timer interrupt
-}
-
-void init_sleep_mode(void){
-    // 6. Set sleep to be STANDBY (Rev 2025 TRM p. 227, also 2.4.2 Operating Mode Selection)
-    SYSCTL->SOCLOCK.PMODECFG = SYSCTL_PMODECFG_DSLEEP_STANDBY;
-    SCB->SCR |= SCB_SCR_SLEEPDEEP_Msk;
-    // Set sleep to be STANDBY1 (Rev 2025 TRM Table 2-9. MSPM0Gxx ULPCLK by Operating Mode)
-    SYSCTL->SOCLOCK.MCLKCFG |= SYSCTL_MCLKCFG_STOPCLKSTBY_ENABLE;
-    //we're going to use STANDBY1 for the lowest power
-
+void set_TIMG0_period(uint16_t period){
+    TIMG0->COUNTERREGS.LOAD = period;
+    g_ctr_load = period;
 }
 
 int main(void)
@@ -114,8 +101,8 @@ int main(void)
     SYSCFG_DL_init();
     NVIC_EnableIRQ(TIMG0_INT_IRQn);
     NVIC_EnableIRQ(ADC12_1_INST_INT_IRQN);
-    //init_TIMG0();
-    init_sleep_mode();
+
+    set_TIMG0_period(16434);
 
     // let VREF stabilize - there's some startup time
     while (DL_VREF_CTL1_READY_NOTRDY == DL_VREF_getStatus(VREF));
@@ -124,9 +111,10 @@ int main(void)
     
     while (1) {
         if (g_adc_conv_done){
-            debug_printf("raw solar reading: %d\n", g_raw_adc_sol);
-            debug_printf("raw capacitor reading: %d\n", g_raw_adc_cap);
-            debug_printf("raw vmcu reading: %d\n", g_raw_adc_vmcu);
+            debug_printf("raw solar reading: %d\n", g_sol_mv);
+            debug_printf("raw capacitor reading: %d\n", g_cap_mv);
+            debug_printf("raw vmcu reading: %d\n", g_vmcu_mv);
+            delay_cycles(32000); //short delay before sleep to make signal integrity better
         }
         if (g_timg0_wkup) {
             DL_GPIO_clearPins(GPIOA, GPIO_CAP_MON_EN_PIN); //enable monitor mosfet
@@ -134,7 +122,7 @@ int main(void)
             DL_ADC12_startConversion(ADC12_1_INST); //trigger ADC to start conversion
             g_timg0_wkup = false;
         }
-         
+        TIMG0->COUNTERREGS.CTR = g_ctr_load;
         __WFI();
     }
 }
