@@ -35,20 +35,14 @@ void si5351_write_reg(uint8_t reg, uint8_t data){
 
 uint8_t si5351_read_reg(uint8_t reg){
     uint8_t dat_out = 0;
-    
-    // Old Pico Code:
-    // i2c_write_blocking(i2c0, ADDR, &reg, 1, false);
-    // i2c_read_blocking(i2c0, ADDR, &dat_out, 1, false);
-        
-    // TODO: Replace with TI Driverlib I2C Write/Read sequence:
  
-    // --- STEP 1: Write the register address ---
+    // 1. Write the register address 
     while (!(DL_I2C_getControllerStatus(I2C_INST) & DL_I2C_CONTROLLER_STATUS_IDLE));
     DL_I2C_fillControllerTXFIFO(I2C_INST, &reg, 1);
     DL_I2C_startControllerTransfer(I2C_INST, ADDR, DL_I2C_CONTROLLER_DIRECTION_TX, 1);
     while (DL_I2C_getControllerStatus(I2C_INST) & DL_I2C_CONTROLLER_STATUS_BUSY_BUS);
     
-    // --- STEP 2: Read the data back ---
+    // 2. Read the data back 
     while (!(DL_I2C_getControllerStatus(I2C_INST) & DL_I2C_CONTROLLER_STATUS_IDLE));
     DL_I2C_startControllerTransfer(I2C_INST, ADDR, DL_I2C_CONTROLLER_DIRECTION_RX, 1);
     while (DL_I2C_getControllerStatus(I2C_INST) & DL_I2C_CONTROLLER_STATUS_BUSY_BUS);
@@ -257,9 +251,7 @@ void si5351_set_div(uint8_t msynth_num, uint32_t a, uint32_t b, uint32_t c){
 
     temp = (uint8_t)(P2  & 0xFF);
     databuf[i++] = temp;
-    
-    // Old Pico Code: i2c_write_blocking(i2c0, ADDR, databuf, 9, false);
-    
+        
     // polling block for 9 bytes
     uint32_t bytesSent = 0;
     uint16_t totalLen = 9;
