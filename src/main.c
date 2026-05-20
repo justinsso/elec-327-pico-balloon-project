@@ -6,11 +6,9 @@
  *   - si5351_I2C_CCS/                              (Si5351 radio over I2C)
  *
  * It does NOT yet have:
- *   - ADC battery / temperature read (waiting on teammate's branch)
+ *   - ADC battery / temperature read 
  *   - The actual transmit-decision logic for flight (when to key the radio,
  *     what frequency, what payload).  That belongs in flight_loop() below.
- *
- * See master.syscfg for full pin list
  * 
  */
 
@@ -38,7 +36,7 @@
  *
  * Leave at 0 for GPS-only bench testing. Set to 1 once the radio board
  * is plugged in (or the I2C bus has external pullups). */
-#define HAS_SI5351           0
+#define HAS_SI5351           1
 
 /* Radio base frequency (Hz). 14.078 MHz = 20 m WSPR sub-band, matching
  * what the si5351 prototype was set to. Adjust per your flight plan.
@@ -139,16 +137,14 @@ int main(void)
 
     debug_puts("\n[boot] picoballoon master fw online.\n");
     debug_puts("[boot] GPS on UART_1 (PA25/PA26, 9600 8N1)\n");
-    
+
 #if HAS_SI5351
     debug_puts("[boot] Si5351 on I2C (PA17 SCL / PA18 SDA)\n");
 
-    /* Si5351 power-up settling (matches the si5351 prototype) */
+    // Si5351 power-up settling (matches the si5351 prototype)
     delay_cycles(3200000);
 
-    /* Bring up the radio. radio_init() configures the PLL/MultiSynths
-     * for the requested frequency; start_output() actually enables the
-     * CLK output pin. */
+    // sets parameters, doesn't start output yet 
     radio_init(RADIO_BASE_FREQ_HZ);
 #if RADIO_CONTINUOUS_TX
     start_output();
@@ -160,10 +156,11 @@ int main(void)
 #else
     debug_puts("[boot] HAS_SI5351=0  -- radio init SKIPPED (no hardware)\n");
 #endif
-
+   
     /* Main GPS-driven loop. Each completed NMEA line is handed to the
      * parser; on a successful RMC/GGA we run the flight-loop hook. */
     while (1) {
+        
         if (gps_uart_line_ready()) {
             char line[GPS_UART_LINE_MAX];
             size_t n = gps_uart_take_line(line, sizeof line);
@@ -184,15 +181,15 @@ int main(void)
                     break;
                 case GPS_PARSE_IGNORED:
                 default:
-                    /* Sentence we don't care about (GSA, GSV, etc.) */
+                    // Sentence we don't care about (GSA, GSV, etc.) 
                     break;
                 }
             }
         } else {
-            /* TODO(flight): replace this idle period with __WFI() once
-             * the bring-up debug prints below are no longer useful.
-             * STANDBY0 is already configured in SysConfig, so the MCU
-             * will deep-sleep once the firmware actually waits.        */
+            // TODO(flight): replace this idle period with __WFI() once
+            // the bring-up debug prints below are no longer useful.
+            // STANDBY0 is already configured in SysConfig, so the MCU
+            // will deep-sleep once the firmware actually waits.        
             static uint32_t s_idle_spin = 0;
             static uint32_t s_last_printed = 0xFFFFFFFFu;
             if (++s_idle_spin >= 2000000u) {
@@ -204,6 +201,8 @@ int main(void)
                 }
             }
         }
+                
+
     }
     
 }
