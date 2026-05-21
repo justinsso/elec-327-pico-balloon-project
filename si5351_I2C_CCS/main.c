@@ -19,8 +19,11 @@ int main(void) {
     // Wait for power stabilization (~100ms at 32MHz)
     delay_cycles(3200000); 
     
-    // Set test LED: 
-    DL_GPIO_setPins(GPIO_LEDS_PORT, GPIO_LEDS_DEBUG_LED_PIN);
+    GPIOA->DOUTCLR31_0=1; //turn on TX PWR through TX_PWR_EN
+    GPIOA->DOUTSET31_0=1<<22; //turn on SENS_VDD (BME280 needs to be powered to not pull down I2C lines)
+    
+    // Set test LED
+    GPIOA->DOUTSET31_0=1<<9;
     delay_cycles(3200000);
 
     // Define two frequencies for FSK test. 
@@ -39,7 +42,7 @@ int main(void) {
 
     // 2. Initialize the radio for the base frequency
     // This sets up the clocks and applies the divider (d0) permanently.
-    radio_init(freq0);
+    radio_init();
     
     // 3. Turn on the RF output!
     start_output();
@@ -47,13 +50,15 @@ int main(void) {
     // 4. Toggle frequencies in a loop
     while (1) {
         // Shift to frequency 1 (Tone 1)
-        change_freq(a1, b1, c1);
+        change_freq(a1, b1, c1, d1);
+        GPIOA->DOUTSET31_0=1<<9;
         
         // Wait roughly 0.5 seconds (Assuming 32MHz system clock)
         delay_cycles(16000000); 
 
         // Shift back to frequency 0 (Tone 0)
-        change_freq(a0, b0, c0);
+        change_freq(a0, b0, c0, d0);
+        GPIOA->DOUTCLR31_0=1<<9;
         
         // Wait roughly 0.5 seconds
         delay_cycles(16000000); 
