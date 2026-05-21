@@ -15,49 +15,109 @@ const Board  = scripting.addModule("/ti/driverlib/Board");
 const GPIO   = scripting.addModule("/ti/driverlib/GPIO", {}, false);
 const GPIO1  = GPIO.addInstance();
 const SYSCTL = scripting.addModule("/ti/driverlib/SYSCTL");
+const TIMER  = scripting.addModule("/ti/driverlib/TIMER", {}, false);
+const TIMER1 = TIMER.addInstance();
+const UART   = scripting.addModule("/ti/driverlib/UART", {}, false);
+const UART1  = UART.addInstance();
 const VREF   = scripting.addModule("/ti/driverlib/VREF");
+const WWDT   = scripting.addModule("/ti/driverlib/WWDT", {}, false);
+const WWDT1  = WWDT.addInstance();
 
 /**
  * Write custom configuration values to the imported modules.
  */
-ADC121.$name                 = "ADC12_1";
-ADC121.enableDMA             = false;
-ADC121.sampClkSrc            = "DL_ADC12_CLOCK_ULPCLK";
-ADC121.sampleTime0           = "62.5ns";
-ADC121.adcMem1chansel        = "DL_ADC12_INPUT_CHAN_1";
-ADC121.endAdd                = 1;
-ADC121.enabledInterrupts     = ["DL_ADC12_INTERRUPT_MEM0_RESULT_LOADED","DL_ADC12_INTERRUPT_MEM1_RESULT_LOADED"];
-ADC121.samplingOperationMode = "sequence";
-ADC121.adcPin0Config.$name   = "ti_driverlib_gpio_GPIOPinGeneric0";
-ADC121.peripheral.$assign    = "ADC1";
-ADC121.adcPin1Config.$name   = "ti_driverlib_gpio_GPIOPinGeneric2";
+const mux5       = system.clockTree["EXLFMUX"];
+mux5.inputSelect = "EXLFMUX_XTAL";
+
+const mux9       = system.clockTree["LFXTMUX"];
+mux9.inputSelect = "LFXTMUX_TRUE";
+
+const pinFunction6              = system.clockTree["LFXT"];
+pinFunction6.enable             = true;
+pinFunction6.inputFreq          = 32.768;
+pinFunction6.LFCLKDriveStrength = "LOWER";
+
+ADC121.$name                      = "ADC12_1";
+ADC121.enableDMA                  = false;
+ADC121.sampClkDiv                 = "DL_ADC12_CLOCK_DIVIDE_2";
+ADC121.adcMem0chansel             = "DL_ADC12_INPUT_CHAN_1";
+ADC121.adcMem0_name               = "SOL_MON";
+ADC121.adcMem0vref                = "VREF";
+ADC121.sampleTime0                = "125us";
+ADC121.adcMem0stime               = "DL_ADC12_SAMPLE_TIMER_SOURCE_SCOMP1";
+ADC121.samplingOperationMode      = "sequence";
+ADC121.endAdd                     = 2;
+ADC121.adcMem1_name               = "CAP_MON";
+ADC121.adcMem1vref                = "VREF";
+ADC121.adcMem1stime               = "DL_ADC12_SAMPLE_TIMER_SOURCE_SCOMP1";
+ADC121.adcMem2_name               = "VMCU_MON";
+ADC121.adcMem2vref                = "VREF";
+ADC121.adcMem2chansel             = "DL_ADC12_INPUT_CHAN_15";
+ADC121.sampClkSrc                 = "DL_ADC12_CLOCK_ULPCLK";
+ADC121.enabledInterrupts          = ["DL_ADC12_INTERRUPT_MEM2_RESULT_LOADED"];
+ADC121.sampleTime1                = "5us";
+ADC121.adcPin1Config.$name        = "ti_driverlib_gpio_GPIOPinGeneric0";
+ADC121.peripheral.$assign         = "ADC1";
+ADC121.peripheral.adcPin1.$assign = "PA16";
+ADC121.peripheral.adcPin0.$assign = "PA15";
+ADC121.adcPin0Config.$name        = "ti_driverlib_gpio_GPIOPinGeneric4";
 
 
 GPIO1.port                           = "PORTA";
 GPIO1.portSegment                    = "Lower";
 GPIO1.$name                          = "GPIO";
-GPIO1.associatedPins[0].assignedPin  = "0";
 GPIO1.associatedPins[0].initialValue = "SET";
 GPIO1.associatedPins[0].$name        = "CAP_MON_EN";
 GPIO1.associatedPins[0].ioStructure  = "OD";
+GPIO1.associatedPins[0].assignedPin  = "1";
 
 SYSCTL.forceDefaultClkConfig = true;
 SYSCTL.clockTreeEn           = true;
+SYSCTL.powerPolicy           = "STANDBY1";
+
+TIMER1.$name              = "TIMER_0";
+TIMER1.timerMode          = "PERIODIC";
+TIMER1.timerPeriod        = "1000ms";
+TIMER1.timerStartTimer    = true;
+TIMER1.interrupts         = ["ZERO"];
+TIMER1.timerClkSrc        = "LFCLK";
+TIMER1.peripheral.$assign = "TIMG0";
+
+UART1.$name                    = "UART_0";
+UART1.enableFIFO               = true;
+UART1.rxFifoThreshold          = "DL_UART_RX_FIFO_LEVEL_ONE_ENTRY";
+UART1.enableDMARX              = false;
+UART1.enableDMATX              = false;
+UART1.direction                = "TX";
+UART1.targetBaudRate           = 115200;
+UART1.txPinConfig.$name        = "ti_driverlib_gpio_GPIOPinGeneric3";
+UART1.txPinConfig.enableConfig = true;
+UART1.peripheral.txPin.$assign = "PA10";
 
 VREF.advClockConfigEnable          = true;
 VREF.advClkSrc                     = "DL_VREF_CLOCK_BUSCLK";
+VREF.basicVrefPins                 = "VREF+-";
+VREF.vrefPosPinConfig.$name        = "ti_driverlib_gpio_GPIOPinGeneric1";
 VREF.peripheral.$assign            = "VREF";
 VREF.peripheral.vrefPosPin.$assign = "PA23";
-VREF.vrefPosPinConfig.$name        = "ti_driverlib_gpio_GPIOPinGeneric1";
+VREF.vrefNegPinConfig.$name        = "ti_driverlib_gpio_GPIOPinGeneric2";
+
+WWDT1.$name        = "WWDT0";
+WWDT1.clockDivider = "8";
+WWDT1.periodCount  = "18";
 
 /**
  * Pinmux solution for unlocked pins/peripherals. This ensures that minor changes to the automatic solver in a future
  * version of the tool will not impact the pinmux you originally saw.  These lines can be completely deleted in order to
  * re-solve from scratch.
  */
-ADC121.peripheral.adcPin0.$suggestSolution   = "PA15";
-ADC121.peripheral.adcPin1.$suggestSolution   = "PA16";
-Board.peripheral.$suggestSolution            = "DEBUGSS";
-Board.peripheral.swclkPin.$suggestSolution   = "PA20";
-Board.peripheral.swdioPin.$suggestSolution   = "PA19";
-GPIO1.associatedPins[0].pin.$suggestSolution = "PA0";
+pinFunction6.peripheral.$suggestSolution           = "SYSCTL";
+pinFunction6.peripheral.lfxInPin.$suggestSolution  = "PA3";
+pinFunction6.peripheral.lfxOutPin.$suggestSolution = "PA4";
+Board.peripheral.$suggestSolution                  = "DEBUGSS";
+Board.peripheral.swclkPin.$suggestSolution         = "PA20";
+Board.peripheral.swdioPin.$suggestSolution         = "PA19";
+GPIO1.associatedPins[0].pin.$suggestSolution       = "PA1";
+UART1.peripheral.$suggestSolution                  = "UART0";
+VREF.peripheral.vrefNegPin.$suggestSolution        = "PA21";
+WWDT1.peripheral.$suggestSolution                  = "WWDT0";

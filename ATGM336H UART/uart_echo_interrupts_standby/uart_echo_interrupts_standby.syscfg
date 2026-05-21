@@ -18,17 +18,19 @@ const UART2 = UART.addInstance();
 /**
  * Write custom configuration values to the imported modules.
  */
-GPIO1.$name                          = "GPIO_LEDS";
-GPIO1.associatedPins.create(2);
-GPIO1.associatedPins[0].$name        = "USER_LED_1";
-GPIO1.associatedPins[0].assignedPort = "PORTA";
+GPIO1.$name                          = "GPIO";
+GPIO1.port                           = "PORTA";
+GPIO1.associatedPins.create(3);
 GPIO1.associatedPins[0].initialValue = "SET";
-GPIO1.associatedPins[0].assignedPin  = "0";
-GPIO1.associatedPins[0].pin.$assign  = "PA0";
-GPIO1.associatedPins[1].$name        = "USER_TEST";
-GPIO1.associatedPins[1].assignedPort = "PORTA";
-GPIO1.associatedPins[1].assignedPin  = "15";
+GPIO1.associatedPins[0].$name        = "GPS_PWR";
+GPIO1.associatedPins[0].assignedPin  = "5";
+GPIO1.associatedPins[0].hiZ          = "ENABLE";
 GPIO1.associatedPins[1].initialValue = "SET";
+GPIO1.associatedPins[1].$name        = "DEBUG_LED";
+GPIO1.associatedPins[1].assignedPin  = "9";
+GPIO1.associatedPins[1].pin.$assign  = "PA9";
+GPIO1.associatedPins[2].$name        = "GPS_RST";
+GPIO1.associatedPins[2].assignedPin  = "27";
 
 const Board           = scripting.addModule("/ti/driverlib/Board", {}, false);
 Board.configureUnused = true;
@@ -38,35 +40,49 @@ SYSCTL.powerPolicy           = "STANDBY0";
 SYSCTL.forceDefaultClkConfig = true;
 SYSCTL.clockTreeEn           = true;
 
-UART1.$name                    = "UART_0";
-UART1.rxFifoThreshold          = "DL_UART_RX_FIFO_LEVEL_ONE_ENTRY";
-UART1.enableDMARX              = false;
-UART1.enableDMATX              = false;
-UART1.uartClkSrc               = "LFCLK";
-UART1.ovsRate                  = "3";
-UART1.enabledInterrupts        = ["RX"];
-UART1.peripheral.$assign       = "UART0";
-UART1.peripheral.rxPin.$assign = "PA11";
-UART1.peripheral.txPin.$assign = "PA10";
-UART1.txPinConfig.$name        = "ti_driverlib_gpio_GPIOPinGeneric0";
-UART1.rxPinConfig.$name        = "ti_driverlib_gpio_GPIOPinGeneric1";
+UART1.enableDMARX                      = false;
+UART1.enableDMATX                      = false;
+UART1.uartClkSrc                       = "LFCLK";
+UART1.enableFIFO                       = true;
+UART1.ovsRate                          = "3";
+UART1.$name                            = "UART_GPS";
+UART1.enabledInterrupts                = ["RX"];
+UART1.rxFifoThreshold                  = "DL_UART_RX_FIFO_LEVEL_3_4_FULL";
+UART1.txFifoThreshold                  = "DL_UART_TX_FIFO_LEVEL_1_4_EMPTY";
+UART1.peripheral.rxPin.$assign         = "PA25";
+UART1.peripheral.txPin.$assign         = "PA26";
+UART1.txPinConfig.$name                = "ti_driverlib_gpio_GPIOPinGeneric0";
+UART1.txPinConfig.direction            = scripting.forceWrite("OUTPUT");
+UART1.txPinConfig.hideOutputInversion  = scripting.forceWrite(false);
+UART1.txPinConfig.onlyInternalResistor = scripting.forceWrite(false);
+UART1.txPinConfig.passedPeripheralType = scripting.forceWrite("Digital");
+UART1.rxPinConfig.$name                = "ti_driverlib_gpio_GPIOPinGeneric1";
+UART1.rxPinConfig.hideOutputInversion  = scripting.forceWrite(false);
+UART1.rxPinConfig.onlyInternalResistor = scripting.forceWrite(false);
+UART1.rxPinConfig.passedPeripheralType = scripting.forceWrite("Digital");
 
-UART2.$name                    = "UART_1";
-UART2.enableFIFO               = true;
-UART2.rxFifoThreshold          = "DL_UART_RX_FIFO_LEVEL_ONE_ENTRY";
-UART2.enabledInterrupts        = ["RX"];
-UART2.peripheral.$assign       = "UART1";
-UART2.peripheral.rxPin.$assign = "PA9";
-UART2.peripheral.txPin.$assign = "PA8";
-UART2.txPinConfig.$name        = "ti_driverlib_gpio_GPIOPinGeneric2";
-UART2.rxPinConfig.$name        = "ti_driverlib_gpio_GPIOPinGeneric3";
+UART2.enableFIFO                       = true;
+UART2.rxFifoThreshold                  = "DL_UART_RX_FIFO_LEVEL_ONE_ENTRY";
+UART2.direction                        = "TX";
+UART2.$name                            = "UART_DEBUG";
+UART2.txFifoThreshold                  = "DL_UART_TX_FIFO_LEVEL_1_4_EMPTY";
+UART2.targetBaudRate                   = 115200;
+UART2.txPinConfig.$name                = "ti_driverlib_gpio_GPIOPinGeneric2";
+UART2.txPinConfig.direction            = scripting.forceWrite("OUTPUT");
+UART2.txPinConfig.hideOutputInversion  = scripting.forceWrite(false);
+UART2.txPinConfig.onlyInternalResistor = scripting.forceWrite(false);
+UART2.txPinConfig.passedPeripheralType = scripting.forceWrite("Digital");
+UART2.peripheral.$assign               = "UART0";
+UART2.peripheral.txPin.$assign         = "PA10";
 
 /**
  * Pinmux solution for unlocked pins/peripherals. This ensures that minor changes to the automatic solver in a future
  * version of the tool will not impact the pinmux you originally saw.  These lines can be completely deleted in order to
  * re-solve from scratch.
  */
-GPIO1.associatedPins[1].pin.$suggestSolution = "PA15";
+GPIO1.associatedPins[0].pin.$suggestSolution = "PA5";
+GPIO1.associatedPins[2].pin.$suggestSolution = "PA27";
 Board.peripheral.$suggestSolution            = "DEBUGSS";
 Board.peripheral.swclkPin.$suggestSolution   = "PA20";
 Board.peripheral.swdioPin.$suggestSolution   = "PA19";
+UART1.peripheral.$suggestSolution            = "UART3";

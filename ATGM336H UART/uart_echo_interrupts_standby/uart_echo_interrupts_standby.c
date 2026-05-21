@@ -29,10 +29,15 @@
 #include <string.h>
 #include <stdio.h>
 
+#include <ti/devices/msp/msp.h>
+#include <ti/driverlib/driverlib.h>
+#include <ti/driverlib/m0p/dl_core.h>
+
 #include "ti_msp_dl_config.h"
 
 #include "gps_uart.h"
 #include "gps_parse.h"
+#include "queue.h"
 
 /* ---------- DEBUG INSTRUMENTATION (remove once GPS is verified) --------- */
 /* Incremented inside UART_1 RX ISR; main loop prints it periodically.
@@ -44,13 +49,26 @@ static volatile uint32_t g_uart1_bytes_seen = 0;
 
 /* ----------------------- UART0 debug print helpers ---------------------- */
 
-/* Blocking single-byte transmit on UART_0 (debug backchannel). */
+/* non-locking single-byte transmit on UART_1 (debug backchannel). */
+
+uint8_t debug_msg_buf[256];
+volatile Queue debug_msg;
+
+void enqueue_char(uint8_t in) {
+    enqueue(&debug_msg, in);
+    // If TX is idle, prime the pump — write directly into the FIFO.
+    // The TX interrupt will take over from here and drain the rest.
+    if (!DL_UART_Main_isTXFIFOFull(UART_DEBUG_INST)) {
+        uint8_t b = dequeue(&debug_msg);
+        DL_UART_Main_transmitData(UART_DEBUG_INST, b);
+    }
+    DL_UART_Main_enableInterrupt(UART_DEBUG_INST, DL_UART_MAIN_INTERRUPT_TX);
+}
+
 static void debug_putc(char c)
 {
-    while (DL_UART_Main_isTXFIFOFull(UART_0_INST)) {
-        /* spin */
-    }
-    DL_UART_Main_transmitData(UART_0_INST, (uint8_t)c);
+    while (debug_msg.size >= debug_msg.capacity); //wait for queue to empty
+    enqueue_char((uint8_t)c);
 }
 
 static void debug_puts(const char *s)
@@ -63,9 +81,19 @@ static void debug_puts(const char *s)
     }
 }
 
+static void debug_puts_len(const char *s, size_t len)
+{
+    while (len--) {
+        if (*s == '\n') {
+            debug_putc('\r');
+        }
+        debug_putc(*s++);
+    }
+}
+
 static void debug_printf(const char *fmt, ...)
 {
-    char buf[128];
+    char buf[256];
     va_list ap;
     va_start(ap, fmt);
     int n = vsnprintf(buf, sizeof buf, fmt, ap);
@@ -81,51 +109,76 @@ int main(void)
 {
     SYSCFG_DL_init();
 
-    /* GPS RX interrupt. UART_0 stays TX-only for debug; we no longer
-     * need UART_0's RX interrupt, but enabling it is harmless. */
-    NVIC_ClearPendingIRQ(UART_1_INST_INT_IRQN);
-    NVIC_EnableIRQ(UART_1_INST_INT_IRQN);
+    //start queue needed for non-blocking debug
+    init_queue(&debug_msg, 256, debug_msg_buf);
+
+    //set up interrupt from recieving GPS NMEA data
+    NVIC_ClearPendingIRQ(UART_GPS_INST_INT_IRQN);
+    NVIC_EnableIRQ(UART_GPS_INST_INT_IRQN);
+
+    NVIC_ClearPendingIRQ(UART_DEBUG_INST_INT_IRQN);
+    NVIC_EnableIRQ(UART_DEBUG_INST_INT_IRQN);
+
+    DL_GPIO_clearPins(GPIO_PORT, GPIO_GPS_PWR_PIN);
+
+    //reset GPS module
+    DL_GPIO_clearPins(GPIO_PORT, GPIO_GPS_RST_PIN);
+    delay_cycles(3200000);
+    DL_GPIO_setPins(GPIO_PORT, GPIO_GPS_RST_PIN);
 
     gps_uart_reset();
     gps_parse_reset();
 
     debug_puts("\n[boot] MSPM0 GPS bring-up online.\n");
-    debug_puts("[boot] Waiting for NMEA on UART_1 (PA8/PA9, 9600 8N1)...\n");
+    debug_puts("[boot] Waiting for NMEA on UART_GPS (UART3)\n");
 
     while (1) {
         if (gps_uart_line_ready()) {
             char line[GPS_UART_LINE_MAX];
             size_t n = gps_uart_take_line(line, sizeof line);
+            debug_puts("[diag] NMEA line: ");
+            debug_puts_len(line, n);
+            debug_puts("\n");
             if (n > 0) {
                 gps_parse_result_t r = gps_process_line(line);
 
                 switch (r) {
                 case GPS_PARSE_OK_RMC: {
-                    DL_GPIO_togglePins(GPIO_LEDS_PORT,
-                        GPIO_LEDS_USER_LED_1_PIN);
+                    DL_GPIO_togglePins(GPIO_PORT,
+                        GPIO_DEBUG_LED_PIN);
                     gps_fix_t fix;
                     gps_get_fix(&fix);
                     /* TI compact printf has no %f. Print lat/lon as
                      * scaled integers: degrees and 100000ths-of-degree. */
+
+                     //in the tracker, will we want to use floats?
+                     //also calculations don't work exactly, but the integer portion is at least correct
+                     //split long printf into multiple since one large printf causes weird issues where data gets mangled
                     long lat_scaled = (long)(fix.latitude_deg  * 100000.0);
                     long lon_scaled = (long)(fix.longitude_deg * 100000.0);
                     long spd_scaled = (long)(fix.speed_knots   * 10.0);
                     debug_printf(
-                        "[rmc] valid=%d  lat=%d.%05d  lon=%d.%05d  "
-                        "spd=%d.%dkn  %d:%d:%d  %d/%d/%d\n",
+                        "[rmc] valid=%d, %d:%d:%d  %d/%d/%d",
                         (int)fix.valid,
-                        (int)(lat_scaled / 100000),
-                        (int)(lat_scaled < 0 ? -lat_scaled % 100000
-                                             :  lat_scaled % 100000),
-                        (int)(lon_scaled / 100000),
-                        (int)(lon_scaled < 0 ? -lon_scaled % 100000
-                                             :  lon_scaled % 100000),
-                        (int)(spd_scaled / 10),
-                        (int)(spd_scaled < 0 ? -spd_scaled % 10
-                                             :  spd_scaled % 10),
                         fix.hours, fix.minutes, fix.seconds,
                         fix.day, fix.month, fix.year);
+                    debug_printf(
+                        "  lon=%d.%05d",
+                        (int)(lon_scaled / 100000),
+                        (int)(lon_scaled < 0 ? -lon_scaled % 100000
+                                             :  lon_scaled % 100000));
+                    debug_printf(
+                        "  lat=%d.%05d",
+                        (int)(lat_scaled / 100000),
+                        (int)(lat_scaled < 0 ? -lat_scaled % 100000
+                                             :  lat_scaled % 100000));
+                    debug_printf(
+                        "  spd=%d.%dkn\n",
+                        (int)(spd_scaled / 10),
+                        (int)(spd_scaled < 0 ? -spd_scaled % 10
+                                             :  spd_scaled % 10));
                     break;
+                    //add grid square calculation later: https://ham.stackexchange.com/questions/221/how-can-one-convert-from-lat-long-to-grid-square
                 }
                 case GPS_PARSE_OK_GGA: {
                     gps_fix_t fix;
@@ -180,18 +233,17 @@ int main(void)
     }
 }
 
-/* ---------------- UART_1 (GPS) RX interrupt ----------------------------- */
+/* ---------------- GPS RX interrupt ----------------------------- */
 
-void UART_1_INST_IRQHandler(void)
+void UART_GPS_INST_IRQHandler(void)
 {
-    switch (DL_UART_Main_getPendingInterrupt(UART_1_INST)) {
+    switch (DL_UART_Main_getPendingInterrupt(UART_GPS_INST)) {
     case DL_UART_MAIN_IIDX_RX: {
-        uint8_t b = DL_UART_Main_receiveData(UART_1_INST);
-        /* DEBUG: every received byte tickles LED1 + bumps the counter.
-         * Comment out the next two lines once the GPS path is verified. */
-        g_uart1_bytes_seen++;
-        DL_GPIO_togglePins(GPIO_LEDS_PORT, GPIO_LEDS_USER_LED_1_PIN);
-        gps_uart_feed_byte(b);
+        while (!DL_UART_Main_isRXFIFOEmpty(UART_GPS_INST)){ //if there's something still in the FIFO
+            uint8_t b = DL_UART_Main_receiveData(UART_GPS_INST); //drain the data and feed it to the parser
+            g_uart1_bytes_seen++;
+            gps_uart_feed_byte(b);
+        }
         break;
     }
     default:
@@ -199,18 +251,21 @@ void UART_1_INST_IRQHandler(void)
     }
 }
 
-/* ---------------- UART_0 (debug) RX interrupt --------------------------- *
- *
- * Kept as a no-op so that if the SysConfig still has UART_0's RX IRQ
- * enabled (it does, in the original example), we don't take an
- * unhandled-interrupt fault. We don't actually consume the input.
- */
-void UART_0_INST_IRQHandler(void)
+void UART_DEBUG_INST_IRQHandler(void)
 {
-    switch (DL_UART_Main_getPendingInterrupt(UART_0_INST)) {
-    case DL_UART_MAIN_IIDX_RX:
-        (void)DL_UART_Main_receiveData(UART_0_INST);  /* discard */
+    switch (DL_UART_Main_getPendingInterrupt(UART_DEBUG_INST)) {
+    case DL_UART_MAIN_IIDX_TX: {
+        // Drain as many bytes as the TX FIFO can accept right now.
+        while (!DL_UART_Main_isTXFIFOFull(UART_DEBUG_INST)) {
+            if (debug_msg.size==0) { //if queue empty
+                // Queue empty — disable TX interrupt until producer re-enables it
+                DL_UART_Main_disableInterrupt(UART_DEBUG_INST, DL_UART_MAIN_INTERRUPT_TX);
+                break;
+            }
+            DL_UART_Main_transmitData(UART_DEBUG_INST, dequeue(&debug_msg));
+        }
         break;
+    }
     default:
         break;
     }
