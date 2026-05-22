@@ -14,6 +14,8 @@ const GPIO1   = GPIO.addInstance();
 const I2C     = scripting.addModule("/ti/driverlib/I2C", {}, false);
 const I2C1    = I2C.addInstance();
 const NONMAIN = scripting.addModule("/ti/driverlib/NONMAIN");
+const TIMER   = scripting.addModule("/ti/driverlib/TIMER", {}, false);
+const TIMER1  = TIMER.addInstance();
 
 /**
  * Write custom configuration values to the imported modules.
@@ -21,19 +23,24 @@ const NONMAIN = scripting.addModule("/ti/driverlib/NONMAIN");
 const mux4       = system.clockTree["EXHFMUX"];
 mux4.inputSelect = "EXHFMUX_XTAL";
 
-GPIO1.port                           = "PORTA";
-GPIO1.$name                          = "GPIO";
-GPIO1.associatedPins.create(3);
-GPIO1.associatedPins[0].initialValue = "SET";
-GPIO1.associatedPins[0].$name        = "TX_PWR_EN";
-GPIO1.associatedPins[0].assignedPin  = "0";
-GPIO1.associatedPins[0].pin.$assign  = "PA0";
-GPIO1.associatedPins[1].$name        = "SENS_VDD";
-GPIO1.associatedPins[1].assignedPin  = "22";
-GPIO1.associatedPins[1].pin.$assign  = "PA22";
-GPIO1.associatedPins[2].$name        = "DEBUG_LED";
-GPIO1.associatedPins[2].assignedPin  = "9";
-GPIO1.associatedPins[2].pin.$assign  = "PA9";
+GPIO1.port                               = "PORTA";
+GPIO1.$name                              = "GPIO";
+GPIO1.associatedPins.create(4);
+GPIO1.associatedPins[0].initialValue     = "SET";
+GPIO1.associatedPins[0].$name            = "TX_PWR_EN";
+GPIO1.associatedPins[0].assignedPin      = "0";
+GPIO1.associatedPins[0].pin.$assign      = "PA0";
+GPIO1.associatedPins[1].$name            = "SENS_VDD";
+GPIO1.associatedPins[1].assignedPin      = "22";
+GPIO1.associatedPins[1].pin.$assign      = "PA22";
+GPIO1.associatedPins[2].$name            = "DEBUG_LED";
+GPIO1.associatedPins[2].assignedPin      = "9";
+GPIO1.associatedPins[2].pin.$assign      = "PA9";
+GPIO1.associatedPins[3].$name            = "DEBUG_BUTTON";
+GPIO1.associatedPins[3].direction        = "INPUT";
+GPIO1.associatedPins[3].assignedPin      = "6";
+GPIO1.associatedPins[3].internalResistor = "PULL_UP";
+GPIO1.associatedPins[3].pin.$assign      = "PA6";
 
 const Board                       = scripting.addModule("/ti/driverlib/Board", {}, false);
 Board.peripheral.$assign          = "DEBUGSS";
@@ -67,3 +74,10 @@ NONMAIN.bslInvokePinCheck = false;
 const SYSCTL                 = scripting.addModule("/ti/driverlib/SYSCTL", {}, false);
 SYSCTL.forceDefaultClkConfig = true;
 SYSCTL.clockTreeEn           = true;
+
+TIMER1.timerClkSrc        = "LFCLK";
+TIMER1.interrupts         = ["ZERO"];
+TIMER1.$name              = "TIMER_G0";
+TIMER1.timerPeriod        = "0.68266 ";
+TIMER1.timerMode          = "PERIODIC";
+TIMER1.peripheral.$assign = "TIMG0";
