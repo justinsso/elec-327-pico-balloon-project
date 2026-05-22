@@ -104,3 +104,19 @@ bool gps_get_fix(gps_fix_t *out)
     *out = s_fix;
     return true;
 }
+
+void gps_grid_square(float lat, float lon, char *gridsquare){
+    //following https://ham.stackexchange.com/questions/221/how-can-one-convert-from-lat-long-to-grid-square
+    gridsquare[0]='A'+floor((lon+180)/20.0f);
+    float lon_remainder = fmod((lon+180), 20);
+    gridsquare[2]='0'+floor(lon_remainder/2);
+    lon_remainder = fmod(lon_remainder, 2);
+    gridsquare[4]='a'+floor(lon_remainder*12);
+
+    gridsquare[1]='A'+floor((90+lat)/10);
+    float lat_remainder = fmod((90+lat), 10);
+    gridsquare[3]='0'+floor(lat_remainder);
+    lat_remainder = fmod(lat_remainder, 1);
+    gridsquare[5]='a'+floor(lat_remainder*24);
+    gridsquare[6]=0; //null terminator
+}

@@ -136,9 +136,9 @@ int main(void)
         if (gps_uart_line_ready()) {
             char line[GPS_UART_LINE_MAX];
             size_t n = gps_uart_take_line(line, sizeof line);
-            debug_puts("[diag] NMEA line: ");
-            debug_puts_len(line, n);
-            debug_puts("\n");
+            // debug_puts("[diag] NMEA line: ");
+            // debug_puts_len(line, n);
+            // debug_puts("\n");
             if (n > 0) {
                 gps_parse_result_t r = gps_process_line(line);
 
@@ -177,6 +177,12 @@ int main(void)
                         (int)(spd_scaled / 10),
                         (int)(spd_scaled < 0 ? -spd_scaled % 10
                                              :  spd_scaled % 10));
+                    
+                    char gridsquare[7];
+                    gps_grid_square(fix.latitude_deg, fix.longitude_deg, gridsquare);
+                    debug_puts("Grid Square: ");
+                    debug_puts(gridsquare);
+                    debug_puts("\n");
                     break;
                     //add grid square calculation later: https://ham.stackexchange.com/questions/221/how-can-one-convert-from-lat-long-to-grid-square
                 }
