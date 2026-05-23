@@ -5,6 +5,9 @@
 #include "si5351lib.h"
 #include "wspr.h"
 
+#define NUM_TONES 4
+#define FSK_DEV 1.4648
+
 // Preliminary states, initialize in header file later
 typedef enum {
     SYS_INIT,
@@ -15,7 +18,7 @@ typedef enum {
 // Initialize State variables
 volatile sys_state_t sys_state = SYS_INIT;
 volatile bool send_i2c = false;
-volatile bool tx_in_prog = false;
+volatile bool g_tx_in_prog = false;
 
 // PLL setting struct
 typedef struct{
@@ -26,9 +29,9 @@ typedef struct{
 } pll_setting_t;
 
 // Initialize Frequency setting variables
-pll_setting_t freq_settings[4];
+pll_setting_t freq_settings[NUM_TONES];
 uint8_t wspr_symbols[WSPR_SYMBOL_COUNT];
-uint16_t current_symbol = 0;
+uint16_t g_current_symbol = 0;
 
 // TIMG0 ISR
 void TIMER_G0_INST_IRQHandler(void) {
@@ -50,26 +53,23 @@ int main(void) {
     // Wait for power stabilization (~100ms at 32MHz)
     delay_cycles(3200000); 
     
-    GPIOA->DOUTCLR31_0=1; //turn on TX PWR through TX_PWR_EN
-    GPIOA->DOUTSET31_0=1<<22; //turn on SENS_VDD (BME280 needs to be powered to not pull down I2C lines)
-
-    // Turn on debug LED
-    // GPIOA->DOUTSET31_0=1<<9; 
+    DL_GPIO_clearPins(GPIOA, GPIO_TX_PWR_EN_PIN); //turn on TX PWR (Si5351+TXCO)
+    DL_GPIO_setPins(GPIOA, GPIO_SENS_VDD_PIN); //power on BME280 to not pull down I2C lines
 
     // 1. Generate WSPR Symbols 
     // "N0CALL" is a standard test callsign WSJT-X recognizes. 10dBm is arbitrary.
-    wspr_encode("N0CALL", "EL29", 10, wspr_symbols);
+    wspr_encode("KI5ZHW", "EL29", 10, wspr_symbols);
         // Turn on debug LED
-    GPIOA->DOUTSET31_0=1<<9; 
 
     // 2. Precalculate the 4 FSK Tone Settings
     uint32_t base_freq = 14078000; // base frequency = 14.078 MHz
-    
-    // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-    // TODO: CHECK THIS! the calc_settings function only takes uint32_t?
-    // Because your Si5351 library accepts integer frequencies, we round to nearest Hz.
-    // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-    uint32_t offsets[4] = {0, 1, 3, 4}; 
+
+
+    double offsets[NUM_TONES];
+
+    for (int i = 0; i < 4; i++) {
+        offsets[i] = i * FSK_DEV;
+    }
 
     for (int i = 0; i < 4; i++) {
         si5351_calc_settings(base_freq + offsets[i], 
@@ -92,21 +92,20 @@ int main(void) {
                 
                 // Transition to Transmit State
                 sys_state = SYS_TX;
-                tx_in_prog = true;
-                current_symbol = 0;
-                
-                start_output();
+                g_tx_in_prog = true;
+                g_current_symbol = 0;
                 
                 // Transmit the first symbol immediately
                 uint8_t sym = wspr_symbols[0];
                 change_freq(freq_settings[sym].a, freq_settings[sym].b, 
                             freq_settings[sym].c, freq_settings[sym].d);
-                current_symbol++;
+                g_current_symbol++;
                 
                 // Start the Timer for subsequent symbols
                 DL_TimerG_startCounter(TIMER_G0_INST);
-            } else {
-                __WFI(); // Sleep if nothing is happening
+
+                start_output();
+                GPIOA->DOUTSET31_0=1<<9; 
             }
         } 
         else if (sys_state == SYS_TX) {
@@ -114,17 +113,18 @@ int main(void) {
             if (send_i2c) {
                 send_i2c = false;
                 
-                if (current_symbol < WSPR_SYMBOL_COUNT) {
-                    uint8_t sym = wspr_symbols[current_symbol];
+                if (g_current_symbol < WSPR_SYMBOL_COUNT) {
+                    uint8_t sym = wspr_symbols[g_current_symbol];
                     change_freq(freq_settings[sym].a, freq_settings[sym].b, 
                                 freq_settings[sym].c, freq_settings[sym].d);
-                    current_symbol++;
+                    g_current_symbol++;
                 } else {
                     // All symbols transmitted
-                    tx_in_prog = false;
+                    g_tx_in_prog = false;
                     DL_TimerG_stopCounter(TIMER_G0_INST);
-                    stop(); // Turn off RF
+                    stop_output(); // Turn off RF
                     sys_state = SYS_WAIT; // Return to waiting for next button press
+                    GPIOA->DOUTCLR31_0=1<<9; 
                 }
             }
             __WFI(); // Go to sleep until the next timer tick

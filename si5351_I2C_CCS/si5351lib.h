@@ -135,7 +135,7 @@ void si5351_set_reference(uint32_t freq);
 rational_t rational_approximation(double target, uint32_t maxdenom);
 
 //calculate multisynth divider
-uint32_t si5351_calc_settings(uint32_t freq, uint32_t *a, uint32_t *b, uint32_t *c, uint32_t *d);
+double si5351_calc_settings(double freq, uint32_t *a, uint32_t *b, uint32_t *c, uint32_t *d);
 
 uint32_t si5351_set_freq_quadrature(uint32_t freq);
 
@@ -155,6 +155,6 @@ void start_output(void);
 void change_freq(uint32_t new_a, uint32_t new_b, uint32_t new_c, uint32_t new_d);
 
 // stops transmission 
-void stop(void);
+void stop_output(void);
 
 #endif // SI5351LIB_H

@@ -4,6 +4,12 @@ static char callsign[12];
 static char locator[7];
 static int8_t power;
 
+const uint8_t VALID_DBM_SIZE = 28;
+const int8_t valid_dbm[] =
+{-30, -27, -23, -20, -17, -13, -10, -7, -3, 
+	0, 3, 7, 10, 13, 17, 20, 23, 27, 30, 33, 37, 40,
+	43, 47, 50, 53, 57, 60};
+
 /*
  * wspr_encode(const char * call, const char * loc, const uint8_t dbm, uint8_t * symbols)
  *
@@ -123,11 +129,6 @@ void wspr_message_prep(char * call, char * loc, int8_t dbm)
 	{
 		dbm = 60;
 	}
-  const uint8_t VALID_DBM_SIZE = 28;
-  const int8_t valid_dbm[] =
-    {-30, -27, -23, -20, -17, -13, -10, -7, -3, 
-     0, 3, 7, 10, 13, 17, 20, 23, 27, 30, 33, 37, 40,
-     43, 47, 50, 53, 57, 60};
   for(i = 0; i < VALID_DBM_SIZE; i++)
   {
     if(dbm == valid_dbm[i])
@@ -152,41 +153,8 @@ uint32_t n = 0, m = 0;
 
   // Determine if type 1, 2 or 3 message
 	char* slash_avail = strchr(callsign, (int)'/');
-	/*
-	if(callsign[0] == '<')
-	{
-		// Type 3 message
-		char base_call[13];
-    memset(base_call, 0, 13);
-		uint32_t init_val = 146;
-		char* bracket_avail = strchr(callsign, (int)'>');
-		int call_len = bracket_avail - callsign - 1;
-		strncpy(base_call, callsign + 1, call_len);
-		uint32_t hash = nhash_(base_call, &call_len, &init_val);
-		hash &= 32767;
-
-		// Convert 6 char grid square to "callsign" format for transmission
-		// by putting the first character at the end
-		char temp_loc = locator[0];
-		locator[0] = locator[1];
-		locator[1] = locator[2];
-		locator[2] = locator[3];
-		locator[3] = locator[4];
-		locator[4] = locator[5];
-		locator[5] = temp_loc;
-
-		n = wspr_code(locator[0]);
-		n = n * 36 + wspr_code(locator[1]);
-		n = n * 10 + wspr_code(locator[2]);
-		n = n * 27 + (wspr_code(locator[3]) - 10);
-		n = n * 27 + (wspr_code(locator[4]) - 10);
-		n = n * 27 + (wspr_code(locator[5]) - 10);
-
-		m = (hash * 128) - (power + 1) + 64;
-	}
-	*/
-	if(slash_avail == (void *)0)
-	{
+	
+	if(slash_avail == (void *)0){
 		// Type 1 message
 		pad_callsign(callsign);
 		n = wspr_code(callsign[0]);
@@ -200,137 +168,6 @@ uint32_t n = 0, m = 0;
 			(10 * (locator[1] - 'A')) + (locator[3] - '0');
 		m = (m * 128) + power + 64;
 	}
-	/*
-	else if(slash_avail)
-	{
-		// Type 2 message
-		int slash_pos = slash_avail - callsign;
-    uint8_t i;
-
-		// Determine prefix or suffix
-		if(callsign[slash_pos + 2] == ' ' || callsign[slash_pos + 2] == 0)
-		{
-			// Single character suffix
-			char base_call[7];
-      memset(base_call, 0, 7);
-			strncpy(base_call, callsign, slash_pos);
-			for(i = 0; i < 7; i++)
-			{
-				base_call[i] = toupper(base_call[i]);
-				if(!(isdigit(base_call[i]) || isupper(base_call[i])))
-				{
-					base_call[i] = ' ';
-				}
-			}
-			pad_callsign(base_call);
-
-			n = wspr_code(base_call[0]);
-			n = n * 36 + wspr_code(base_call[1]);
-			n = n * 10 + wspr_code(base_call[2]);
-			n = n * 27 + (wspr_code(base_call[3]) - 10);
-			n = n * 27 + (wspr_code(base_call[4]) - 10);
-			n = n * 27 + (wspr_code(base_call[5]) - 10);
-
-			char x = callsign[slash_pos + 1];
-			if(x >= 48 && x <= 57)
-			{
-				x -= 48;
-			}
-			else if(x >= 65 && x <= 90)
-			{
-				x -= 55;
-			}
-			else
-			{
-				x = 38;
-			}
-
-			m = 60000 - 32768 + x;
-
-			m = (m * 128) + power + 2 + 64;
-		}
-		else if(callsign[slash_pos + 3] == ' ' || callsign[slash_pos + 3] == 0)
-		{
-			// Two-digit numerical suffix
-			char base_call[7];
-      memset(base_call, 0, 7);
-			strncpy(base_call, callsign, slash_pos);
-			for(i = 0; i < 6; i++)
-			{
-				base_call[i] = toupper(base_call[i]);
-				if(!(isdigit(base_call[i]) || isupper(base_call[i])))
-				{
-					base_call[i] = ' ';
-				}
-			}
-			pad_callsign(base_call);
-
-			n = wspr_code(base_call[0]);
-			n = n * 36 + wspr_code(base_call[1]);
-			n = n * 10 + wspr_code(base_call[2]);
-			n = n * 27 + (wspr_code(base_call[3]) - 10);
-			n = n * 27 + (wspr_code(base_call[4]) - 10);
-			n = n * 27 + (wspr_code(base_call[5]) - 10);
-
-			// TODO: needs validation of digit
-			m = 10 * (callsign[slash_pos + 1] - 48) + callsign[slash_pos + 2] - 48;
-			m = 60000 + 26 + m;
-			m = (m * 128) + power + 2 + 64;
-		}
-		else
-		{
-			// Prefix
-			char prefix[4];
-			char base_call[7];
-      memset(prefix, 0, 4);
-      memset(base_call, 0, 7);
-			strncpy(prefix, callsign, slash_pos);
-			strncpy(base_call, callsign + slash_pos + 1, 7);
-
-			if(prefix[2] == ' ' || prefix[2] == 0)
-			{
-				// Right align prefix
-				prefix[3] = 0;
-				prefix[2] = prefix[1];
-				prefix[1] = prefix[0];
-				prefix[0] = ' ';
-			}
-
-			for(uint8_t i = 0; i < 6; i++)
-			{
-				base_call[i] = toupper(base_call[i]);
-				if(!(isdigit(base_call[i]) || isupper(base_call[i])))
-				{
-					base_call[i] = ' ';
-				}
-			}
-			pad_callsign(base_call);
-
-			n = wspr_code(base_call[0]);
-			n = n * 36 + wspr_code(base_call[1]);
-			n = n * 10 + wspr_code(base_call[2]);
-			n = n * 27 + (wspr_code(base_call[3]) - 10);
-			n = n * 27 + (wspr_code(base_call[4]) - 10);
-			n = n * 27 + (wspr_code(base_call[5]) - 10);
-
-			m = 0;
-			for(uint8_t i = 0; i < 3; ++i)
-			{
-				m = 37 * m + wspr_code(prefix[i]);
-			}
-
-			if(m >= 32768)
-			{
-				m -= 32768;
-				m = (m * 128) + power + 2 + 64;
-			}
-			else
-			{
-				m = (m * 128) + power + 1 + 64;
-			}
-		}
-	}
-	*/
 
   // Callsign is 28 bits, locator/power is 22 bits.
 	// A little less work to start with the least-significant bits
@@ -485,3 +322,74 @@ void convolve(uint8_t * c, uint8_t * s, uint8_t message_size, uint8_t bit_size)
   }
 }
 
+int32_t constrain(int32_t x, int32_t min, int32_t max){
+	if (x>max) return max;
+	if (x<min) return min;
+	return x;
+}
+
+int32_t map(int32_t x, int32_t in_min, int32_t in_max, int32_t out_min, int32_t out_max) {
+  return constrain((x - in_min) * (out_max - out_min) / (in_max - in_min) + out_min, out_min, out_max);
+}
+
+
+
+//channel: 0-19 channel number to be encoded into the callsign
+//gridsquare: complete 6-character grid square but will only take subsquare
+//altitude: altitude from 0-21,340 m
+//temperature: temperature from -50 to +39C
+//battery: voltage in millivolts from 1800mV to 5000mV (0.08v per step)
+//speed: speed from 0 to 82 knots
+//gps_valid: gps data validity status bit
+//gps_sat: whether gps has sufficient satellites
+void telemetry_msg_encode(char * msg_call, char * msg_loc, int8_t *msg_dbm, 
+						  uint8_t channel, char * gridsquare, uint16_t altitude, 
+						  int8_t temperature, uint16_t battery_mv, uint8_t speed, 
+						  bool gps_valid, bool gps_sat){
+	//first convert to numbers in proper ranges
+	channel = constrain(channel, 0, 19);
+	uint16_t num_gridsquare = constrain((tolower(gridsquare[4])-'a')*24+(tolower(gridsquare[5])-'a'), 0, 576);
+	uint16_t num_altitude = map(altitude, 0, 21340, 0, 1067);
+	uint8_t num_temperature = map(temperature, -50, 39, 0, 89);
+	uint8_t num_battery = map(battery_mv, 1800, 5000, 0, 39);
+	uint8_t num_speed = map(speed, 0, 82, 0, 41);
+	uint8_t num_gps_valid = gps_valid ? 1:0;
+	uint8_t num_gps_sat = gps_sat ? 1:0;
+
+	//encode into numbers
+	uint32_t num_encode_callsign = (num_gridsquare*1068) + num_altitude;
+	uint32_t num_encode_gridsquare_power = num_gps_sat + 2*(num_gps_valid + 
+										   2*(num_speed + 42 * (num_battery + 
+										   40 * num_temperature)));
+	
+	//split apart into mixed-base
+
+	if (channel>9){
+		msg_call[0] = 'Q';
+		msg_call[2] = '0' + (channel-10);
+	} else {
+		msg_call[0] = '0';
+		msg_call[2] = '0' + channel;
+	}
+	//callsign is 36, 26, 26, 26, 26
+	uint32_t run_div = num_encode_callsign;
+	msg_call[5] = 'A'+run_div%26;
+	run_div = run_div/26;
+	msg_call[4] = 'A'+run_div%26;
+	run_div = run_div/26;
+	msg_call[3] = 'A'+run_div%26;
+	run_div = run_div/36;
+	msg_call[1] = 'A'+run_div;
+
+
+	run_div = num_encode_gridsquare_power;
+	*msg_dbm = valid_dbm[run_div%19];
+	run_div /= 19;
+	msg_loc[3] = '0'+(run_div%10);
+	run_div /= 10;
+	msg_loc[2] = '0'+(run_div%10);
+	run_div /= 10;
+	msg_loc[1] = '0'+(run_div%18);
+	run_div /= 18;
+	msg_loc[0] = '0'+(run_div);
+}

@@ -9,8 +9,6 @@
 // !!!!!!!!!!!!!! CHECK IF NECESSARY
 #define TX_OUTPUT_PIN_1 0 // Used for WSPR/JS8 radio functions
 #define TX_OUTPUT_PIN_2 1
-//actually using two pins driven inverse from each other
-//iirc there's an INV bit and/or a way to connect to the MS divider for another pin. Check AN619 for more info
 
 // -----------------------------------------------------------------------------
 // Low-Level I2C & Register Functions
@@ -408,20 +406,21 @@ rational_t rational_approximation(double target, uint32_t maxdenom)
 #define VCO_MIN 600000000 //600MHz
 #define VCO_MAX 900000000 //900MHz
 
-uint32_t si5351_calc_settings(uint32_t freq, uint32_t *a, uint32_t *b, uint32_t *c, uint32_t *d){
+double si5351_calc_settings(double freq, uint32_t *a, uint32_t *b, uint32_t *c, uint32_t *d){
   //xtal->clkin->pll (multiplies clkin by pll_n) -> multisynth divider (divides by integer d) -> output
   
   //find bounds for "multisynth" divider
   //d value must be an even integer to reduce jitter as much as possible
-  uint16_t d_min = 2*(VCO_MIN/(2*freq)); 
-  uint16_t d_max = 2*(VCO_MAX/(2*freq)); 
+  uint32_t int_freq = (uint32_t)floor(freq);
+  uint16_t d_min = 2*(VCO_MIN/(2*int_freq)); 
+  uint16_t d_max = 2*(VCO_MAX/(2*int_freq)); 
 
   uint32_t min_error = si5351_reference;
   uint32_t min_d = d_min; // Initialize to prevent uninitialized usage
   
   //find divider value that minimizes PLL multiplication value needed
   for(int div=d_min; div<d_max+1; div+=2){
-    uint32_t error = (div*freq)%si5351_reference;
+    uint32_t error = (div*int_freq)%si5351_reference;
     if (error<min_error){
       min_error=error;
       min_d=div;
@@ -431,15 +430,16 @@ uint32_t si5351_calc_settings(uint32_t freq, uint32_t *a, uint32_t *b, uint32_t 
   *d=min_d;
 
   double pll_n=(double)(min_d*freq)/si5351_reference;
-  *a=(int32_t)floor(pll_n); //integer component of multiplier is just the integer component
-  double frac_div=pll_n - *a; //extract just fractional component
+  double a_float;
+  double frac_div=modf(pll_n, &a_float);
+  *a = (uint32_t)a_float;
 
   rational_t rational_frac_div = rational_approximation(frac_div, (1<<20)); //find b, c such that b/c is the fractional component
 
   *b = rational_frac_div.numerator;
   *c = rational_frac_div.denominator;
 
-  uint32_t fout_real = (uint32_t)(si5351_reference*(*a+(double)*b/(*c))/(double)min_d); //compute error
+  double fout_real = (si5351_reference*(*a+(double)*b/(*c))/(double)min_d); //compute error
   return freq-fout_real; 
 }
 
@@ -460,7 +460,7 @@ void start_output(void) {
     si5351_mask_enable(0x03);
 }
 
-void stop(void) {
+void stop_output(void) {
     si5351_mask_enable(0x00);
 }
 
