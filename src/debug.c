@@ -2,6 +2,7 @@
 
 uint8_t debug_msg_buf[256];
 Queue debug_msg;
+volatile bool debug_tx_in_prog = false;
 
 led_time_t led_times[6] = {{1000, 1000}, {100, 100}, {50, 500}, {50, 1000}, {0, 65535}, {65535, 0}}; //kind of hacky, but it's only a debug function
 
@@ -14,6 +15,7 @@ void enqueue_char(uint8_t in) {
         DL_UART_Main_transmitData(UART_DEBUG_INST, b);
     }
     DL_UART_Main_enableInterrupt(UART_DEBUG_INST, DL_UART_MAIN_INTERRUPT_TX);
+    debug_tx_in_prog = true;
 }
 
 //printf in printf.h uses this to interact with hardware
@@ -31,6 +33,14 @@ static void printstring(const char *s){
     }
 }
 
+bool debug_queue_not_empty(void) {return (debug_msg.size && debug_tx_in_prog);};
+
+void debug_init(void){
+    //probably also put serial init code here if not using SysConfig
+    init_queue(&debug_msg, 256, debug_msg_buf);
+    debug_puts("[diag] Debug started\n");
+}
+
 void UART_DEBUG_INST_IRQHandler(void){
     switch (DL_UART_Main_getPendingInterrupt(UART_DEBUG_INST)) {
     case DL_UART_MAIN_IIDX_TX: {
@@ -38,7 +48,8 @@ void UART_DEBUG_INST_IRQHandler(void){
         while (!DL_UART_Main_isTXFIFOFull(UART_DEBUG_INST)) {
             if (debug_msg.size==0) { //if queue empty
                 // Queue empty — disable TX interrupt until producer re-enables it
-                DL_UART_Main_disableInterrupt(UART_DEBUG_INST, DL_UART_MAIN_INTERRUPT_TX);
+                //DL_UART_Main_disableInterrupt(UART_DEBUG_INST, DL_UART_MAIN_INTERRUPT_TX);
+                debug_tx_in_prog = false;
                 break;
             }
             DL_UART_Main_transmitData(UART_DEBUG_INST, dequeue(&debug_msg));
@@ -51,7 +62,7 @@ void UART_DEBUG_INST_IRQHandler(void){
 }
 
 //call every tick (every ms in our case to determine how to blink the LED)
-void led_debug_update(led_state_t *led_state){
+void debug_led_update(led_state_t *led_state){
     //memory access isn't needed each time, but not going to optimize
     led_state->on_time = led_times[led_state->mode].on_time;
     led_state->off_time = led_times[led_state->mode].off_time;

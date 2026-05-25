@@ -42,9 +42,10 @@ typedef struct {
     uint16_t off_time;
 } led_time_t;
 
-static void printstring(const char *s);
+bool debug_queue_not_empty(void);
+void debug_init(void);
 
-void led_debug_update(led_state_t *led_state);
+void debug_led_update(led_state_t *led_state);
 
 
 #endif

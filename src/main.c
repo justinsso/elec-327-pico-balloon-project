@@ -16,6 +16,12 @@
 #include "si5351lib.h"
 #include "wspr.h"
 
+/* ---------------- To-do list ---------------------------------- */
+//get I2C interrupts working
+//get RTC working
+//get rest of state machine working
+//get boost converter working - this is not part of the MVP, but may eventually re-working some sleep things since when boosting, we need a high clock speed to generate the PWM frequency
+
 /* ---------------- Configuration ---------------------------------- */
 /*  */
 
@@ -62,6 +68,9 @@ static volatile uint16_t g_sol_mv = 0;
 static volatile uint16_t g_cap_mv = 0;
 static volatile uint16_t g_vmcu_mv = 0;
 
+bool g_boost_mode = false;
+uint32_t g_wkup_tick_ctr = 0;
+
 typedef enum {
     SYS_INIT,
     SYS_WAIT,
@@ -77,6 +86,7 @@ typedef enum {
 
 pwr_state_t pwr_state = PWR_MED;
 sys_state_t sys_state = SYS_INIT;
+led_state_t led_state = {.counter = 0, .mode=LED_BLINK_FAST, .position=0, .off_time=0, .on_time=0};
 
 /* ---------------- UART_0 debug printf helpers -------------------------- */
 
@@ -88,18 +98,51 @@ sys_state_t sys_state = SYS_INIT;
 
 int main(void) {
     SYSCFG_DL_init();
+    DL_GPIO_clearPins(GPIOA, GPIO_DEBUG_LED_PIN);
+    #ifdef PRINT_DEBUG
+    debug_init();
+    #endif
 
     //NVIC stuff
+    NVIC_ClearPendingIRQ(MON_TIM_INST_INT_IRQN);
+    NVIC_EnableIRQ(MON_TIM_INST_INT_IRQN);
+
+    NVIC_ClearPendingIRQ(ADC12_1_INST_INT_IRQN);
+    NVIC_EnableIRQ(ADC12_1_INST_INT_IRQN);
+
+    NVIC_ClearPendingIRQ(UART_DEBUG_INST_INT_IRQN);
+    NVIC_EnableIRQ(UART_DEBUG_INST_INT_IRQN);
 
     while (1){
         if (g_timg8_wkup) {
-            
+            g_wkup_tick_ctr++;
+            #ifdef BLINK_DEBUG
+            debug_led_update(&led_state);
+            #endif
+            g_timg8_wkup = false;
         }
+        if (g_wkup_tick_ctr >= 500){
+            DL_GPIO_clearPins(GPIOA, GPIO_CAP_MON_EN_PIN); //enable monitor mosfet
+            DL_ADC12_enableConversions(ADC12_1_INST); //enable conversions - I think this is necessary
+            DL_ADC12_startConversion(ADC12_1_INST); //trigger ADC to start conversion
+            g_wkup_tick_ctr = 0;
+        }
+        if (g_adc_conv_done){
+            debug_printf("solar reading: %d mV\n", g_sol_mv);
+            debug_printf("capacitor reading: %d mV\n", g_cap_mv);
+            debug_printf("vmcu reading: %d mV\n", g_vmcu_mv);
+            g_adc_conv_done = false;
+        }
+        #ifdef PRINT_DEBUG
+        while (debug_queue_not_empty()); //wait for queue to empty since debug serial runs off 32MHz clock
+        #endif
+        __WFI();
     }
 }
 
 /* ---------------- IRQ handlers ---------------------------------------- */
 
+//by default off, and used to trigger tone changes for transmission
 void TIMG0_IRQHandler(void){
     switch (TIMG0->CPU_INT.IIDX) {
         case GPTIMER_CPU_INT_IIDX_STAT_Z: // Counted down to zero event.
@@ -110,6 +153,7 @@ void TIMG0_IRQHandler(void){
     }
 }
 
+//by default on, and used to wake up every millisecond for monitoring and other tasks
 void TIMG8_IRQHandler(void){
     switch (TIMG8->CPU_INT.IIDX) {
         case GPTIMER_CPU_INT_IIDX_STAT_Z: // Counted down to zero event.
