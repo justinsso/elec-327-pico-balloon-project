@@ -7,9 +7,8 @@
 
 #define ADDR 0x60
 // !!!!!!!!!!!!!! CHECK IF NECESSARY
-#define TX_OUTPUT_PIN 0 // Used for WSPR/JS8 radio functions
-//actually using two pins driven inverse from each other
-//iirc there's an INV bit and/or a way to connect to the MS divider for another pin. Check AN619 for more info
+#define TX_OUTPUT_PIN_1 0 // Used for WSPR/JS8 radio functions
+#define TX_OUTPUT_PIN_2 1
 
 // -----------------------------------------------------------------------------
 // Low-Level I2C & Register Functions
@@ -34,20 +33,14 @@ void si5351_write_reg(uint8_t reg, uint8_t data){
 
 uint8_t si5351_read_reg(uint8_t reg){
     uint8_t dat_out = 0;
-    
-    // Old Pico Code:
-    // i2c_write_blocking(i2c0, ADDR, &reg, 1, false);
-    // i2c_read_blocking(i2c0, ADDR, &dat_out, 1, false);
-        
-    // TODO: Replace with TI Driverlib I2C Write/Read sequence:
  
-    // --- STEP 1: Write the register address ---
+    // 1. Write the register address 
     while (!(DL_I2C_getControllerStatus(I2C_INST) & DL_I2C_CONTROLLER_STATUS_IDLE));
     DL_I2C_fillControllerTXFIFO(I2C_INST, &reg, 1);
     DL_I2C_startControllerTransfer(I2C_INST, ADDR, DL_I2C_CONTROLLER_DIRECTION_TX, 1);
     while (DL_I2C_getControllerStatus(I2C_INST) & DL_I2C_CONTROLLER_STATUS_BUSY_BUS);
     
-    // --- STEP 2: Read the data back ---
+    // 2. Read the data back 
     while (!(DL_I2C_getControllerStatus(I2C_INST) & DL_I2C_CONTROLLER_STATUS_IDLE));
     DL_I2C_startControllerTransfer(I2C_INST, ADDR, DL_I2C_CONTROLLER_DIRECTION_RX, 1);
     while (DL_I2C_getControllerStatus(I2C_INST) & DL_I2C_CONTROLLER_STATUS_BUSY_BUS);
@@ -58,10 +51,6 @@ uint8_t si5351_read_reg(uint8_t reg){
     
     return dat_out;
   }
-    
-    
-
-
 
 void si5351_write_sub_reg(uint8_t reg, uint8_t data, uint8_t b, uint8_t a, bool skipread){ 
     uint8_t bitlen = b-a+1;
@@ -98,20 +87,27 @@ uint32_t si5351_read_sub_reg(uint8_t reg, uint8_t b, uint8_t a){
 // Core Si5351 Configuration Functions
 // -----------------------------------------------------------------------------
 
-void si5351_set_output(uint8_t output_pin, bool enabled){
-    if (enabled){
-        si5351_write_reg(16+output_pin, 0x0C|0b01); //crude drive strength setting
-    } else{
-        si5351_write_reg(16+output_pin, 0x80);
-    }
+void si5351_set_output(uint8_t output_pin, bool enabled, bool int_mode, enum PLL_SELECT ms_src, bool inv, enum CLK_SRC clk_src, enum clk_drive_strength drive){
+  if (output_pin>7) return;
+  uint8_t pdn_val = enabled?0:1;
+  uint8_t intmode_val = int_mode?1:0;
+  uint8_t inv_val = inv?1:0;
+  uint8_t regval = (pdn_val<<7)|(intmode_val<<6)|(ms_src<<5)|(inv_val<<4)|(clk_src<<2)|(drive);
+  si5351_write_reg(16+output_pin, regval);
 }
 
+//atomically enable/disable si5351 outputs (1 means enable, 0 means disable)
+void si5351_mask_enable(uint8_t mask){
+  si5351_write_reg(3, ~mask);
+}
+
+//toggle all outputs (I'm not sure if this is necessary, but it's used in etherkit's si5351 code (and presumaby the Linux driver))
 void si5351_reset(){
     for (int i=0; i<7; i++){
-        si5351_set_output(i, false);
+        si5351_set_output(i, false, false, PLL_A, false, SRC_MS, DRV_8MA);
     }
     for (int i=0; i<7; i++){
-        si5351_set_output(i, true);
+        si5351_set_output(i, true, false, PLL_A, false, SRC_MS, DRV_8MA);
     }
 }
 
@@ -134,45 +130,57 @@ void si5351_init(){
     si5351_write_sub_reg(15, 0b00, 7, 6, false);
     si5351_write_sub_reg(15, 0b00, 3, 2, false);
     si5351_reset();
+
     //disable spread spectrum
     si5351_write_sub_reg(149, 0b0, 7, 7, false);
+    
     si5351_reset_pll(PLL_A);
     si5351_reset_pll(PLL_B);
 }
 
 void si5351_set_pll(enum PLL_SELECT pll, uint32_t a, uint32_t b, uint32_t c){
-    //a+b/c must be 
-    //MSNx_P1[17:0] = 128*a+((128*b)/c)-512;
+     //MSNx_P1[17:0] = 128*a+((128*b)/c)-512;
     //MSNx_P2[19:0] = 128*b-c*((128*b)/c); //this is directly from AN619. It says to floor the 128*b/c before multiplying by c
     //MSNx_P3[19:0] = c
-    uint32_t P1 = (128*a+((128*b)/c)-512)&((1<<18)-1);
-    uint32_t P2 = (128*b-c*((128*b)/c))&((1<<20)-1);
-    uint32_t P3 = c&((1<<20)-1);
-    uint8_t P3_high = (P3>>16)&0x0F;
-    uint8_t P3_mid = (P3>>8)&0xFF;
-    uint8_t P3_low = (P3)&0xFF;
-    uint8_t P2_high = (P2>>16)&0x0F;
-    uint8_t P2_mid = (P2>>8)&0xFF;
-    uint8_t P2_low = (P2)&0xFF;
-    uint8_t P1_high = (P1>>16)&0x03;
-    uint8_t P1_mid = (P1>>8)&0xFF;
-    uint8_t P1_low = (P1)&0xFF;
-    uint8_t read_resvd = si5351_read_reg(28+(pll*8));
+    uint32_t P1 = 128 * a + ((128 * b) / c) - 512;
+    uint32_t P2 = 128 * b - c * ((128 * b) / c);
+    uint32_t P3 = c;
     
-    uint8_t databuf[9] = {
-      (uint8_t)(26+(pll*8)), //starting register
-      P3_mid,
-      P3_low,
-      (uint8_t)((read_resvd&0xFC)|P1_high),
-      P1_mid,
-      P1_low,
-      (P3_high<<4)|P2_high,
-      P2_mid,
-      P2_low,
-    };
-    
-    // Old Pico Code: i2c_write_blocking(i2c0, ADDR, databuf, 9, false);
-    // TODO: TEST TI Driverlib block I2C Write (9 bytes)
+    //based on etherkit si5351
+    uint8_t databuf[9];
+    uint8_t i = 0;
+    uint8_t temp;
+
+    databuf[i++] = (uint8_t)(26+(pll*8)); //starting register
+
+    temp = ((P3 >> 8) & 0xFF);
+    databuf[i++] = temp;
+
+    temp = (uint8_t)(P3  & 0xFF);
+    databuf[i++] = temp;
+
+    // Register 28
+    temp = (uint8_t)((P1 >> 16) & 0x03);
+    databuf[i++] = temp;
+
+    // Registers 29-30
+    temp = (uint8_t)((P1 >> 8) & 0xFF);
+    databuf[i++] = temp;
+
+    temp = (uint8_t)(P1  & 0xFF);
+    databuf[i++] = temp;
+
+    // Register 31
+    temp = (uint8_t)((P3 >> 12) & 0xF0);
+    temp += (uint8_t)((P2 >> 16) & 0x0F);
+    databuf[i++] = temp;
+
+    // Registers 32-33
+    temp = (uint8_t)((P2 >> 8) & 0xFF);
+    databuf[i++] = temp;
+
+    temp = (uint8_t)(P2  & 0xFF);
+    databuf[i++] = temp;
 
     // polling block for 9 bytes
     uint32_t bytesSent = 0;
@@ -199,42 +207,49 @@ void si5351_set_pll(enum PLL_SELECT pll, uint32_t a, uint32_t b, uint32_t c){
     
 }
 
-// May change due to using 2 pins for output, not just 1 - see top comments
 void si5351_set_div(uint8_t msynth_num, uint32_t a, uint32_t b, uint32_t c){ 
-    //set MSx_INT=1 when int_mode is true
-    //int mode can't be used with phase offset
-    //a+b/c must be between 8+1/2^20 and 2048
-    //MSx_P1[17:0] = 128*a+((128*b)/c)-512
-    //MSx_P2[19:0] = 128*b-c*((128*b)/c)
-    //MSx_P3[19:0] = c
-    uint32_t P1 = (128*a+((128*b)/c)-512)&((1<<18)-1);
-    uint32_t P2 = (128*b-c*((128*b)/c))&((1<<20)-1);
-    uint32_t P3 = c&((1<<20)-1);
-    uint8_t P3_high = (P3>>16)&0x0F;
-    uint8_t P3_mid = (P3>>8)&0xFF;
-    uint8_t P3_low = (P3)&0xFF;
-    uint8_t P2_high = (P2>>16)&0x0F;
-    uint8_t P2_mid = (P2>>8)&0xFF;
-    uint8_t P2_low = (P2)&0xFF;
-    uint8_t P1_high = (P1>>16)&0x03;
-    uint8_t P1_mid = (P1>>8)&0xFF;
-    uint8_t P1_low = (P1)&0xFF;
-    uint8_t read_resvd = si5351_read_reg(44+(msynth_num*8));
-    
-    uint8_t databuf[9] = {
-      (uint8_t)(42+(msynth_num*8)), //starting register
-      P3_mid,
-      P3_low,
-      (uint8_t)((read_resvd&0xFC)|P1_high),
-      P1_mid,
-      P1_low,
-      (P3_high<<4)|P2_high,
-      P2_mid,
-      P2_low,
-    };
-    
-    // Old Pico Code: i2c_write_blocking(i2c0, ADDR, databuf, 9, false);
-    
+    //MSNx_P1[17:0] = 128*a+((128*b)/c)-512;
+    //MSNx_P2[19:0] = 128*b-c*((128*b)/c); //this is directly from AN619. It says to floor the 128*b/c before multiplying by c
+    //MSNx_P3[19:0] = c
+    uint32_t P1 = 128 * a + ((128 * b) / c) - 512;
+    uint32_t P2 = 128 * b - c * ((128 * b) / c);
+    uint32_t P3 = c;
+    //based on etherkit si5351
+    uint8_t databuf[9];
+    uint8_t i = 0;
+    uint8_t temp;
+
+    databuf[i++] = (uint8_t)(42+(msynth_num*8)); //starting register
+
+    temp = ((P3 >> 8) & 0xFF);
+    databuf[i++] = temp;
+
+    temp = (uint8_t)(P3  & 0xFF);
+    databuf[i++] = temp;
+
+    // Register 28
+    temp = (uint8_t)((P1 >> 16) & 0x03);
+    databuf[i++] = temp;
+
+    // Registers 29-30
+    temp = (uint8_t)((P1 >> 8) & 0xFF);
+    databuf[i++] = temp;
+
+    temp = (uint8_t)(P1  & 0xFF);
+    databuf[i++] = temp;
+
+    // Register 31
+    temp = (uint8_t)((P3 >> 12) & 0xF0);
+    temp += (uint8_t)((P2 >> 16) & 0x0F);
+    databuf[i++] = temp;
+
+    // Registers 32-33
+    temp = (uint8_t)((P2 >> 8) & 0xFF);
+    databuf[i++] = temp;
+
+    temp = (uint8_t)(P2  & 0xFF);
+    databuf[i++] = temp;
+        
     // polling block for 9 bytes
     uint32_t bytesSent = 0;
     uint16_t totalLen = 9;
@@ -273,7 +288,7 @@ void si5351_set_vhf_mode(uint8_t msynth_num, bool vhf_mode){
     // MSx_P1=0; MSx_P2=0; MSx_p3=1; MSx_INT=1; MSx_DIVBY4[1:0]=0b11;
 }
 
-uint32_t si5351_reference=25000000;
+uint32_t si5351_reference=24000000;
 
 void si5351_set_reference(uint32_t freq){
   si5351_reference=freq;
@@ -284,6 +299,34 @@ void si5351_set_reference(uint32_t freq){
 // Math & High-Level Frequency Calculation
 // -----------------------------------------------------------------------------
 
+// Farey sequence-based rational approximation of numbers.
+// Per Magnusson, 2024, 2025
+// MIT licence, http://www.opensource.org/licenses/mit-license.php
+
+// from https://axotron.se/blog/fast-algorithm-for-rational-approximation-of-floating-point-numbers/
+// Find the best rational approximation to a number between 0 and 1.
+//
+// target - a number between 0 and 1 (inclusive)
+// maxdenom - the maximum allowed denominator
+//
+// The algorithm is based on Farey sequences/fractions. See
+// https://web.archive.org/web/20181119092100/https://nrich.maths.org/6596
+// a, b, c, d notation from
+// https://en.wikipedia.org/wiki/Farey_sequence is used here (not
+// from the above reference). I.e. narrow the interval between a/b
+// and c/d by splitting it using the mediant (a+c)/(b+d) until we are 
+// close enough with either endpoint, or we have a denominator that is
+// bigger than what is allowed.
+// Start with the interval 0 to 1 (i.e. 0/1 to 1/1).
+// A simple implementation of just calculating the mediant (a+c)/(b+d) and
+// iterating with the mediant replacing the worst value of a/b and c/d is very
+// inefficient in cases where the target is close to a rational number
+// with a small denominator, like e.g. when approximating 10^-6.
+// The straightforward algorithm would need about 10^6 iterations as it 
+// would try all of 1/1, 1/2, 1/3, 1/4, 1/5 etc. To resolve this slow
+// convergence, at each step, it is calculated how many times the 
+// interval will need to be narrowed from the same side and all those 
+// steps are taken at once.
 rational_t rational_approximation(double target, uint32_t maxdenom)
 {
   rational_t retval;
@@ -363,50 +406,41 @@ rational_t rational_approximation(double target, uint32_t maxdenom)
 #define VCO_MIN 600000000 //600MHz
 #define VCO_MAX 900000000 //900MHz
 
-uint32_t si5351_calc_settings(uint32_t freq, uint32_t *a, uint32_t *b, uint32_t *c, uint32_t *d){
-  uint16_t d_min = 2*(VCO_MIN/(2*freq)); 
-  uint16_t d_max = 2*(VCO_MAX/(2*freq)); 
+double si5351_calc_settings(double freq, uint32_t *a, uint32_t *b, uint32_t *c, uint32_t *d){
+  //xtal->clkin->pll (multiplies clkin by pll_n) -> multisynth divider (divides by integer d) -> output
+  
+  //find bounds for "multisynth" divider
+  //d value must be an even integer to reduce jitter as much as possible
+  uint32_t int_freq = (uint32_t)floor(freq);
+  uint16_t d_min = 2*(VCO_MIN/(2*int_freq)); 
+  uint16_t d_max = 2*(VCO_MAX/(2*int_freq)); 
 
   uint32_t min_error = si5351_reference;
   uint32_t min_d = d_min; // Initialize to prevent uninitialized usage
   
+  //find divider value that minimizes PLL multiplication value needed
   for(int div=d_min; div<d_max+1; div+=2){
-    uint32_t error = (div*freq)%si5351_reference;
+    uint32_t error = (div*int_freq)%si5351_reference;
     if (error<min_error){
       min_error=error;
       min_d=div;
     }
   }
-
+  
   *d=min_d;
 
   double pll_n=(double)(min_d*freq)/si5351_reference;
-  *a=(int32_t)floor(pll_n); 
-  double frac_div=pll_n-*a; 
+  double a_float;
+  double frac_div=modf(pll_n, &a_float);
+  *a = (uint32_t)a_float;
 
-  rational_t rational_frac_div = rational_approximation(frac_div, (1<<20));
+  rational_t rational_frac_div = rational_approximation(frac_div, (1<<20)); //find b, c such that b/c is the fractional component
 
   *b = rational_frac_div.numerator;
   *c = rational_frac_div.denominator;
 
-  uint32_t fout_real = (uint32_t)(si5351_reference*(*a+(double)*b/(*c))/(double)min_d);
+  double fout_real = (si5351_reference*(*a+(double)*b/(*c))/(double)min_d); //compute error
   return freq-fout_real; 
-}
-
-uint32_t prev_d = 1; 
-
-uint32_t si5351_set_freq_quadrature(uint32_t freq){
-  uint32_t a, b, c, d, freq_error;
-  freq_error=si5351_calc_settings(freq, &a, &b, &c, &d);
-
-  if (d!=prev_d){
-    si5351_set_div(0, d, 0, (1<<20));
-    si5351_set_div(1, d, 0, (1<<20));
-    si5351_reset_pll(PLL_A);
-    prev_d=d;
-  }
-  si5351_set_pll(PLL_A, a, b, c);
-  return freq_error;
 }
 
 
@@ -414,25 +448,29 @@ uint32_t si5351_set_freq_quadrature(uint32_t freq){
 // Radio Application Functions (WSPR/JS8)
 // -----------------------------------------------------------------------------
 
-void radio_init(uint32_t base_freq) {
-    uint32_t a, b, c, d;
-    
+void radio_init() {
     si5351_init();
-    si5351_calc_settings(base_freq, &a, &b, &c, &d);
-    si5351_set_div(TX_OUTPUT_PIN, d, 0, (1<<20));
-    si5351_set_pll(PLL_A, a, b, c);
-    si5351_set_output(TX_OUTPUT_PIN, false);
+    //random issue: setting outputs to false from the start results in no signal, but this works fine now
+    si5351_set_output(TX_OUTPUT_PIN_1, true, true, PLL_A, false, SRC_MS, DRV_8MA);
+    si5351_set_output(TX_OUTPUT_PIN_2, true, true, PLL_A, true, SRC_MS, DRV_8MA); //invert this
+    si5351_mask_enable(0x00);
 }
 
 void start_output(void) {
-    si5351_set_output(TX_OUTPUT_PIN, true);
+    si5351_mask_enable(0x03);
 }
 
-void stop(void) {
-    si5351_set_output(TX_OUTPUT_PIN, false);
+void stop_output(void) {
+    si5351_mask_enable(0x00);
 }
 
-void change_freq(uint32_t new_a, uint32_t new_b, uint32_t new_c) {
+void change_freq(uint32_t new_a, uint32_t new_b, uint32_t new_c, uint32_t new_d) {
+    static uint32_t prev_d = 0;
+    if (new_d != prev_d) {
+      prev_d = new_d;
+      si5351_set_div(TX_OUTPUT_PIN_1, new_d, 0, 1);
+      si5351_set_div(TX_OUTPUT_PIN_2, new_d, 0, 1);
+    }
     si5351_set_pll(PLL_A, new_a, new_b, new_c);
 }
 

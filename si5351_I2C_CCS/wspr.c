@@ -1,3 +1,6 @@
+//Majority of code from JTencode by etherkit licensed under GPL v3
+
+
 #include "wspr.h"
 
 static char callsign[12];

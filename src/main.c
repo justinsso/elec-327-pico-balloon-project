@@ -1,239 +1,160 @@
-/*
- * Pico balloon master firmware - integrated flight loop skeleton.
- *
- * This is the merge of the two subsystem prototypes:
- *   - ATGM336H UART/uart_echo_interrupts_standby/  (GPS over UART_1)
- *   - si5351_I2C_CCS/                              (Si5351 radio over I2C)
- *
- * It does NOT yet have:
- *   - ADC battery / temperature read 
- *   - The actual transmit-decision logic for flight (when to key the radio,
- *     what frequency, what payload).  That belongs in flight_loop() below.
- * 
- */
+//Architecture:
+//TIMG8 fires an interrupt ~every milisecond and the program determines what to do with it based on state
+//If it's running the boost converter, it will run the ADC conversion every milisecond to update voltages and close the loop
+//If it's not and just needs to monitor the power, every 30s will trigger an ADC read for monitoring
+//Also used to update the debug LED if enabled
+//
 
 #include <stdint.h>
 #include <stdbool.h>
-#include <stdarg.h>
-#include <string.h>
-#include <stdio.h>
 
 #include "ti_msp_dl_config.h"
 
 #include "gps_uart.h"
 #include "gps_parse.h"
+
 #include "si5351lib.h"
+#include "wspr.h"
 
-/* ---------------- Configuration knobs ---------------------------------- */
+/* ---------------- Configuration ---------------------------------- */
+/*  */
 
-/* Set to 1 only when the Si5351 board is actually wired to the I2C bus.
- *
- * If the Si5351 is absent, the I2C lines (PA17/PA18) have no pullups, so
- * SCL/SDA float low and any I2C transaction the controller starts never
- * completes. si5351lib.c busy-waits for I2C IDLE after each register
- * write, so calling radio_init() with no hardware HANGS THE FIRMWARE
- * before main() ever reaches the GPS read loop.
- *
- * Leave at 0 for GPS-only bench testing. Set to 1 once the radio board
- * is plugged in (or the I2C bus has external pullups). */
-#define HAS_SI5351           1
+#define PRINT_DEBUG //comment out to disable debug messages (debug messages cost some time and power)
+#define BLINK_DEBUG //whether to use debug led blinks to communicate state
 
-/* Radio base frequency (Hz). 14.078 MHz = 20 m WSPR sub-band, matching
- * what the si5351 prototype was set to. Adjust per your flight plan.
- * Ignored when HAS_SI5351 == 0. */
-#define RADIO_BASE_FREQ_HZ   14078000u
+#define TRANSMISSION_START_MINUTE 0 //start at this absolute minute (or a multiple)
+#define TRANSMISSION_INTERVAL 10 //in minutes
 
-/* Set to 1 to leave the radio output continuously on after init, like the
- * si5351 prototype did. Set to 0 once you have real key-up logic in
- * flight_loop(). Ignored when HAS_SI5351 == 0. */
-#define RADIO_CONTINUOUS_TX  1
+/* Radio base frequency (Hz)*/
+#define FREQ_20M_BASE   14097000u
+#define FREQ_10M_BASE   28126000u
 
-/* ---------------- DEBUG INSTRUMENTATION (remove once flight-ready) ----- *
- * Bytes-seen counter is incremented in the GPS RX ISR.  Useful when
- * bringing up new boards: if it never increments, GPS isn't wired right. */
-static volatile uint32_t g_uart1_bytes_seen = 0;
+#include "printf.h"
+#include "debug.h" //must go after PRINT_DEBUG definition
+
+//power thresholds
+
+
+#define VREF_VOLTAGE_MV 1400
+#define ADC_MAX_VAL 4095
+#define DIV_RATIO_SOL 4
+#define DIV_RATIO_CAP 4
+#define DIV_RATIO_VMCU 3
+
+//voltage calculation is V=(raw*k)>>10
+//bitshift divides by 1024
+#define K_SOL ((1024*VREF_VOLTAGE_MV*DIV_RATIO_SOL)/ADC_MAX_VAL)
+#define K_CAP ((1024*VREF_VOLTAGE_MV*DIV_RATIO_CAP)/ADC_MAX_VAL)
+#define K_VMCU ((1024*VREF_VOLTAGE_MV*DIV_RATIO_VMCU)/ADC_MAX_VAL)
+
+
+/* ---------------- Globals and state ----- */
+
+//flags
+static volatile bool g_timg0_wkup = false;
+static volatile bool g_timg8_wkup = false;
+static volatile bool g_adc_conv_done = false;
+static volatile bool g_gps_data_recvd = false;
+
+static volatile uint32_t g_gps_bytes_seen = 0;
+
+static volatile uint16_t g_sol_mv = 0;
+static volatile uint16_t g_cap_mv = 0;
+static volatile uint16_t g_vmcu_mv = 0;
+
+typedef enum {
+    SYS_INIT,
+    SYS_WAIT,
+    SYS_PREP_TX,
+    SYS_TX,
+} sys_state_t;
+
+typedef enum {
+    PWR_HIGH,
+    PWR_MED,
+    PWR_LOW
+} pwr_state_t;
+
+pwr_state_t pwr_state = PWR_MED;
+sys_state_t sys_state = SYS_INIT;
 
 /* ---------------- UART_0 debug printf helpers -------------------------- */
 
-static void debug_putc(char c)
-{
-    while (DL_UART_Main_isTXFIFOFull(UART_0_INST)) { /* spin */ }
-    DL_UART_Main_transmitData(UART_0_INST, (uint8_t)c);
-}
+/* non-blocking single-byte transmit on UART_1 (debug backchannel). */
 
-static void debug_puts(const char *s)
-{
-    while (*s) {
-        if (*s == '\n') debug_putc('\r');
-        debug_putc(*s++);
-    }
-}
 
-static void debug_printf(const char *fmt, ...)
-{
-    char buf[128];
-    va_list ap;
-    va_start(ap, fmt);
-    int n = vsnprintf(buf, sizeof buf, fmt, ap);
-    va_end(ap);
-    if (n > 0) debug_puts(buf);
-}
-
-/* ---------------- Flight loop (the part you keep editing) -------------- *
- *
- * Called once per parsed GPS fix.  This is where the actual flight
- * behaviour lives: decide whether to transmit, what payload to encode,
- * whether to sleep, whether to log, etc.
- *
- * For now it just blinks the debug led and prints the fix.  Replace the body with
- * the real flight logic as the project comes together.
- *
- * TODO(adc): once the ADC branch is merged, read battery / temperature
- * here and include them in the transmit decision.
- */
-static void flight_loop_on_rmc(const gps_fix_t *fix)
-{
-    DL_GPIO_togglePins(GPIO_LEDS_PORT, GPIO_LEDS_DEBUG_LED_PIN);
-
-    long lat_scaled = (long)(fix->latitude_deg  * 100000.0);
-    long lon_scaled = (long)(fix->longitude_deg * 100000.0);
-    debug_printf("[fix] valid=%d  lat=%ld.%05ld  lon=%ld.%05ld  %d/%d/%d %d:%d:%d\n",
-                 (int)fix->valid,
-                 lat_scaled / 100000,
-                 (lat_scaled < 0 ? -lat_scaled : lat_scaled) % 100000,
-                 lon_scaled / 100000,
-                 (lon_scaled < 0 ? -lon_scaled : lon_scaled) % 100000,
-                 fix->day, fix->month, fix->year,
-                 fix->hours, fix->minutes, fix->seconds);
-
-    /* TODO(flight): if we have a valid fix and battery > threshold and
-     * we haven't transmitted in N seconds, key the radio with an
-     * encoded position packet. */
-}
-
-static void flight_loop_on_gga(const gps_fix_t *fix)
-{
-    long alt_scaled = (long)(fix->altitude_m * 10.0);
-    debug_printf("[alt] q=%d sats=%d alt=%ld.%dm\n",
-                 fix->fix_quality, fix->satellites_tracked,
-                 alt_scaled / 10,
-                 (int)((alt_scaled < 0 ? -alt_scaled : alt_scaled) % 10));
-}
 
 /* ---------------- main ------------------------------------------------- */
 
-int main(void)
-{
-    
+int main(void) {
     SYSCFG_DL_init();
-    
-    /* GPS UART RX wakeup interrupt */
-    
-    NVIC_ClearPendingIRQ(UART_1_INST_INT_IRQN);
-    NVIC_EnableIRQ(UART_1_INST_INT_IRQN);
 
-    gps_uart_reset();
-    gps_parse_reset();
+    //NVIC stuff
 
-    debug_puts("\n[boot] picoballoon master fw online.\n");
-    debug_puts("[boot] GPS on UART_1 (PA25/PA26, 9600 8N1)\n");
-
-#if HAS_SI5351
-    debug_puts("[boot] Si5351 on I2C (PA17 SCL / PA18 SDA)\n");
-
-    // Si5351 power-up settling (matches the si5351 prototype)
-    delay_cycles(3200000);
-
-    // sets parameters, doesn't start output yet 
-    radio_init(RADIO_BASE_FREQ_HZ);
-#if RADIO_CONTINUOUS_TX
-    start_output();
-    debug_printf("[radio] continuous output @ %d Hz\n",
-                 (int)RADIO_BASE_FREQ_HZ);
-#else
-    debug_puts("[radio] initialised, output gated by flight loop\n");
-#endif
-#else
-    debug_puts("[boot] HAS_SI5351=0  -- radio init SKIPPED (no hardware)\n");
-#endif
-   
-    /* Main GPS-driven loop. Each completed NMEA line is handed to the
-     * parser; on a successful RMC/GGA we run the flight-loop hook. */
-    while (1) {
-        
-        if (gps_uart_line_ready()) {
-            char line[GPS_UART_LINE_MAX];
-            size_t n = gps_uart_take_line(line, sizeof line);
-            if (n > 0) {
-                gps_parse_result_t r = gps_process_line(line);
-                gps_fix_t fix;
-                gps_get_fix(&fix);
-
-                switch (r) {
-                case GPS_PARSE_OK_RMC:
-                    flight_loop_on_rmc(&fix);
-                    break;
-                case GPS_PARSE_OK_GGA:
-                    flight_loop_on_gga(&fix);
-                    break;
-                case GPS_PARSE_BAD:
-                    debug_printf("[bad] %s\n", line);
-                    break;
-                case GPS_PARSE_IGNORED:
-                default:
-                    // Sentence we don't care about (GSA, GSV, etc.) 
-                    break;
-                }
-            }
-        } else {
-            // TODO(flight): replace this idle period with __WFI() once
-            // the bring-up debug prints below are no longer useful.
-            // STANDBY0 is already configured in SysConfig, so the MCU
-            // will deep-sleep once the firmware actually waits.        
-            static uint32_t s_idle_spin = 0;
-            static uint32_t s_last_printed = 0xFFFFFFFFu;
-            if (++s_idle_spin >= 2000000u) {
-                s_idle_spin = 0;
-                uint32_t cur = g_uart1_bytes_seen;
-                if (cur != s_last_printed) {
-                    debug_printf("[diag] gps_bytes_seen=%d\n", (int)cur);
-                    s_last_printed = cur;
-                }
-            }
+    while (1){
+        if (g_timg8_wkup) {
+            
         }
-                
-
     }
-    
 }
 
 /* ---------------- IRQ handlers ---------------------------------------- */
 
-/* UART_1 = GPS. Each byte is fed into the line buffer; full lines are
- * picked up by the main loop via gps_uart_line_ready(). */
-void UART_1_INST_IRQHandler(void)
-{
-    switch (DL_UART_Main_getPendingInterrupt(UART_1_INST)) {
-    case DL_UART_MAIN_IIDX_RX: {
-        uint8_t b = DL_UART_Main_receiveData(UART_1_INST);
-        g_uart1_bytes_seen++;
-        gps_uart_feed_byte(b);
-        break;
-    }
-    default:
-        break;
+void TIMG0_IRQHandler(void){
+    switch (TIMG0->CPU_INT.IIDX) {
+        case GPTIMER_CPU_INT_IIDX_STAT_Z: // Counted down to zero event.
+            g_timg0_wkup = true;
+            break;
+        default:
+            break;
     }
 }
 
-/* UART_0 = debug. RX interrupt is enabled in SysConfig (so we can wake
- * from STANDBY on a host serial byte) but we don't actually consume the
- * data; just drain the FIFO so we don't take an unhandled IRQ. */
-void UART_0_INST_IRQHandler(void)
-{
-    switch (DL_UART_Main_getPendingInterrupt(UART_0_INST)) {
-    case DL_UART_MAIN_IIDX_RX:
-        (void)DL_UART_Main_receiveData(UART_0_INST);
+void TIMG8_IRQHandler(void){
+    switch (TIMG8->CPU_INT.IIDX) {
+        case GPTIMER_CPU_INT_IIDX_STAT_Z: // Counted down to zero event.
+            g_timg8_wkup = true;
+            break;
+        default:
+            break;
+    }
+}
+
+// TODO: RTC IRQ
+
+/* ---------------- ADC interrupt ----------------------------- */
+
+void ADC12_1_INST_IRQHandler(void){
+    switch (DL_ADC12_getPendingInterrupt(ADC12_1_INST)) {
+        case DL_ADC12_IIDX_MEM2_RESULT_LOADED:
+            g_adc_conv_done = true;
+            volatile uint16_t sol_raw = DL_ADC12_getMemResult(ADC12_1_INST, DL_ADC12_MEM_IDX_0);
+            volatile uint16_t cap_raw = DL_ADC12_getMemResult(ADC12_1_INST, DL_ADC12_MEM_IDX_1);
+            volatile uint16_t vmcu_raw = DL_ADC12_getMemResult(ADC12_1_INST, DL_ADC12_MEM_IDX_2);
+            g_sol_mv = (sol_raw * K_SOL)>>10;
+            g_cap_mv = (cap_raw * K_CAP)>>10;
+            g_vmcu_mv = (vmcu_raw * K_VMCU)>>10;
+            DL_GPIO_setPins(GPIOA, GPIO_CAP_MON_EN_PIN); //disable monitor mosfet
+            DL_ADC12_disableConversions(ADC12_1_INST); //disable ADC to save power??
+            break;
+        default:
+            break;
+    }
+}
+
+/* ---------------- GPS RX interrupt ----------------------------- */
+
+void UART_GPS_INST_IRQHandler(void){
+    switch (DL_UART_Main_getPendingInterrupt(UART_GPS_INST)) {
+    case DL_UART_MAIN_IIDX_RX: {
+        while (!DL_UART_Main_isRXFIFOEmpty(UART_GPS_INST)){ //if there's something still in the FIFO
+            uint8_t b = DL_UART_Main_receiveData(UART_GPS_INST); //drain the data and feed it to the parser
+            g_gps_bytes_seen++;
+            gps_uart_feed_byte(b);
+            g_gps_data_recvd = true;
+        }
         break;
+    }
     default:
         break;
     }

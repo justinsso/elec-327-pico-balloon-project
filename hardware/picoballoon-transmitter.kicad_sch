@@ -6288,16 +6288,6 @@
 		)
 		(uuid "6a625c88-fbc4-4543-8cbd-f593a555e82b")
 	)
-	(text "TIMG7_C1"
-		(exclude_from_sim no)
-		(at 77.47 331.47 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "6a91a926-d2cc-43a0-937b-31b3fffb1df8")
-	)
 	(text "RTC and TIMG0 generate wake interrupts\nRTC is used for transmission interrupts\nTIMG0 is used for \"delay\"s\n\nThere should also be a watchdog interrupt for power things maybe?"
 		(exclude_from_sim no)
 		(at 121.285 371.475 0)
@@ -6379,7 +6369,7 @@
 		)
 		(uuid "afe355a4-3883-44c6-a972-8cd26e6ffc81")
 	)
-	(text "TIMG8_C0"
+	(text "TIMG7_C1"
 		(exclude_from_sim no)
 		(at 69.215 288.29 0)
 		(effects
@@ -8540,7 +8530,7 @@
 			)
 		)
 	)
-	(global_label "GPS_PWR"
+	(global_label "GPS_PWR_EN"
 		(shape input)
 		(at 363.22 88.9 180)
 		(fields_autoplaced yes)
@@ -8552,7 +8542,7 @@
 		)
 		(uuid "9decd9b8-6cde-44c7-b5a1-0f288f6d90ea")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 351.5263 88.9 0)
+			(at 348.0792 88.9 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9068,7 +9058,7 @@
 			)
 		)
 	)
-	(global_label "GPS_PWR"
+	(global_label "GPS_PWR_EN"
 		(shape input)
 		(at 151.765 308.61 0)
 		(fields_autoplaced yes)
@@ -9080,7 +9070,7 @@
 		)
 		(uuid "e8a1e518-4136-4d44-a761-d3c9159b776c")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 163.4587 308.61 0)
+			(at 166.9058 308.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)

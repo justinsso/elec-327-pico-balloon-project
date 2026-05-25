@@ -78,6 +78,9 @@ gps_parse_result_t gps_process_line(const char *line);
  * was made (always true for a non-NULL out). */
 bool gps_get_fix(gps_fix_t *out);
 
+//takes in latitude and longitude and returns a 6 character grid square string
+void gps_grid_square(float lat, float lon, char *gridsquare);
+
 #ifdef __cplusplus
 }
 #endif
