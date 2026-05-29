@@ -17,6 +17,7 @@ const GPIO1   = GPIO.addInstance();
 const I2C     = scripting.addModule("/ti/driverlib/I2C", {}, false);
 const I2C1    = I2C.addInstance();
 const NONMAIN = scripting.addModule("/ti/driverlib/NONMAIN");
+const RTC     = scripting.addModule("/ti/driverlib/RTC");
 const SYSCTL  = scripting.addModule("/ti/driverlib/SYSCTL");
 const TIMER   = scripting.addModule("/ti/driverlib/TIMER", {}, false);
 const TIMER1  = TIMER.addInstance();
@@ -116,6 +117,9 @@ I2C1.sclPinConfig.$name                = "I2";
 NONMAIN.nonmainWarning = true;
 NONMAIN.bslMode        = false;
 
+RTC.enPerAlarm0      = true;
+RTC.perAlarm0Divider = "DIVIDE_32";
+
 SYSCTL.forceDefaultClkConfig = true;
 SYSCTL.clockTreeEn           = true;
 SYSCTL.powerPolicy           = "STANDBY1";
@@ -193,4 +197,5 @@ GPIO1.associatedPins[3].pin.$suggestSolution       = "PA0";
 GPIO1.associatedPins[4].pin.$suggestSolution       = "PA1";
 GPIO1.associatedPins[5].pin.$suggestSolution       = "PA22";
 GPIO1.associatedPins[6].pin.$suggestSolution       = "PA6";
+RTC.peripheral.$suggestSolution                    = "RTC";
 UART1.peripheral.$suggestSolution                  = "UART3";
