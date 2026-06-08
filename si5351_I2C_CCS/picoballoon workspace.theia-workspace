@@ -5,6 +5,7 @@
     }
   ],
   "settings": {
-    "CCS.debug.breakpoint.showCore": true
+    "CCS.debug.breakpoint.showCore": true,
+    "CCS.debug.serial.options.localEcho": false
   }
 }

@@ -23,10 +23,10 @@
 //get boost converter working - this is not part of the MVP, but may eventually re-working some sleep things since when boosting, we need a high clock speed to generate the PWM frequency
 
 /* ---------------- Configuration ---------------------------------- */
-/*  */
+  
 
 #define PRINT_DEBUG //comment out to disable debug messages (debug messages cost some time and power)
-#define BLINK_DEBUG //whether to use debug led blinks to communicate state
+//#define BLINK_DEBUG //whether to use debug led blinks to communicate state
 
 #define TRANSMISSION_START_MINUTE 0 //start at this absolute minute (or a multiple)
 #define TRANSMISSION_INTERVAL 10 //in minutes
@@ -52,6 +52,14 @@
 #define K_SOL ((1024*VREF_VOLTAGE_MV*DIV_RATIO_SOL)/ADC_MAX_VAL)
 #define K_CAP ((1024*VREF_VOLTAGE_MV*DIV_RATIO_CAP)/ADC_MAX_VAL)
 #define K_VMCU ((1024*VREF_VOLTAGE_MV*DIV_RATIO_VMCU)/ADC_MAX_VAL)
+
+//rtc test
+    #define RTC_TRIGGER_SECONDS 5 
+    #define RTC_MAX_TICKS (RTC_TRIGGER_SECONDS * 1024)
+    // rtc ctr
+    static volatile uint32_t g_rtc_tick_ctr = 0;
+    // rtc flag
+    static volatile bool g_rtc_wkup = false;
 
 
 /* ---------------- Globals and state ----- */
@@ -113,7 +121,33 @@ int main(void) {
     NVIC_ClearPendingIRQ(UART_DEBUG_INST_INT_IRQN);
     NVIC_EnableIRQ(UART_DEBUG_INST_INT_IRQN);
 
+    // NVIC RTC
+    // no need to enable interrupt - set under interrupt configuration in syscfg rtc 
+    NVIC_ClearPendingIRQ(RTC_INT_IRQn); // not done in DL example code
+    NVIC_EnableIRQ(RTC_INT_IRQn);
+    
+    // start counting 
+    DL_RTC_enableClockControl(RTC); // 1st checkbox under syscfg rtc calendar settings
+
     while (1){
+        // RTC testing block
+        
+        if (g_rtc_wkup) {
+
+            g_rtc_tick_ctr++;
+            g_rtc_wkup = false;
+                        
+        }
+        
+        if (g_rtc_tick_ctr >= RTC_MAX_TICKS) {
+
+            DL_GPIO_clearPins(GPIOA, GPIO_CAP_MON_EN_PIN); //enable monitor mosfet
+            DL_ADC12_enableConversions(ADC12_1_INST); //enable conversions - I think this is necessary
+            DL_ADC12_startConversion(ADC12_1_INST); //trigger ADC to start conversion            
+            g_rtc_tick_ctr = 0; // Reset for the next n seconds
+        }
+        
+        /*
         if (g_timg8_wkup) {
             g_wkup_tick_ctr++;
             #ifdef BLINK_DEBUG
@@ -121,21 +155,36 @@ int main(void) {
             #endif
             g_timg8_wkup = false;
         }
+
         if (g_wkup_tick_ctr >= 500){
             DL_GPIO_clearPins(GPIOA, GPIO_CAP_MON_EN_PIN); //enable monitor mosfet
             DL_ADC12_enableConversions(ADC12_1_INST); //enable conversions - I think this is necessary
             DL_ADC12_startConversion(ADC12_1_INST); //trigger ADC to start conversion
             g_wkup_tick_ctr = 0;
         }
+        */
+        
         if (g_adc_conv_done){
+            
+            // Add logic to sleep/change state here if voltage too low?
+
             debug_printf("solar reading: %d mV\n", g_sol_mv);
             debug_printf("capacitor reading: %d mV\n", g_cap_mv);
             debug_printf("vmcu reading: %d mV\n", g_vmcu_mv);
+            
+            #ifndef BLINK_DEBUG
+            DL_GPIO_togglePins(GPIOA, GPIO_DEBUG_LED_PIN);
+            #endif            
+            
             g_adc_conv_done = false;
         }
+
         #ifdef PRINT_DEBUG
         while (debug_queue_not_empty()); //wait for queue to empty since debug serial runs off 32MHz clock
+        // Optional - to replace above line, also wait for hardware uart fifo to finish:
+        // while (debug_queue_not_empty() || DL_UART_Main_isBusy(UART_DEBUG_INST));
         #endif
+        
         __WFI();
     }
 }
@@ -165,6 +214,17 @@ void TIMG8_IRQHandler(void){
 }
 
 // TODO: RTC IRQ
+
+void RTC_IRQHandler(void) {
+    switch (DL_RTC_getPendingInterrupt(RTC)) {
+        case DL_RTC_IIDX_PRESCALER0: 
+            g_rtc_wkup = true;
+            
+            break;
+        default:
+            break;
+    }
+}
 
 /* ---------------- ADC interrupt ----------------------------- */
 

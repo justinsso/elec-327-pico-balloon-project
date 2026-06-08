@@ -117,12 +117,16 @@ I2C1.sclPinConfig.$name                = "I2";
 NONMAIN.nonmainWarning = true;
 NONMAIN.bslMode        = false;
 
-RTC.enPerAlarm0      = true;
-RTC.perAlarm0Divider = "DIVIDE_32";
+RTC.enPerAlarm0        = true;
+RTC.perAlarm0Divider   = "DIVIDE_32";
+RTC.enabledInterrupts  = ["PRESCALER0"];
+RTC.enableRTCOutputPin = false;
 
-SYSCTL.forceDefaultClkConfig = true;
-SYSCTL.clockTreeEn           = true;
 SYSCTL.powerPolicy           = "STANDBY1";
+SYSCTL.forceDefaultClkConfig = true;
+SYSCTL.validateClkStatus     = true;
+SYSCTL.LFCLKSource           = "LFXT";
+SYSCTL.clockTreeEn           = true;
 
 TIMER1.timerMode          = "PERIODIC";
 TIMER1.interrupts         = ["ZERO"];
