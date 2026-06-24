@@ -295,7 +295,7 @@ int main(void) {
         if (g_timg0_wkup){
             g_timg0_wkup = false;
             if (sys_state == SYS_TX){
-                //do tx state machine action
+                tx_sm_execute(&tx_state);
             }
         }
         if (g_gps_wkup){
@@ -432,7 +432,6 @@ int main(void) {
             case SYS_TX: {
                 if ((g_unix_time >= g_alarm_time)){ //if we've hit the transmission alarm time
                     tx_sm_execute(&tx_state);
-                    //turn on timer and radio and send first tone
                 }
                 
                 //there's a state macine that will handle transmission and its associated phases separately, call that here
