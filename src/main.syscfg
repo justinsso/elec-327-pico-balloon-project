@@ -73,7 +73,6 @@ GPIO1.associatedPins[0].initialValue     = "SET";
 GPIO1.associatedPins[0].assignedPin      = "5";
 GPIO1.associatedPins[0].hiZ              = "ENABLE";
 GPIO1.associatedPins[0].$name            = "GPS_PWR_EN";
-GPIO1.associatedPins[1].initialValue     = "SET";
 GPIO1.associatedPins[1].$name            = "DEBUG_LED";
 GPIO1.associatedPins[1].assignedPin      = "9";
 GPIO1.associatedPins[1].pin.$assign      = "PA9";

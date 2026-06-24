@@ -14,6 +14,13 @@
 // Data Structures & Enums
 // -----------------------------------------------------------------------------
 
+typedef struct {
+  uint32_t a;
+  uint32_t b;
+  uint32_t c;
+  uint32_t d;
+} pll_setting_t;
+
 enum PLL_SELECT {
     PLL_A,
     PLL_B
