@@ -11,6 +11,7 @@
 #include <ti/driverlib/driverlib.h>
 #include <ti/driverlib/m0p/dl_core.h>
 
+void printstring(const char *s);
 //debug mode switch
 #ifdef PRINT_DEBUG
     #define debug_printf(...) printf(__VA_ARGS__)

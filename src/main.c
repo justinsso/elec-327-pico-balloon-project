@@ -42,12 +42,12 @@
 // #define JS8_TMR_RELOAD 
 
 /* State machine parameters*/
-#define STARTUP_TIME 10 //time from initial power to first GPS aqcuisition (in seconds)
+#define STARTUP_TIME 1 //time from initial power to first GPS aqcuisition (in seconds)
 #define DEFAULT_POWER_MONITOR_INTERVAL 1 
 
 /* GPS macros */
-#define OVERRIDE_GPS_FIX //overrides finding GPS fix process for debug
-
+//#define OVERRIDE_GPS_FIX //overrides finding GPS fix process for debug
+#define GPS_TIMEOUT 45
 //power thresholds
 
 
@@ -75,8 +75,8 @@ fsk_packet_t wspr_base = {
     .freq_settings = wspr_base_set,
     .packet = wspr_base_packet,
     .packet_n = WSPR_SYMBOL_COUNT,
-    .tone_change_tmr_reload = 22356,
-    .encode_method = tx_encode_wspr_base,
+    .tx_tmr_load = 22356,
+    .encode_method = &tx_encode_wspr_base,
     .symbols_sent = 0,
     .enabled = true,
 };
@@ -91,45 +91,46 @@ fsk_packet_t wspr_telem = {
     .freq_settings = wspr_telem_set,
     .packet = wspr_telem_packet,
     .packet_n = WSPR_SYMBOL_COUNT,
-    .tone_change_tmr_reload = 22356,
-    .encode_method = tx_encode_wspr_telem,
+    .tx_tmr_load = 22356,
+    .encode_method = &tx_encode_wspr_telem,
     .symbols_sent = 0,
     .enabled = true,
 };
 
-pll_setting_t js8_part1_set[8];
-uint8_t js8_part1_packet[JS8_SYMBOL_COUNT];
-fsk_packet_t js8_part1 = {
-    .fsk_dev = 1.4648, //figure this out
-    .fsk_n = 8,
-    .frame_interval_sec = 30,
-    .base_freq = 14095600,
-    .freq_settings = js8_part1_set,
-    .packet = js8_part1_packet,
-    .packet_n = WSPR_SYMBOL_COUNT,
-    .tone_change_tmr_reload = 22356, //figure this out
-    .encode_method = tx_encode_js8_part1,
-    .symbols_sent = 0,
-    .enabled = true,
-};
+// pll_setting_t js8_part1_set[8];
+// uint8_t js8_part1_packet[JS8_SYMBOL_COUNT];
+// fsk_packet_t js8_part1 = {
+//     .fsk_dev = 1.4648, //figure this out
+//     .fsk_n = 8,
+//     .frame_interval_sec = 30,
+//     .base_freq = 14095600,
+//     .freq_settings = js8_part1_set,
+//     .packet = js8_part1_packet,
+//     .packet_n = WSPR_SYMBOL_COUNT,
+//     .tone_change_tmr_reload = 22356, //figure this out
+//     .encode_method = &tx_encode_js8_part1,
+//     .symbols_sent = 0,
+//     .enabled = true,
+// };
 
-pll_setting_t js8_part2_set[8];
-uint8_t js8_part2_packet[JS8_SYMBOL_COUNT];
-fsk_packet_t js8_part2 = {
-    .fsk_dev = 1.4648, //figure this out
-    .fsk_n = 8,
-    .frame_interval_sec = 30,
-    .base_freq = 14095600,
-    .freq_settings = js8_part2_set,
-    .packet = js8_part2_packet,
-    .packet_n = WSPR_SYMBOL_COUNT,
-    .tone_change_tmr_reload = 22356, //figure this out
-    .encode_method = tx_encode_js8_part2,
-    .symbols_sent = 0,
-    .enabled = true,
-};
+// pll_setting_t js8_part2_set[8];
+// uint8_t js8_part2_packet[JS8_SYMBOL_COUNT];
+// fsk_packet_t js8_part2 = {
+//     .fsk_dev = 1.4648, //figure this out
+//     .fsk_n = 8,
+//     .frame_interval_sec = 30,
+//     .base_freq = 14095600,
+//     .freq_settings = js8_part2_set,
+//     .packet = js8_part2_packet,
+//     .packet_n = WSPR_SYMBOL_COUNT,
+//     .tone_change_tmr_reload = 22356, //figure this out
+//     .encode_method = &tx_encode_js8_part2,
+//     .symbols_sent = 0,
+//     .enabled = true,
+// };
 
-fsk_packet_t packets[] = {wspr_base, wspr_telem};
+#define NUM_PACKETS 2
+
 
 
 
@@ -143,7 +144,6 @@ static volatile bool g_adc_conv_done = false;
 static volatile bool g_gps_wkup = false;
 
 bool g_boost_mode = false;
-static volatile bool gps_reset_timer_set = false;
 
 
 //state tracking
@@ -152,6 +152,7 @@ typedef enum {
     SYS_INIT, //initializing
     SYS_WAIT, //waiting for next transmit alarm
     SYS_GET_FIX, //waiting for GPS fix
+    SYS_READ_SENS,
     SYS_PREP_TX, //waiting until (now-synched time reaches a valid transmit window)
     SYS_TX,
 } sys_state_t;
@@ -162,12 +163,30 @@ typedef enum {
     PWR_LOW
 } pwr_state_t;
 
-tx_state_t tx_state = {.packet_idx = 0, .tx_completed = false};
+tx_state_t tx_state = {.packet_idx = 0, .tx_completed = false, .num_packets = NUM_PACKETS};
 pwr_state_t pwr_state = PWR_MED;
 sys_state_t sys_state = SYS_INIT;
 led_state_t led_state = {.counter = 0, .mode=LED_BLINK_FAST, .position=0, .off_time=0, .on_time=0};
 
-gps_fix_t filler_gps_fix;
+gps_fix_t filler_gps_fix = {
+    .latitude_deg = 35.804448,
+    .longitude_deg = -78.717362,
+    .altitude_m = 0,
+    .speed_knots = 0,
+    .valid = true,
+    .fix_quality = 1,
+    .satellites_tracked = 6,
+    .hours = 17,
+    .minutes = 9,
+    .seconds = 0,
+    .day = 24,
+    .month = 6,
+    .year = 2026,
+    .rmc_count = 0,
+    .gga_count = 0,
+    .bad_count = 0,
+};
+
 sensor_data_t sensors; //TODO: fill with default values
 
 static volatile uint32_t g_gps_bytes_seen = 0;
@@ -190,6 +209,8 @@ static volatile uint32_t g_pwr_alarm_interval = DEFAULT_POWER_MONITOR_INTERVAL;
 uint32_t gps_timeout_time = 0;
 
 gps_fix_t g_gps_fix;
+bool gps_has_gga = false;
+bool gps_has_rmc = false;
 
 // start the ADC conversion to monitor 
 void adc_start_mon(){
@@ -211,17 +232,22 @@ void print_bme(){
 
 void decode_gps_line(void){
     char line[GPS_UART_LINE_MAX];
-    size_t n = gps_uart_take_line(line, sizeof line);
+    size_t n = gps_uart_take_line(line, sizeof(line));
     // debug_puts("[diag] NMEA line: ");
-    // debug_puts_len(line, n);
+    // debug_puts(line);
     // debug_puts("\n");
     if (n > 0) {
         gps_parse_result_t r = gps_process_line(line);
 
         switch (r) {
             case GPS_PARSE_OK_RMC:
-            case GPS_PARSE_OK_GGA:
+                gps_has_rmc = true;
                 gps_get_fix(&g_gps_fix);
+                break;
+            case GPS_PARSE_OK_GGA:
+                gps_has_gga = true;
+                gps_get_fix(&g_gps_fix);
+                break;
             case GPS_PARSE_BAD:
                 debug_printf("[bad] %s\n", line);
                 break;
@@ -250,7 +276,7 @@ void set_time_from_fix(void){
     utc_time.tm_sec = g_gps_fix.seconds;
     utc_time.tm_isdst = 0;          // Must be 0 for UTC (No Daylight Saving Time)
 
-    g_unix_time = (uint32_t)timegm(&utc_time);
+    g_unix_time = (uint32_t)mktime(&utc_time);
 }
 
 /* ---------------- main ------------------------------------------------- */
@@ -270,6 +296,9 @@ int main(void) {
     NVIC_ClearPendingIRQ(UART_DEBUG_INST_INT_IRQN);
     NVIC_EnableIRQ(UART_DEBUG_INST_INT_IRQN);
 
+    NVIC_ClearPendingIRQ(UART_GPS_INST_INT_IRQN);
+    NVIC_EnableIRQ(UART_GPS_INST_INT_IRQN);
+
     NVIC_ClearPendingIRQ(TX_TIM_INST_INT_IRQN);
     NVIC_EnableIRQ(TX_TIM_INST_INT_IRQN);
 
@@ -282,8 +311,15 @@ int main(void) {
     g_alarm_time = STARTUP_TIME;
     sys_state = SYS_WAIT;
 
-    //TODO: initiaize all packets with correct PLL parameters
+    fsk_packet_t *packets[NUM_PACKETS] = {&wspr_base, &wspr_telem};
+
+    //initialize all packets by setting PLL parameters
+    for (int i = 0; i < (sizeof(packets)/sizeof(fsk_packet_t*)); i++){
+        init_fsk_packet(packets[i]);
+    }
     uint32_t next_window = 0; //kind of spaghetti, but needed to expand the scope of one variable
+    uint32_t gps_timeout_start = 0;
+    bool gps_reset_complete = false;
     while (1){
         /* Interrupt wakeups */
         if (g_rtc_wkup) {
@@ -293,9 +329,10 @@ int main(void) {
             #endif           
         }
         if (g_timg0_wkup){
+            debug_puts("[diag] TIMG0 wakeup\n");
             g_timg0_wkup = false;
             if (sys_state == SYS_TX){
-                tx_sm_execute(&tx_state);
+                tx_sm_execute(&tx_state, packets);
             }
         }
         if (g_gps_wkup){
@@ -318,6 +355,7 @@ int main(void) {
         if ((g_unix_time >= g_pwr_alarm_time_slow) && !g_boost_mode){
             g_pwr_alarm_time_slow += g_pwr_alarm_interval;
             adc_start_mon();
+            debug_printf("[diag] GPS bytes recvd: %d", g_gps_bytes_seen);
         }
         if (g_boost_mode) { //trigger ADC read every second
             adc_start_mon();
@@ -326,29 +364,41 @@ int main(void) {
         switch (sys_state){
             case SYS_WAIT:{ //default state while waiting between transmissions
                 if ((g_unix_time >= g_alarm_time)){
+                    debug_puts("[diag] start TX cycle in SYS_WAIT state\n");
                     //TODO: implement power state policy stuff - needs to go back to sleep and set alarm for later if power is too low
                     sys_state = SYS_GET_FIX;
                     //now we need to wait for GPS to get time and location
                     //maybe GPS UART is usually diabled and we will enable it here - for testing, leave that out until later
+                    debug_puts("[diag] enabling GPS\n");
                     DL_GPIO_clearPins(GPIOA, GPIO_GPS_PWR_EN_PIN); //enable GPS power
                     DL_GPIO_clearPins(GPIO_PORT, GPIO_GPS_RST_PIN);
+                    gps_reset_complete = false;
                     //TODO: confgure GPS like Traquito does
                     g_alarm_time = g_unix_time + 1;
                 }
+                break;
             }
             case SYS_GET_FIX:{ //get a fix from GPS
                 #ifdef GPS_OVERRIDE_FIX
+                    debug_puts("[diag] GPS overridden\n");
                     //fill in fake fix data
+                    g_gps_fix = filler_gps_fix;
                     sys_state = SYS_PREP_TX;
                 #endif
-                if (g_unix_time >= g_alarm_time){ //wait for reset timer
+                if (g_unix_time >= g_alarm_time && !gps_reset_complete){ //wait for reset timer
+                    debug_puts("[diag] GPS reset complete\n");
                     DL_GPIO_setPins(GPIO_PORT, GPIO_GPS_RST_PIN);
+                    gps_reset_complete = true;
                     gps_timeout_start = g_unix_time;
                 }
                 if (gps_uart_line_ready()){
+                    debug_puts("[diag] GPS line received\n");
                     decode_gps_line();
                 }
-                if (g_gps_fix.speed_knots != nan_f() && g_gps_fix.altitude_m != nan_f()){ //if we have recieved both speed (only in RMC) and altitude (only in GGA), we have a lock
+                if (gps_has_gga && gps_has_rmc){ //if we have recieved both speed (only in RMC) and altitude (only in GGA), we have a lock
+                    gps_has_gga = false;
+                    gps_has_rmc = false;
+                    debug_puts("[diag] GPS fix acquired\n");
                     //set current time using recieved UTC time
                     set_time_from_fix();
                     //maybe there's a way to more gracefully turn off the GPS
@@ -358,37 +408,25 @@ int main(void) {
                     sys_state = SYS_PREP_TX;
                 }
                 if (g_unix_time >= gps_timeout_start + GPS_TIMEOUT) { //if we haven't gotten a fix in a certain time
+                    debug_puts("[diag] GPS timeout\n");
                     sys_state = SYS_WAIT;
                     //may be a way to turn off more gracefully
                     DL_GPIO_setPins(GPIOA, GPIO_GPS_PWR_EN_PIN); 
                     //other timeout logic?
                     //currently, reset state to SYS_WAIT and set alarm for next interval
-                    g_alarm_time += TRANSMISSION_INTERVAL;
+                    g_alarm_time += TRANSMISSION_INTERVAL_SECONDS;
                 }
+                break;
             }
             case SYS_PREP_TX: { //preparing for transmit (this can fit in the previous stage since no delays were needed, etc)
                 //determine when next transmission window is
-                struct tm *utc_time = gmtime(&((time_t)g_unix_time));
-
-                int windows_per_hour = 60/TRANSMISSION_INTERVAL_MINUTES;
-
-                uint32_t next_window_dt = 60;
-                int next_window_idx = 0;
-                for (int i = 0; i<windows_per_hour; i++){
-                    uint32_t this_window_dt = abs((i*TRANSMISSION_INTERVAL_MINUTES)-tm->tm_min);
-                    if (this_window_dt < next_window_dt){
-                        next_window_dt = this_window_dt;
-                        next_window_idx = i;
-                    }
-                }
-
-                utc_time->tm_min = next_window_idx * TRANSMISSION_INTERVAL_MINUTES;
-                next_window = timegm(utc_time);
-
-                int32_t dt = next_window-g_unix_time
-                bool tx_window_early = (dt < TRANSMISSION_WINDOW_EARLY_THRESHOLD) && (dt > 0); //make sure we're not too late and not too early
+                uint32_t s = 60*TRANSMISSION_INTERVAL_MINUTES; //transmission interval in seconds
+                uint32_t r = s - (g_unix_time % s); //seconds until next interval
+                bool tx_window_early = (r < TRANSMISSION_WINDOW_EARLY_THRESHOLD);
+                next_window = g_unix_time + r;
 
                 if (tx_window_early) {
+                    debug_puts("[diag] Transmit window soon!\n");
                     sys_state=SYS_READ_SENS;
                     g_alarm_time = g_unix_time + 1; //wait for sensor to wake up?
 
@@ -396,13 +434,16 @@ int main(void) {
                     DL_GPIO_setPins(GPIOA, GPIO_SENS_VDD_PIN);
                     DL_GPIO_clearPins(GPIOA, GPIO_TX_PWR_EN_PIN);
                 } else {
+                    debug_puts("[diag] next transmit window too late...\n");
+                    debug_puts("[diag] going back to sleep...\n");
                     sys_state=SYS_WAIT;
                     g_alarm_time = next_window - TRANSMISSION_PREPARE_TIME;
                 }
-
+                break;
             }
             case SYS_READ_SENS: { //reading sensors
                 if (g_unix_time >= g_alarm_time){
+                    debug_puts("[diag] reading sensors\n");
                     //load values into struct
                     sensors.timestamp = g_unix_time;
                     sensors.gps_fix = &g_gps_fix;
@@ -410,6 +451,7 @@ int main(void) {
                     sensors.main_mv = g_cap_mv;
                     sensors.vmcu_mv = g_vmcu_mv;
                     //read form BME280
+                    //TODO: add error checking for sensors
                     bme280Init();
                     bme280ReadValues(&sensors.temperature, &sensors.pressure, &sensors.humidity);
                     //turn off sensors
@@ -419,19 +461,22 @@ int main(void) {
                     //should this be priority-based or something else?
                     
                     //do encoding
-                    for (int i = 0; i < (size(packets)/size(fsk_packet_t)); i++){
-                        if (packets[i].enabled){
-                            packets[i].encode_method(packets[i].packet, sensors);
+                    debug_puts("[diag] encoding packets\n");
+                    for (int i = 0; i < (sizeof(packets)/sizeof(fsk_packet_t*)); i++){
+                        if (packets[i]->enabled){
+                            packets[i]->encode_method(packets[i]->packet, &sensors);
                         }
                     }
                     //and wait for next window
                     sys_state = SYS_TX;
                     g_alarm_time = next_window;
                 }
+                break;
             }
             case SYS_TX: {
                 if ((g_unix_time >= g_alarm_time)){ //if we've hit the transmission alarm time
-                    tx_sm_execute(&tx_state);
+                    debug_puts("[diag] start sendng packet...now!\n");
+                    tx_sm_execute(&tx_state, packets);
                 }
                 
                 //there's a state macine that will handle transmission and its associated phases separately, call that here
@@ -445,15 +490,22 @@ int main(void) {
                 */
                 //order will be controlled via an array of transmission structs that can be enabled/disabled individually depending on power state
                 if (tx_state.tx_completed){
+                    debug_puts("[diag] transmission completed\n");
                     //tx state machine automatically stops TIMG0 counting and turns off transmitter+I2C devices
                     sys_state = SYS_WAIT;
+                    tx_state.tx_completed=false;
+                    tx_state.packet_idx=false;
                     //TODO: set alarm to next window time
 
                     //set packet structs back to normal
-                    for (int i = 0; i < (size(packets)/size(fsk_packet_t)); i++){
-                        reset_fsk_packet(&packets[i]);
+                    for (int i = 0; i < (sizeof(packets)/sizeof(fsk_packet_t*)); i++){
+                        reset_fsk_packet(packets[i]);
                     }
                 }
+                break;
+            }
+            default:{
+                break;
             }
         }
 
@@ -521,6 +573,7 @@ void ADC12_1_INST_IRQHandler(void){
 void UART_GPS_INST_IRQHandler(void){
     switch (DL_UART_Main_getPendingInterrupt(UART_GPS_INST)) {
         case DL_UART_MAIN_IIDX_RX: {
+            DL_GPIO_togglePins(GPIOA, GPIO_DEBUG_LED_PIN);
             while (!DL_UART_Main_isRXFIFOEmpty(UART_GPS_INST)){ //if there's something still in the FIFO
                 uint8_t b = DL_UART_Main_receiveData(UART_GPS_INST); //drain the data and feed it to the parser
                 g_gps_bytes_seen++;

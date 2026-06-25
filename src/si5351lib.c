@@ -456,15 +456,15 @@ void radio_init() {
     si5351_mask_enable(0x00);
 }
 
-void start_output(void) {
+void radio_start_output(void) {
     si5351_mask_enable(0x03);
 }
 
-void stop_output(void) {
+void radio_stop_output(void) {
     si5351_mask_enable(0x00);
 }
 
-void change_freq(uint32_t new_a, uint32_t new_b, uint32_t new_c, uint32_t new_d) {
+void radio_change_freq(uint32_t new_a, uint32_t new_b, uint32_t new_c, uint32_t new_d) {
     static uint32_t prev_d = 0;
     if (new_d != prev_d) {
       prev_d = new_d;

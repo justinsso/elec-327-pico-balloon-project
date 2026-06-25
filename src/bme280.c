@@ -20,7 +20,7 @@ static int calP1, calP2, calP3, calP4, calP5, calP6, calP7, calP8, calP9;
 static int calH1, calH2, calH3, calH4, calH5, calH6;
 
 
-int write_i2c(char *buf, size_t len){
+int write_i2c(uint8_t *buf, size_t len){
     // 1. Wait until I2C is idle
     while (!(DL_I2C_getControllerStatus(I2C_INST) & DL_I2C_CONTROLLER_STATUS_IDLE));
     
@@ -36,7 +36,7 @@ int write_i2c(char *buf, size_t len){
     return 0;
 }
 
-int read_i2c(char *buf, size_t len){
+int read_i2c(uint8_t *buf, size_t len){
     //limited to 8 bytes. For now, we'll just use a hacky workaround
     //does the last write send STOP?
     // 2. Read the data back 
@@ -62,8 +62,8 @@ int read_i2c(char *buf, size_t len){
 int bme280Init()
 {
 int i, rc;
-unsigned char ucTemp[32];
-unsigned char ucCal[36];
+uint8_t ucTemp[32];
+uint8_t ucCal[36];
 
 	ucTemp[0] = 0xd0; // get ID
 	rc = write_i2c(ucTemp, 1);
@@ -161,7 +161,7 @@ unsigned char ucCal[36];
 //
 int bme280ReadValues(int *T, int *P, int *H)
 {
-unsigned char ucTemp[16];
+uint8_t ucTemp[16];
 int i,rc;
 int t, p, h; // raw sensor values
 int var1,var2,t_fine;

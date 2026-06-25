@@ -24,7 +24,7 @@ void _putchar(char character){
     enqueue_char((uint8_t)character);
 }
 
-static void printstring(const char *s){
+void printstring(const char *s){
     while (*s) {
         if (*s == '\n') {
             _putchar('\r');

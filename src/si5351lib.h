@@ -156,12 +156,12 @@ uint32_t si5351_set_freq_quadrature(uint32_t freq);
 void radio_init();
 
 // start output - enable output (now output signal)
-void start_output(void);
+void radio_start_output(void);
 
 // change frequency
-void change_freq(uint32_t new_a, uint32_t new_b, uint32_t new_c, uint32_t new_d);
+void radio_change_freq(uint32_t new_a, uint32_t new_b, uint32_t new_c, uint32_t new_d);
 
 // stops transmission 
-void stop_output(void);
+void radio_stop_output(void);
 
 #endif // SI5351LIB_H
