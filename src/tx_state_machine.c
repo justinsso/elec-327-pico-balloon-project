@@ -69,7 +69,9 @@ void tx_sm_execute(tx_state_t *tx_state, fsk_packet_t **fsk_packets){
         DL_GPIO_setPins(GPIOA, GPIO_SENS_VDD_PIN);
         DL_GPIO_clearPins(GPIOA, GPIO_TX_PWR_EN_PIN);
         //initialize transmitter
-        radio_init();
+        int ret = 0;
+        ret = radio_init();
+        debug_printf("[diag] Si5351 I2C returned %d \r\n", ret);
         //send first symbol
         uint8_t sym_idx = packet->packet[packet->symbols_sent];
         pll_setting_t *setting = &packet->freq_settings[sym_idx];
@@ -77,7 +79,7 @@ void tx_sm_execute(tx_state_t *tx_state, fsk_packet_t **fsk_packets){
         radio_start_output();
         packet->symbols_sent++;
         debug_puts("[diag] First symbol sent\n");
-    } else if (packet->symbols_sent == packet->packet_n){ //we have sent the last symbol so symbols_sent
+    } else if (packet->symbols_sent == packet->packet_n){
         //turn off transmitter
         radio_stop_output();
         DL_GPIO_clearPins(GPIOA, GPIO_SENS_VDD_PIN);
@@ -109,11 +111,11 @@ void tx_sm_execute(tx_state_t *tx_state, fsk_packet_t **fsk_packets){
         }
 
     } else {
-        debug_printf("[diag] symbol idx: %d sent\n", packet->symbols_sent);
         uint8_t sym_idx = packet->packet[packet->symbols_sent];
         pll_setting_t *setting = &packet->freq_settings[sym_idx];
         radio_change_freq(setting->a, setting->b, setting->c, setting->d);
         radio_start_output();
+        debug_printf("[diag] symbol idx: %d sent\n", packet->symbols_sent);
         packet->symbols_sent++;
     }
 }

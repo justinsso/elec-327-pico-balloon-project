@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include <math.h>
 #include <stdbool.h>
+#include "i2cutil.h"
 
 #define ADDR 0x60
 // !!!!!!!!!!!!!! CHECK IF NECESSARY
@@ -14,40 +15,18 @@
 // Low-Level I2C & Register Functions
 // -----------------------------------------------------------------------------
 
-void si5351_write_reg(uint8_t reg, uint8_t data){
+int si5351_write_reg(uint8_t reg, uint8_t data){
     uint8_t dat_out[2] = {reg, data};
-    
-    // 1. Wait until I2C is idle
-    while (!(DL_I2C_getControllerStatus(I2C_INST) & DL_I2C_CONTROLLER_STATUS_IDLE));
-    
-    // 2. Fill the FIFO with 2 bytes
-    DL_I2C_fillControllerTXFIFO(I2C_INST, dat_out, 2);
-    
-    // 3. Start the transfer
-    DL_I2C_startControllerTransfer(I2C_INST, ADDR, DL_I2C_CONTROLLER_DIRECTION_TX, 2);
-    
-    // 4. Wait for the bus to become free by blocking
-    while (DL_I2C_getControllerStatus(I2C_INST) & DL_I2C_CONTROLLER_STATUS_BUSY_BUS);
-    while (!(DL_I2C_getControllerStatus(I2C_INST) & DL_I2C_CONTROLLER_STATUS_IDLE));
+
+    return write_i2c(ADDR, dat_out, 2);
 }
 
 uint8_t si5351_read_reg(uint8_t reg){
     uint8_t dat_out = 0;
  
-    // 1. Write the register address 
-    while (!(DL_I2C_getControllerStatus(I2C_INST) & DL_I2C_CONTROLLER_STATUS_IDLE));
-    DL_I2C_fillControllerTXFIFO(I2C_INST, &reg, 1);
-    DL_I2C_startControllerTransfer(I2C_INST, ADDR, DL_I2C_CONTROLLER_DIRECTION_TX, 1);
-    while (DL_I2C_getControllerStatus(I2C_INST) & DL_I2C_CONTROLLER_STATUS_BUSY_BUS);
-    
-    // 2. Read the data back 
-    while (!(DL_I2C_getControllerStatus(I2C_INST) & DL_I2C_CONTROLLER_STATUS_IDLE));
-    DL_I2C_startControllerTransfer(I2C_INST, ADDR, DL_I2C_CONTROLLER_DIRECTION_RX, 1);
-    while (DL_I2C_getControllerStatus(I2C_INST) & DL_I2C_CONTROLLER_STATUS_BUSY_BUS);
-    while (!(DL_I2C_getControllerStatus(I2C_INST) & DL_I2C_CONTROLLER_STATUS_IDLE));
-    
-    // Grab the byte from the RX FIFO
-    dat_out = DL_I2C_receiveControllerData(I2C_INST);
+    write_i2c(ADDR, &reg, 1);
+
+    read_i2c(ADDR, &dat_out, 1);
     
     return dat_out;
   }
@@ -87,58 +66,63 @@ uint32_t si5351_read_sub_reg(uint8_t reg, uint8_t b, uint8_t a){
 // Core Si5351 Configuration Functions
 // -----------------------------------------------------------------------------
 
-void si5351_set_output(uint8_t output_pin, bool enabled, bool int_mode, enum PLL_SELECT ms_src, bool inv, enum CLK_SRC clk_src, enum clk_drive_strength drive){
-  if (output_pin>7) return;
+int si5351_set_output(uint8_t output_pin, bool enabled, bool int_mode, enum PLL_SELECT ms_src, bool inv, enum CLK_SRC clk_src, enum clk_drive_strength drive){
+  if (output_pin>7) return -1;
   uint8_t pdn_val = enabled?0:1;
   uint8_t intmode_val = int_mode?1:0;
   uint8_t inv_val = inv?1:0;
   uint8_t regval = (pdn_val<<7)|(intmode_val<<6)|(ms_src<<5)|(inv_val<<4)|(clk_src<<2)|(drive);
-  si5351_write_reg(16+output_pin, regval);
+  return si5351_write_reg(16+output_pin, regval);
 }
 
 //atomically enable/disable si5351 outputs (1 means enable, 0 means disable)
-void si5351_mask_enable(uint8_t mask){
-  si5351_write_reg(3, ~mask);
+int si5351_mask_enable(uint8_t mask){
+  return si5351_write_reg(3, ~mask);
 }
 
 //toggle all outputs (I'm not sure if this is necessary, but it's used in etherkit's si5351 code (and presumaby the Linux driver))
-void si5351_reset(){
+int si5351_reset(){
+  int a = 0;
     for (int i=0; i<7; i++){
-        si5351_set_output(i, false, false, PLL_A, false, SRC_MS, DRV_8MA);
+        a+=si5351_set_output(i, false, false, PLL_A, false, SRC_MS, DRV_8MA);
     }
     for (int i=0; i<7; i++){
-        si5351_set_output(i, true, false, PLL_A, false, SRC_MS, DRV_8MA);
+        a+=si5351_set_output(i, true, false, PLL_A, false, SRC_MS, DRV_8MA);
     }
+    return a;
 }
 
-void si5351_set_xtal_load(enum LOAD_SELECT load){
-    si5351_write_reg(183, (load<<6)|0b00010010);
+int si5351_set_xtal_load(enum LOAD_SELECT load){
+    return si5351_write_reg(183, (load<<6)|0b00010010);
 }
 
-void si5351_reset_pll(enum PLL_SELECT pll){
+int si5351_reset_pll(enum PLL_SELECT pll){
     if (pll==PLL_A){
-        si5351_write_reg(177, (1<<5));
+        return si5351_write_reg(177, (1<<5));
     } else if (pll==PLL_B){
-        si5351_write_reg(177, (1<<7));
+        return si5351_write_reg(177, (1<<7));
     }
+    return -1;
 }
 
-void si5351_init(){
+int si5351_init(){
+  int a = 0;
     //set CLKIN_DIV to 1
     //set PLLA_SRC to 0 (XTAL)
     //set PLLB_SRC to 0 (XTAL)
     si5351_write_sub_reg(15, 0b00, 7, 6, false);
     si5351_write_sub_reg(15, 0b00, 3, 2, false);
-    si5351_reset();
+    a+=si5351_reset();
 
     //disable spread spectrum
     si5351_write_sub_reg(149, 0b0, 7, 7, false);
     
-    si5351_reset_pll(PLL_A);
-    si5351_reset_pll(PLL_B);
+    a+=si5351_reset_pll(PLL_A);
+    a+=si5351_reset_pll(PLL_B);
+    return a;
 }
 
-void si5351_set_pll(enum PLL_SELECT pll, uint32_t a, uint32_t b, uint32_t c){
+int si5351_set_pll(enum PLL_SELECT pll, uint32_t a, uint32_t b, uint32_t c){
      //MSNx_P1[17:0] = 128*a+((128*b)/c)-512;
     //MSNx_P2[19:0] = 128*b-c*((128*b)/c); //this is directly from AN619. It says to floor the 128*b/c before multiplying by c
     //MSNx_P3[19:0] = c
@@ -182,32 +166,10 @@ void si5351_set_pll(enum PLL_SELECT pll, uint32_t a, uint32_t b, uint32_t c){
     temp = (uint8_t)(P2  & 0xFF);
     databuf[i++] = temp;
 
-    // polling block for 9 bytes
-    uint32_t bytesSent = 0;
-    uint16_t totalLen = 9;
-
-    while (!(DL_I2C_getControllerStatus(I2C_INST) & DL_I2C_CONTROLLER_STATUS_IDLE));
-
-    // Fill initial up to 8 bytes (MSPM0 FIFO limit)
-    bytesSent = DL_I2C_fillControllerTXFIFO(I2C_INST, databuf, totalLen);
-
-    // Tell the controller we intend to send 9 bytes total
-    DL_I2C_startControllerTransfer(I2C_INST, ADDR, DL_I2C_CONTROLLER_DIRECTION_TX, totalLen);
-
-    // Push the remaining byte(s) as the FIFO frees up during transmission
-    while (bytesSent < totalLen) {
-        if (!DL_I2C_isControllerTXFIFOFull(I2C_INST)) {
-            bytesSent += DL_I2C_fillControllerTXFIFO(I2C_INST, &databuf[bytesSent], totalLen - bytesSent);
-        }
-    }
-
-    // Wait for completion
-    while (DL_I2C_getControllerStatus(I2C_INST) & DL_I2C_CONTROLLER_STATUS_BUSY_BUS);
-    while (!(DL_I2C_getControllerStatus(I2C_INST) & DL_I2C_CONTROLLER_STATUS_IDLE));
-    
+    return write_i2c(ADDR, databuf, 9);
 }
 
-void si5351_set_div(uint8_t msynth_num, uint32_t a, uint32_t b, uint32_t c){ 
+int si5351_set_div(uint8_t msynth_num, uint32_t a, uint32_t b, uint32_t c){ 
     //MSNx_P1[17:0] = 128*a+((128*b)/c)-512;
     //MSNx_P2[19:0] = 128*b-c*((128*b)/c); //this is directly from AN619. It says to floor the 128*b/c before multiplying by c
     //MSNx_P3[19:0] = c
@@ -250,38 +212,16 @@ void si5351_set_div(uint8_t msynth_num, uint32_t a, uint32_t b, uint32_t c){
     temp = (uint8_t)(P2  & 0xFF);
     databuf[i++] = temp;
         
-    // polling block for 9 bytes
-    uint32_t bytesSent = 0;
-    uint16_t totalLen = 9;
-
-    while (!(DL_I2C_getControllerStatus(I2C_INST) & DL_I2C_CONTROLLER_STATUS_IDLE));
-
-    // Fill initial up to 8 bytes (MSPM0 FIFO limit)
-    bytesSent = DL_I2C_fillControllerTXFIFO(I2C_INST, databuf, totalLen);
-
-    // Tell the controller we intend to send 9 bytes total
-    DL_I2C_startControllerTransfer(I2C_INST, ADDR, DL_I2C_CONTROLLER_DIRECTION_TX, totalLen);
-
-    // Push the remaining byte(s) as the FIFO frees up during transmission
-    while (bytesSent < totalLen) {
-        if (!DL_I2C_isControllerTXFIFOFull(I2C_INST)) {
-            bytesSent += DL_I2C_fillControllerTXFIFO(I2C_INST, &databuf[bytesSent], totalLen - bytesSent);
-        }
-    }
-
-    // Wait for completion
-    while (DL_I2C_getControllerStatus(I2C_INST) & DL_I2C_CONTROLLER_STATUS_BUSY_BUS);
-    while (!(DL_I2C_getControllerStatus(I2C_INST) & DL_I2C_CONTROLLER_STATUS_IDLE));
-  
+    return write_i2c(ADDR, databuf, 9);
 }
 
 void si5351_set_r_div(uint8_t msynth_num, enum R_DIV div){
   si5351_write_sub_reg(44+(msynth_num*8), div, 6, 4, false);
 }
 
-void si5351_set_phase_offset(uint8_t msynth_num, uint8_t quarter_periods){
+int si5351_set_phase_offset(uint8_t msynth_num, uint8_t quarter_periods){
     quarter_periods&=0x7F;
-    si5351_write_reg(165+msynth_num, quarter_periods);
+    return si5351_write_reg(165+msynth_num, quarter_periods);
 }
 
 void si5351_set_vhf_mode(uint8_t msynth_num, bool vhf_mode){
@@ -448,29 +388,33 @@ double si5351_calc_settings(double freq, uint32_t *a, uint32_t *b, uint32_t *c, 
 // Radio Application Functions (WSPR/JS8)
 // -----------------------------------------------------------------------------
 
-void radio_init() {
-    si5351_init();
+int radio_init() {
+  int a = 0;
+    a += si5351_init();
     //random issue: setting outputs to false from the start results in no signal, but this works fine now
-    si5351_set_output(TX_OUTPUT_PIN_1, true, true, PLL_A, false, SRC_MS, DRV_8MA);
-    si5351_set_output(TX_OUTPUT_PIN_2, true, true, PLL_A, true, SRC_MS, DRV_8MA); //invert this
-    si5351_mask_enable(0x00);
+    a += si5351_set_output(TX_OUTPUT_PIN_1, true, true, PLL_A, false, SRC_MS, DRV_8MA);
+    a += si5351_set_output(TX_OUTPUT_PIN_2, true, true, PLL_A, true, SRC_MS, DRV_8MA); //invert this
+    a += si5351_mask_enable(0x00);
+    return a;
 }
 
-void radio_start_output(void) {
-    si5351_mask_enable(0x03);
+int radio_start_output(void) {
+    return si5351_mask_enable(0x03);
 }
 
-void radio_stop_output(void) {
-    si5351_mask_enable(0x00);
+int radio_stop_output(void) {
+    return si5351_mask_enable(0x00);
 }
 
-void radio_change_freq(uint32_t new_a, uint32_t new_b, uint32_t new_c, uint32_t new_d) {
+int radio_change_freq(uint32_t new_a, uint32_t new_b, uint32_t new_c, uint32_t new_d) {
+  int a = 0;
     static uint32_t prev_d = 0;
     if (new_d != prev_d) {
       prev_d = new_d;
-      si5351_set_div(TX_OUTPUT_PIN_1, new_d, 0, 1);
-      si5351_set_div(TX_OUTPUT_PIN_2, new_d, 0, 1);
+      a += si5351_set_div(TX_OUTPUT_PIN_1, new_d, 0, 1);
+      a += si5351_set_div(TX_OUTPUT_PIN_2, new_d, 0, 1);
     }
-    si5351_set_pll(PLL_A, new_a, new_b, new_c);
+    a += si5351_set_pll(PLL_A, new_a, new_b, new_c);
+    return a;
 }
 

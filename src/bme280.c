@@ -20,45 +20,11 @@ static int calP1, calP2, calP3, calP4, calP5, calP6, calP7, calP8, calP9;
 static int calH1, calH2, calH3, calH4, calH5, calH6;
 
 
-int write_i2c(uint8_t *buf, size_t len){
-    // 1. Wait until I2C is idle
-    while (!(DL_I2C_getControllerStatus(I2C_INST) & DL_I2C_CONTROLLER_STATUS_IDLE));
-    
-    // 2. Fill the FIFO with 2 bytes
-    DL_I2C_fillControllerTXFIFO(I2C_INST, (uint8_t *)buf, len); //we'll assume that writes always stay at 2 bytes or lower (true in this case, but ofc not generally)
-    
-    // 3. Start the transfer
-    DL_I2C_startControllerTransfer(I2C_INST, ADDR, DL_I2C_CONTROLLER_DIRECTION_TX, len);
-    
-    // 4. Wait for the bus to become free by blocking
-    while (DL_I2C_getControllerStatus(I2C_INST) & DL_I2C_CONTROLLER_STATUS_BUSY_BUS);
-    while (!(DL_I2C_getControllerStatus(I2C_INST) & DL_I2C_CONTROLLER_STATUS_IDLE));
-    return 0;
-}
+#include <stdint.h>
+#include <stddef.h>
+#include <ti/driverlib/driverlib.h>
+#include "i2cutil.h"
 
-int read_i2c(uint8_t *buf, size_t len){
-    //limited to 8 bytes. For now, we'll just use a hacky workaround
-    //does the last write send STOP?
-    // 2. Read the data back 
-    while (!(DL_I2C_getControllerStatus(I2C_INST) & DL_I2C_CONTROLLER_STATUS_IDLE));
-    DL_I2C_startControllerTransfer(I2C_INST, ADDR, DL_I2C_CONTROLLER_DIRECTION_RX, len);
-    while (DL_I2C_getControllerStatus(I2C_INST) & DL_I2C_CONTROLLER_STATUS_BUSY_BUS);
-    while (!(DL_I2C_getControllerStatus(I2C_INST) & DL_I2C_CONTROLLER_STATUS_IDLE));
-
-
-    
-    // Grab the byte from the RX FIFO
-    for (int i = 0; i<len; i++){
-        buf[i] = DL_I2C_receiveControllerData(I2C_INST);
-    }
-    return len;
-}
-
-//
-// Opens a file system handle to the I2C device
-// reads the calibration data and sets the device
-// into auto sensing mode
-//
 int bme280Init()
 {
 int i, rc;
@@ -66,8 +32,8 @@ uint8_t ucTemp[32];
 uint8_t ucCal[36];
 
 	ucTemp[0] = 0xd0; // get ID
-	rc = write_i2c(ucTemp, 1);
-	i = read_i2c(ucTemp, 1);
+	rc = write_i2c(ADDR, ucTemp, 1);
+	i = read_i2c(ADDR, ucTemp, 1);
 	if (rc < 0 || i != 1 || ucTemp[0] != 0x60)
 	{
 		printf("Error, ID doesn't match 0x60; wrong device?\n");
@@ -77,11 +43,11 @@ uint8_t ucCal[36];
 	ucTemp[0] = 0x88; // starting 4from register 0x88
 
     //currently only supports 8 bit reads and writes due to FIFO length, so we'll split the read
-	rc = write_i2c(ucTemp, 1);
+	rc = write_i2c(ADDR, ucTemp, 1);
     i=0;
-	i += read_i2c(&ucCal[0], 8);
-    i += read_i2c(&ucCal[8], 8);
-    i += read_i2c(&ucCal[16], 8);
+	i += read_i2c(ADDR, &ucCal[0], 8);
+    i += read_i2c(ADDR, &ucCal[8], 8);
+    i += read_i2c(ADDR, &ucCal[16], 8);
     printf("i: %d", i);
 	if (rc < 0 || i != 24)
 	{
@@ -89,11 +55,11 @@ uint8_t ucCal[36];
 		return -1;
 	}
 	ucTemp[0] = 0xa1; // get humidity calibration byte
-	rc = write_i2c(ucTemp, 1);
-	i = read_i2c(&ucCal[24], 1);
+	rc = write_i2c(ADDR, ucTemp, 1);
+	i = read_i2c(ADDR, &ucCal[24], 1);
 	ucTemp[0] = 0xe1; // get 7 more humidity calibration bytes
-	rc = write_i2c(ucTemp, 1);
-	i = read_i2c(&ucCal[25], 7);
+	rc = write_i2c(ADDR, ucTemp, 1);
+	i = read_i2c(ADDR, &ucCal[25], 7);
 	if (rc < 0 || i < 0) // something went wrong
 	{}
 	// Prepare temperature calibration data
@@ -136,15 +102,15 @@ uint8_t ucCal[36];
 
 	ucTemp[0] = 0xf2; // control humidity register
 	ucTemp[1] = 0x01; // humidity over sampling rate = 1
-	rc = write_i2c(ucTemp, 2);
+	rc = write_i2c(ADDR, ucTemp, 2);
 
 	ucTemp[0] = 0xf4; // control measurement register
 	ucTemp[1] = 0x27; // normal mode, temp and pressure over sampling rate=1
-	rc = write_i2c(ucTemp, 2);
+	rc = write_i2c(ADDR, ucTemp, 2);
 
 	ucTemp[0] = 0xf5; // CONFIG
 	ucTemp[1] = 0xa0; // set stand by time to 1 second
-	rc = write_i2c(ucTemp, 2);
+	rc = write_i2c(ADDR, ucTemp, 2);
 	if (rc < 0) {} // suppress warning
 
 	return 0;
@@ -169,8 +135,8 @@ int64_t P_64;
 int64_t var1_64, var2_64;
 
 	ucTemp[0] = 0xf7; // start of data registers we want
-	rc = write_i2c(ucTemp, 1); // write address of register to read
-	i = read_i2c(ucTemp, 8);
+	rc = write_i2c(ADDR, ucTemp, 1); // write address of register to read
+	i = read_i2c(ADDR, ucTemp, 8);
 	if (rc < 0 || i != 8)
 	{
 		return -1; // something went wrong

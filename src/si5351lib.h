@@ -78,7 +78,7 @@ typedef struct {
 //registers are 8 bits each, but a value can be split up among a few registers
 //sometimes the register layout is really confusing :/
 
-void si5351_write_reg(uint8_t reg, uint8_t data);
+int si5351_write_reg(uint8_t reg, uint8_t data);
 uint8_t si5351_read_reg(uint8_t reg);
 
 //standard format like [7:0]
@@ -96,34 +96,34 @@ uint32_t si5351_read_sub_reg(uint8_t reg, uint8_t b, uint8_t a);
 // -----------------------------------------------------------------------------
 
 
-void si5351_set_output(uint8_t output_pin, bool enabled, bool int_mode, enum PLL_SELECT ms_src, bool inv, enum CLK_SRC clk_src, enum clk_drive_strength drive);
+int si5351_set_output(uint8_t output_pin, bool enabled, bool int_mode, enum PLL_SELECT ms_src, bool inv, enum CLK_SRC clk_src, enum clk_drive_strength drive);
 
 //atomically enable/disable si5351 outputs (1 means enable, 0 means disable)
-void si5351_mask_enable(uint8_t mask);
+int si5351_mask_enable(uint8_t mask);
 
 //toggle all ouputs per etherkit's si5351 library
-void si5351_reset(void);
+int si5351_reset(void);
 
 // Set load capacitor (required for correct functioning, default 10 pF)
-void si5351_set_xtal_load(enum LOAD_SELECT load);
+int si5351_set_xtal_load(enum LOAD_SELECT load);
 
 // PLL reset must be performed when resetting overall
-void si5351_reset_pll(enum PLL_SELECT pll);
+int si5351_reset_pll(enum PLL_SELECT pll);
 
 //si5351_init() - turns on PLLs and sets frequency 
 // sets PLL, multisynth divider, and outputs, but does not actually output any signals
 // we're doing complementary outputs, there's a way to do this using the INV bit
-void si5351_init(void);
+int si5351_init(void);
 
 //low level PLL setting
 //takes in a, b, and c and configures registers for PLL multiplication stage
-void si5351_set_pll(enum PLL_SELECT pll, uint32_t a, uint32_t b, uint32_t c);
+int si5351_set_pll(enum PLL_SELECT pll, uint32_t a, uint32_t b, uint32_t c);
 
-void si5351_set_div(uint8_t msynth_num, uint32_t a, uint32_t b, uint32_t c);
+int si5351_set_div(uint8_t msynth_num, uint32_t a, uint32_t b, uint32_t c);
 
 void si5351_set_r_div(uint8_t msynth_num, enum R_DIV div);
 
-void si5351_set_phase_offset(uint8_t msynth_num, uint8_t quarter_periods);
+int si5351_set_phase_offset(uint8_t msynth_num, uint8_t quarter_periods);
 
 //for 150-200MHz generation, need to:
 //MSx_P1=0; MSx_P2=0; MSx_p3=1; MSx_INT=1; MSx_DIVBY4[1:0]=0b11;
@@ -153,15 +153,15 @@ uint32_t si5351_set_freq_quadrature(uint32_t freq);
 
 //4 functions for si5351 WSPR and JS8
 
-void radio_init();
+int radio_init();
 
 // start output - enable output (now output signal)
-void radio_start_output(void);
+int radio_start_output(void);
 
 // change frequency
-void radio_change_freq(uint32_t new_a, uint32_t new_b, uint32_t new_c, uint32_t new_d);
+int radio_change_freq(uint32_t new_a, uint32_t new_b, uint32_t new_c, uint32_t new_d);
 
 // stops transmission 
-void radio_stop_output(void);
+int radio_stop_output(void);
 
 #endif // SI5351LIB_H

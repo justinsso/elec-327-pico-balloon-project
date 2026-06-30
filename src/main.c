@@ -33,7 +33,7 @@
 
 /* ---------------- Configuration ---------------------------------- */
 
-#define TRANSMISSION_INTERVAL_MINUTES 30 //an integer multiple of this MUST be 60
+#define TRANSMISSION_INTERVAL_MINUTES 2 //an integer multiple of this MUST be 60
 #define TRANSMISSION_INTERVAL_SECONDS (TRANSMISSION_INTERVAL_MINUTES*60) //in seconds 
 #define TRANSMISSION_WINDOW_EARLY_THRESHOLD (3*60) //might need a better name
 #define TRANSMISSION_PREPARE_TIME 30
@@ -46,7 +46,7 @@
 #define DEFAULT_POWER_MONITOR_INTERVAL 1 
 
 /* GPS macros */
-//#define OVERRIDE_GPS_FIX //overrides finding GPS fix process for debug
+#define GPS_OVERRIDE_FIX //overrides finding GPS fix process for debug
 #define GPS_TIMEOUT 45
 //power thresholds
 
@@ -233,20 +233,24 @@ void print_bme(){
 void decode_gps_line(void){
     char line[GPS_UART_LINE_MAX];
     size_t n = gps_uart_take_line(line, sizeof(line));
-    // debug_puts("[diag] NMEA line: ");
-    // debug_puts(line);
-    // debug_puts("\n");
+    debug_puts("[diag] NMEA line: ");
+    debug_puts(line);
+    debug_puts("\n");
     if (n > 0) {
         gps_parse_result_t r = gps_process_line(line);
 
         switch (r) {
             case GPS_PARSE_OK_RMC:
-                gps_has_rmc = true;
                 gps_get_fix(&g_gps_fix);
+                if (g_gps_fix.valid) {
+                    gps_has_rmc = true;
+                }
                 break;
             case GPS_PARSE_OK_GGA:
-                gps_has_gga = true;
                 gps_get_fix(&g_gps_fix);
+                if (g_gps_fix.valid) {
+                    gps_has_gga = true;
+                }
                 break;
             case GPS_PARSE_BAD:
                 debug_printf("[bad] %s\n", line);
@@ -355,9 +359,13 @@ int main(void) {
         if ((g_unix_time >= g_pwr_alarm_time_slow) && !g_boost_mode){
             g_pwr_alarm_time_slow += g_pwr_alarm_interval;
             adc_start_mon();
-            debug_printf("[diag] GPS bytes recvd: %d", g_gps_bytes_seen);
+            //debug_printf("[diag] GPS bytes recvd: %d\r\n", g_gps_bytes_seen);
+            DL_GPIO_togglePins(GPIOA, GPIO_DEBUG_LED_PIN);
+            if (g_alarm_time > g_unix_time){
+                debug_printf("%d seconds until next alarm\n", g_alarm_time-g_unix_time);
+            }
         }
-        if (g_boost_mode) { //trigger ADC read every second
+        if (g_boost_mode) { //trigger ADC read every tick
             adc_start_mon();
         }
         
@@ -381,6 +389,7 @@ int main(void) {
             case SYS_GET_FIX:{ //get a fix from GPS
                 #ifdef GPS_OVERRIDE_FIX
                     debug_puts("[diag] GPS overridden\n");
+                    DL_GPIO_setPins(GPIOA, GPIO_GPS_PWR_EN_PIN); 
                     //fill in fake fix data
                     g_gps_fix = filler_gps_fix;
                     sys_state = SYS_PREP_TX;
@@ -425,6 +434,9 @@ int main(void) {
                 bool tx_window_early = (r < TRANSMISSION_WINDOW_EARLY_THRESHOLD);
                 next_window = g_unix_time + r;
 
+                debug_printf("[time] next window in %d seconds \r\n", r);
+                debug_printf("[time] next window at %d timestamp \r\n", next_window);
+
                 if (tx_window_early) {
                     debug_puts("[diag] Transmit window soon!\n");
                     sys_state=SYS_READ_SENS;
@@ -450,10 +462,20 @@ int main(void) {
                     sensors.solar_mv = g_sol_mv;
                     sensors.main_mv = g_cap_mv;
                     sensors.vmcu_mv = g_vmcu_mv;
-                    //read form BME280
+                    //read from BME280
                     //TODO: add error checking for sensors
-                    bme280Init();
+                    int ret = 0;
+                    ret = bme280Init();
                     bme280ReadValues(&sensors.temperature, &sensors.pressure, &sensors.humidity);
+
+                    if (ret == 0) {
+                        debug_puts("BME280 read successful!\n");
+                        printf("temperature: %d\r\n", sensors.temperature);
+                        printf("pressure: %d\r\n", sensors.pressure);
+                        printf("humidity: %d\r\n", sensors.humidity);
+                    } else {
+                        debug_puts("BME280 read failed :(\n");
+                    }
                     //turn off sensors
                     DL_GPIO_clearPins(GPIOA, GPIO_SENS_VDD_PIN);
                     DL_GPIO_setPins(GPIOA, GPIO_TX_PWR_EN_PIN);
@@ -479,23 +501,16 @@ int main(void) {
                     tx_sm_execute(&tx_state, packets);
                 }
                 
-                //there's a state macine that will handle transmission and its associated phases separately, call that here
-                /*transmission state machine will:
-                - be called by timer to handle tone changes
-                - execute tone changes by sending Si5351 data
-                - set a flag when a packet has been sent
-                - disable tone change timer and Si5351 output (maybe turn off fully since reinit doesn't take much time)
-                - handle timing for next packet by setting alarm
-                - send new packets, repeating same thing
-                */
-                //order will be controlled via an array of transmission structs that can be enabled/disabled individually depending on power state
                 if (tx_state.tx_completed){
                     debug_puts("[diag] transmission completed\n");
                     //tx state machine automatically stops TIMG0 counting and turns off transmitter+I2C devices
                     sys_state = SYS_WAIT;
                     tx_state.tx_completed=false;
-                    tx_state.packet_idx=false;
-                    //TODO: set alarm to next window time
+                    tx_state.packet_idx=true;
+                    //set alarm to next window time
+                    uint32_t s = 60*TRANSMISSION_INTERVAL_MINUTES;
+                    uint32_t r = s - (g_unix_time % s); //seconds until next interval
+                    g_alarm_time = (g_unix_time + r) - TRANSMISSION_PREPARE_TIME;
 
                     //set packet structs back to normal
                     for (int i = 0; i < (sizeof(packets)/sizeof(fsk_packet_t*)); i++){
@@ -515,7 +530,8 @@ int main(void) {
         while (debug_queue_not_empty() || DL_UART_Main_isBusy(UART_DEBUG_INST));
         #endif
         
-        __WFI();
+        //for some reason, WFI prevents GPS reading from working properly
+        //__WFI();
     }
 }
 
@@ -573,7 +589,7 @@ void ADC12_1_INST_IRQHandler(void){
 void UART_GPS_INST_IRQHandler(void){
     switch (DL_UART_Main_getPendingInterrupt(UART_GPS_INST)) {
         case DL_UART_MAIN_IIDX_RX: {
-            DL_GPIO_togglePins(GPIOA, GPIO_DEBUG_LED_PIN);
+            //DL_GPIO_togglePins(GPIOA, GPIO_DEBUG_LED_PIN);
             while (!DL_UART_Main_isRXFIFOEmpty(UART_GPS_INST)){ //if there's something still in the FIFO
                 uint8_t b = DL_UART_Main_receiveData(UART_GPS_INST); //drain the data and feed it to the parser
                 g_gps_bytes_seen++;
