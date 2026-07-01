@@ -36,7 +36,7 @@ uint8_t ucCal[36];
 	i = read_i2c(ADDR, ucTemp, 1);
 	if (rc < 0 || i != 1 || ucTemp[0] != 0x60)
 	{
-		printf("Error, ID doesn't match 0x60; wrong device?\n");
+		//Error, ID doesn't match 0x60; wrong device
 		return -1;
 	}
 	// Read 24 bytes of calibration data
@@ -48,10 +48,9 @@ uint8_t ucCal[36];
 	i += read_i2c(ADDR, &ucCal[0], 8);
     i += read_i2c(ADDR, &ucCal[8], 8);
     i += read_i2c(ADDR, &ucCal[16], 8);
-    printf("i: %d", i);
 	if (rc < 0 || i != 24)
 	{
-		printf("calibration data not read correctly\n");
+		//calibration data not read correctly
 		return -1;
 	}
 	ucTemp[0] = 0xa1; // get humidity calibration byte

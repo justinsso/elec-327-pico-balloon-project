@@ -388,6 +388,7 @@ double si5351_calc_settings(double freq, uint32_t *a, uint32_t *b, uint32_t *c, 
 // Radio Application Functions (WSPR/JS8)
 // -----------------------------------------------------------------------------
 
+//TODO: add retries here?
 int radio_init() {
   int a = 0;
     a += si5351_init();
