@@ -46,8 +46,8 @@
 #define DEFAULT_POWER_MONITOR_INTERVAL 1 
 
 /* GPS macros */
-#define GPS_OVERRIDE_FIX //overrides finding GPS fix process for debug
-#define GPS_TIMEOUT 45
+//#define GPS_OVERRIDE_FIX //overrides finding GPS fix process for debug
+#define GPS_TIMEOUT 60
 //power thresholds
 
 
@@ -163,7 +163,7 @@ typedef enum {
     PWR_LOW
 } pwr_state_t;
 
-tx_state_t tx_state = {.packet_idx = 0, .tx_completed = false, .num_packets = NUM_PACKETS, .symbols_sent = 0, .si5351_on = false};
+tx_state_t tx_state = {.packet_idx = 0, .tx_completed = false, .tx_fail = false, .num_packets = NUM_PACKETS, .symbols_sent = 0, .si5351_on = false};
 pwr_state_t pwr_state = PWR_MED;
 sys_state_t sys_state = SYS_INIT;
 led_state_t led_state = {.counter = 0, .mode=LED_BLINK_FAST, .position=0, .off_time=0, .on_time=0};
@@ -205,8 +205,8 @@ volatile uint32_t g_unix_time = 0; //stores time in seconds since unix epoch
 // interrupt and count the unix time from that
 volatile uint32_t g_alarm1_time = 0; //unix time in the future at which to trigger an alarm event
 volatile uint32_t g_alarm2_time = 0;
-volatile bool g_alarm1_triggered = false;
-volatile bool g_alarm2_triggered = false;
+volatile bool g_alarm1_primed = false;
+volatile bool g_alarm2_primed = false;
 static volatile uint32_t g_pwr_alarm_time_slow = 0; //time at which to trigger ADC (ADC interrupt does processing tasks)
 static volatile uint32_t g_pwr_alarm_interval = DEFAULT_POWER_MONITOR_INTERVAL;
 uint32_t gps_timeout_time = 0;
@@ -216,8 +216,8 @@ bool gps_has_gga = false;
 bool gps_has_rmc = false;
 
 bool alarm1_triggered(){
-    if ((g_unix_time >= g_alarm1_time) && !g_alarm1_triggered){
-        g_alarm1_triggered = true;
+    if ((g_unix_time >= g_alarm1_time) && g_alarm1_primed){
+        g_alarm1_primed = false;
         return true;
     } else {
         return false;
@@ -225,8 +225,8 @@ bool alarm1_triggered(){
 }
 
 bool alarm2_triggered(){
-    if ((g_unix_time >= g_alarm2_time) && !g_alarm2_triggered){
-        g_alarm2_triggered = true;
+    if ((g_unix_time >= g_alarm2_time) && g_alarm2_primed){
+        g_alarm2_primed = false;
         return true;
     } else {
         return false;
@@ -235,7 +235,7 @@ bool alarm2_triggered(){
 
 static void set_alarm2(uint32_t alarm_time){
     g_alarm2_time = alarm_time;
-    g_alarm2_triggered = false;
+    g_alarm2_primed = true;
 }
 
 // start the ADC conversion to monitor 
@@ -260,14 +260,14 @@ void print_bme(){
 void decode_gps_line(void){
     char line[GPS_UART_LINE_MAX];
     size_t n = gps_uart_take_line(line, sizeof(line));
-    // debug_puts("[diag] NMEA line: ");
-    // debug_puts(line);
-    // debug_puts("\n");
     if (n > 0) {
         gps_parse_result_t r = gps_process_line(line);
 
         switch (r) {
             case GPS_PARSE_OK_RMC:
+                debug_puts("[diag] NMEA line: ");
+                debug_puts(line);
+                debug_puts("\n");
                 gps_get_fix(&g_gps_fix);
                 if (g_gps_fix.valid) {
                     debug_puts("[gps] rmc acquired\n");
@@ -275,6 +275,9 @@ void decode_gps_line(void){
                 }
                 break;
             case GPS_PARSE_OK_GGA:
+                debug_puts("[diag] NMEA line: ");
+                debug_puts(line);
+                debug_puts("\n");
                 gps_get_fix(&g_gps_fix);
                 if (g_gps_fix.valid) {
                     debug_puts("[gps] gga acquired\n");
@@ -362,7 +365,7 @@ int main(void) {
     // start counting 
     DL_RTC_enableClockControl(RTC); // 1st checkbox under syscfg rtc calendar settings
 
-    g_alarm1_time = STARTUP_TIME;
+    set_alarm1(STARTUP_TIME);
     sys_state = SYS_WAIT;
 
     fsk_packet_t *packets[NUM_PACKETS] = {&wspr_base, &wspr_telem};
@@ -425,6 +428,7 @@ int main(void) {
                     debug_puts("[diag] start TX cycle in SYS_WAIT state\n");
                     //TODO: implement power state policy stuff - needs to go back to sleep and set alarm for later if power is too low
                     sys_state = SYS_GET_FIX;
+                    DL_SYSCTL_setPowerPolicySTOP0(); //set power mode to keep PD0 clocks enabled so serial works properly
                     //now we need to wait for GPS to get time and location
                     //maybe GPS UART is usually diabled and we will enable it here - for testing, leave that out until later
                     debug_puts("[diag] enabling GPS\n");
@@ -436,7 +440,6 @@ int main(void) {
                 break;
             }
             case SYS_GET_FIX:{ //get a fix from GPS
-                DL_SYSCTL_setPowerPolicySTOP0(); //set power mode to keep PD0 clocks enabled so serial works properly
                 #ifdef GPS_OVERRIDE_FIX
                     debug_puts("[diag] GPS overridden\n");
                     gps_has_gga = true;
@@ -460,11 +463,11 @@ int main(void) {
                     set_time_from_fix();
                     
                     disable_gps();
+                    g_alarm2_primed = false; 
                     
                     sys_state = SYS_PREP_TX;
                     DL_SYSCTL_setPowerPolicySTANDBY1();
                 }
-                //TODO: fix timeout bug where the system can trigger the timeout unconditionally when it bootsS
                 if (alarm2_triggered()) { //if we haven't gotten a fix in a certain time
                     debug_puts("[diag] GPS timeout\n");
                     sys_state = SYS_WAIT;
@@ -544,7 +547,6 @@ int main(void) {
                     //and wait for next window
                     sys_state = SYS_TX;
                     g_alarm1_time = next_window - 1; //give 1 second for transmitter warm-up
-                    //g_alarm_time = g_unix_time + 5;
                     //obscure bug where system locks up if g_unix_time becomes a time in the past. This likely won't happen in production, but it may be good to get rid of it anyways
                 }
                 break;
@@ -557,7 +559,6 @@ int main(void) {
                 
                 if (tx_state.tx_completed){
                     debug_puts("[diag] transmission completed\n");
-                    //TODO: figure out why TIMG0 doesn't stop
                     //tx state machine automatically stops TIMG0 counting and turns off transmitter+I2C devices
                     sys_state = SYS_WAIT;
                     tx_state.tx_completed=false;
@@ -565,7 +566,14 @@ int main(void) {
                     //set alarm to next window time
                     uint32_t s = 60*TRANSMISSION_INTERVAL_MINUTES;
                     uint32_t r = s - (g_unix_time % s); //seconds until next interval
-                    g_alarm1_time = (g_unix_time + r) - TRANSMISSION_PREPARE_TIME;
+                    //check if r is an even minute and bump if not?
+                    int32_t alarm_dt = r - TRANSMISSION_PREPARE_TIME;
+                    //handle edge case
+                    if (alarm_dt < 0){
+                        alarm_dt += TRANSMISSION_INTERVAL_SECONDS;
+                    }
+                    debug_printf("[time] next alarm in %d seconds", alarm_dt);
+                    set_alarm1(g_unix_time + alarm_dt);
 
                     //set packet structs back to normal
                     for (int i = 0; i < (sizeof(packets)/sizeof(fsk_packet_t*)); i++){

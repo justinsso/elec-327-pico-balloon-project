@@ -13,7 +13,7 @@
 
 extern volatile uint32_t g_unix_time;
 extern volatile uint32_t g_alarm1_time;
-extern volatile bool g_alarm1_triggered;
+extern volatile bool g_alarm1_primed;
 
 typedef struct {
     uint32_t timestamp;
@@ -32,6 +32,7 @@ typedef struct {
     uint16_t packet_idx; //which packet is currently being sent
     uint16_t num_packets;
     bool tx_completed;
+    bool tx_fail;
     uint16_t symbols_sent;
     bool si5351_on;
 } tx_state_t;
@@ -56,7 +57,7 @@ static uint32_t get_unix_time(){
 
 static void set_alarm1(uint32_t alarm_time){
     g_alarm1_time = alarm_time;
-    g_alarm1_triggered = false;
+    g_alarm1_primed = true;
 }
 
 static void enable_tx_tmr(bool enabled){

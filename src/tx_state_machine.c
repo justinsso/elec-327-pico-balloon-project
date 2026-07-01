@@ -73,8 +73,10 @@ void tx_sm_execute(tx_state_t *tx_state, fsk_packet_t **fsk_packets){
             DL_GPIO_clearPins(GPIOA, GPIO_TX_PWR_EN_PIN);
             tx_state->si5351_on = true;
         } else {
+            debug_puts("[diag] initializing TX\n");
             set_tx_tmr(packet->tx_tmr_load);
             //now that TX is warmed up, we need to send the first symbol
+            //TODO fix lockup here where i2c gets stuck
             if (radio_init()<0){
                 debug_puts("[diag] Si5351 init failed\n");
                 //TODO: handle falure
