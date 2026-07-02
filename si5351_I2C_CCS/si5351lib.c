@@ -50,7 +50,7 @@ uint8_t si5351_read_reg(uint8_t reg){
     dat_out = DL_I2C_receiveControllerData(I2C_INST);
     
     return dat_out;
-  }
+}
 
 void si5351_write_sub_reg(uint8_t reg, uint8_t data, uint8_t b, uint8_t a, bool skipread){ 
     uint8_t bitlen = b-a+1;

@@ -48,8 +48,10 @@ static int write_i2c(uint8_t addr, uint8_t *buf, size_t totalLen)
   uint32_t deadline = (g_rtc_tick_ctr + I2C_TIMEOUT_TICKS)&((1<<10)-1); //since ctr rolls over every 1024 ticks, we can do a cheap modulo like this
   int bytesSent = 0;
   /* 1. Wait for the controller to be idle */
-    if (!wait_for_set(DL_I2C_CONTROLLER_STATUS_IDLE, deadline))
+    if (!wait_for_set(DL_I2C_CONTROLLER_STATUS_IDLE, deadline)){
+        DL_I2C_flushControllerTXFIFO(I2C_INST);
         return -1;
+    }
 
     // Fill initial up to 8 bytes (MSPM0 FIFO limit)
     bytesSent = DL_I2C_fillControllerTXFIFO(I2C_INST, buf, totalLen);
@@ -59,20 +61,28 @@ static int write_i2c(uint8_t addr, uint8_t *buf, size_t totalLen)
 
     // Push the remaining byte(s) as the FIFO frees up during transmission
     while (bytesSent < totalLen) {
-        if (!DL_I2C_isControllerTXFIFOFull(I2C_INST)) {
-            bytesSent += DL_I2C_fillControllerTXFIFO(I2C_INST, &buf[bytesSent], totalLen - bytesSent);
-        }
-        // int32_t dt = g_rtc_tick_ctr - deadline;
-        // if ((dt >= 0) && (dt <= 10)) return -1;
+    if (!DL_I2C_isControllerTXFIFOFull(I2C_INST)) {
+        bytesSent += DL_I2C_fillControllerTXFIFO(I2C_INST, &buf[bytesSent], totalLen - bytesSent);
     }
+    int32_t dt = g_rtc_tick_ctr - deadline;
+    if ((dt >= 0) && (dt <= 10)) {
+        // recover the peripheral before bailing
+        DL_I2C_flushControllerTXFIFO(I2C_INST);
+        return -1;
+    }
+}
 
     /* 4. Wait until the bus is no longer busy */
-    if (!wait_for_clear(DL_I2C_CONTROLLER_STATUS_BUSY_BUS, deadline))
+    if (!wait_for_clear(DL_I2C_CONTROLLER_STATUS_BUSY_BUS, deadline)){
+        DL_I2C_flushControllerTXFIFO(I2C_INST);
         return -1;
+    }
 
     /* 5. Wait for idle (STOP has been sent) */
-    if (!wait_for_set(DL_I2C_CONTROLLER_STATUS_IDLE, deadline))
+    if (!wait_for_set(DL_I2C_CONTROLLER_STATUS_IDLE, deadline)){
+        DL_I2C_flushControllerTXFIFO(I2C_INST);
         return -1;
+    }
       
     return 0;
 }
@@ -90,20 +100,27 @@ static int read_i2c(uint8_t addr, uint8_t *buf, size_t len)
     uint32_t deadline = (g_rtc_tick_ctr + I2C_TIMEOUT_TICKS)&((1<<10)-1); //since ctr rolls over every 1024 ticks, we can do a cheap modulo like this
 
     /* 1. Wait for the controller to be idle */
-    if (!wait_for_set(DL_I2C_CONTROLLER_STATUS_IDLE, deadline))
+    if (!wait_for_set(DL_I2C_CONTROLLER_STATUS_IDLE, deadline)){
+        DL_I2C_flushControllerRXFIFO(I2C_INST);
         return -1;
+    }
 
     /* 2. Start an RX transfer */
     DL_I2C_startControllerTransfer(I2C_INST, addr,
                                    DL_I2C_CONTROLLER_DIRECTION_RX, len);
 
     /* 3. Wait until the bus is no longer busy */
-    if (!wait_for_clear(DL_I2C_CONTROLLER_STATUS_BUSY_BUS, deadline))
+    if (!wait_for_clear(DL_I2C_CONTROLLER_STATUS_BUSY_BUS, deadline)){
+        DL_I2C_flushControllerRXFIFO(I2C_INST);
         return -1;
+    }
 
     /* 4. Wait for idle (STOP received / sent) */
-    if (!wait_for_set(DL_I2C_CONTROLLER_STATUS_IDLE, deadline))
+    if (!wait_for_set(DL_I2C_CONTROLLER_STATUS_IDLE, deadline)){
+        DL_I2C_flushControllerRXFIFO(I2C_INST);
         return -1;
+    }
+        
 
     /* 6. Drain the RX FIFO */
     for (size_t i = 0; i < len; i++)

@@ -52,9 +52,6 @@ int main(void) {
 
     // Wait for power stabilization (~100ms at 32MHz)
     delay_cycles(3200000); 
-    
-    DL_GPIO_clearPins(GPIOA, GPIO_TX_PWR_EN_PIN); //turn on TX PWR (Si5351+TXCO)
-    DL_GPIO_setPins(GPIOA, GPIO_SENS_VDD_PIN); //power on BME280 to not pull down I2C lines
 
     // 1. Generate WSPR Symbols 
     // "N0CALL" is a standard test callsign WSJT-X recognizes. 10dBm is arbitrary.
@@ -79,7 +76,6 @@ int main(void) {
                              &freq_settings[i].d);
     }
 
-    radio_init();
     sys_state = SYS_WAIT; // Initialization complete, enter wait state
 
     while (1) {
@@ -89,6 +85,11 @@ int main(void) {
                 // Crude debounce, just wait then check again (10 ms)
                 delay_cycles(320000); 
                 while((DL_GPIO_readPins(GPIOA, DL_GPIO_PIN_6) & DL_GPIO_PIN_6) == 0);
+
+                DL_GPIO_clearPins(GPIOA, GPIO_TX_PWR_EN_PIN); //turn on TX PWR (Si5351+TXCO)
+                DL_GPIO_setPins(GPIOA, GPIO_SENS_VDD_PIN); //power on BME280 to not pull down I2C lines
+
+                radio_init();
                 
                 // Transition to Transmit State
                 sys_state = SYS_TX;
@@ -105,7 +106,7 @@ int main(void) {
                 DL_TimerG_startCounter(TIMER_G0_INST);
 
                 start_output();
-                GPIOA->DOUTSET31_0=1<<9; 
+                GPIOA->DOUTSET31_0=1<<9;
             }
         } 
         else if (sys_state == SYS_TX) {

@@ -89,6 +89,7 @@ void tx_sm_execute(tx_state_t *tx_state, fsk_packet_t **fsk_packets){
             uint8_t sym_idx = packet->packet[tx_state->symbols_sent];
             pll_setting_t *setting = &packet->freq_settings[sym_idx];
             radio_change_freq(setting->a, setting->b, setting->c, setting->d);
+            debug_puts("[diag] change frequency issued\n");
             radio_start_output();
             tx_state->symbols_sent++;
             debug_puts("[diag] First symbol sent\n");
