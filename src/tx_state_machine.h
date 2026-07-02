@@ -69,7 +69,10 @@ static void enable_tx_tmr(bool enabled){
 }
 
 static void set_tx_tmr(uint16_t load_value){
+    enable_tx_tmr(false);
     DL_TimerG_setLoadValue(TX_TIM_INST, load_value);
+    TX_TIM_INST->COUNTERREGS.CTR = load_value;
+    enable_tx_tmr(true);
 }
 
 void tx_encode_wspr_base(uint8_t *packet_out, sensor_data_t *sensors);

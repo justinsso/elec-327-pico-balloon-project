@@ -46,7 +46,7 @@
 #define DEFAULT_POWER_MONITOR_INTERVAL 1 
 
 /* GPS macros */
-//#define GPS_OVERRIDE_FIX //overrides finding GPS fix process for debug
+#define GPS_OVERRIDE_FIX //overrides finding GPS fix process for debug
 #define GPS_TIMEOUT 60
 //power thresholds
 

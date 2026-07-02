@@ -66,7 +66,7 @@ void tx_sm_execute(tx_state_t *tx_state, fsk_packet_t **fsk_packets){
         if (!tx_state->si5351_on){ //if just turning si5351 on
             debug_puts("[diag] warming TX up...");
             //turn on and load timer
-            set_tx_tmr(packet->tick_delay + 32768); //TODO: make this a constant
+            set_tx_tmr(packet->tick_delay + 32768); //add extra second
             enable_tx_tmr(true);
             //turn on transmitter power
             DL_GPIO_setPins(GPIOA, GPIO_SENS_VDD_PIN);
@@ -75,11 +75,15 @@ void tx_sm_execute(tx_state_t *tx_state, fsk_packet_t **fsk_packets){
         } else {
             debug_puts("[diag] initializing TX\n");
             set_tx_tmr(packet->tx_tmr_load);
+            enable_tx_tmr(true); //
             //now that TX is warmed up, we need to send the first symbol
-            //TODO fix lockup here where i2c gets stuck
+            //TODO fix bug where transmitter doesn't turn on fully
             if (radio_init()<0){
                 debug_puts("[diag] Si5351 init failed\n");
                 //TODO: handle falure
+                //probably retry once and then go into failed mode
+            } else {
+                debug_puts("[diag] Si5351 init successful\n");
             }
             //send first symbol
             uint8_t sym_idx = packet->packet[tx_state->symbols_sent];

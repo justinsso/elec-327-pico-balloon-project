@@ -3,7 +3,7 @@
 
 #include "ti_msp_dl_config.h"
 /* ── Timeout config ──────────────────────────────────────────────── */
-#define I2C_TIMEOUT_TICKS   50   /* adjust to your worst-case clock-stretch budget */
+#define I2C_TIMEOUT_TICKS   200   /* adjust to your worst-case clock-stretch budget */
 
 /* Provide a 1 ms tick counter via SysTick / Timer interrupt, e.g.:
  *   volatile uint32_t g_ms_ticks = 0;
@@ -62,6 +62,8 @@ static int write_i2c(uint8_t addr, uint8_t *buf, size_t totalLen)
         if (!DL_I2C_isControllerTXFIFOFull(I2C_INST)) {
             bytesSent += DL_I2C_fillControllerTXFIFO(I2C_INST, &buf[bytesSent], totalLen - bytesSent);
         }
+        // int32_t dt = g_rtc_tick_ctr - deadline;
+        // if ((dt >= 0) && (dt <= 10)) return -1;
     }
 
     /* 4. Wait until the bus is no longer busy */
