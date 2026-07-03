@@ -36,7 +36,7 @@ uint8_t ucCal[36];
 	read_i2c(ADDR, ucTemp, 1);
 	if (rc < 0 || ucTemp[0] != 0x60)
 	{
-		printf("Error, ID doesn't match 0x60; wrong device: %#x \r\n", ucTemp[0]);
+		//printf("Error, ID doesn't match 0x60; wrong device: %#x \r\n", ucTemp[0]);
 		return -1;
 	}
 	// Read 24 bytes of calibration data
@@ -45,7 +45,7 @@ uint8_t ucCal[36];
 	read_i2c(ADDR, ucCal, 24);
 	if (rc < 0)
 	{
-		printf("calibration data not read correctly\n");
+		//printf("calibration data not read correctly\n");
 		return -1;
 	}
 	ucTemp[0] = 0xa1; // get humidity calibration byte
@@ -122,7 +122,7 @@ uint8_t ucCal[36];
 int bme280ReadValues(int *T, int *P, int *H)
 {
 uint8_t ucTemp[16];
-int i,rc;
+int rc;
 int t, p, h; // raw sensor values
 int var1,var2,t_fine;
 int64_t P_64;

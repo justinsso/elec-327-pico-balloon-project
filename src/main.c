@@ -29,7 +29,17 @@
 #include "bme280.h"
 
 /* ---------------- To-do list ---------------------------------- */
-//get boost converter working - this is not part of the MVP, but may eventually re-working some sleep things since when boosting, we need a high clock speed to generate the PWM frequency
+//Add PCAS initialization to GPS module: https://github.com/micked99/ICT-Wspr-complete-setup/blob/main/ICT_WSPR/ICT_WSPR.ino
+//Test high altitude capabilities - test to 150,000m https://github.com/okiedocus/gui_sdr_gps_sim
+//do GPS reset while still allowing warm start: https://github.com/dmalnati/picoinf_versioned/blob/main/src/GPS/GPS.h#L2274 https://docs.datagnss.com/rtk-board/files/T-5-1908-001-GNSS_Protocol_Specification-V2.3.pdf
+//Only enable serial when necessary
+//Add RTC interrupt period adjustment for lower power
+//Add power monitoring and management
+//Add WWDT reset to save system in case of unexpected crash
+//get boost converter working - this is not part of the MVP
+//debug telemetry encode
+//possibly add frequency randomization
+//maybe add JS8 capability
 
 /* ---------------- Configuration ---------------------------------- */
 
@@ -171,7 +181,7 @@ led_state_t led_state = {.counter = 0, .mode=LED_BLINK_FAST, .position=0, .off_t
 
 gps_fix_t filler_gps_fix = {
     .latitude_deg = 35.804448,
-    .longitude_deg = -78.717362,
+    .longitude_deg = -78.717362, 
     .altitude_m = 0,
     .speed_knots = 0,
     .valid = true,
@@ -504,7 +514,7 @@ int main(void) {
                 if (tx_window_early) {
                     debug_puts("[diag] Transmit window soon!\n");
                     sys_state=SYS_PREP_SENS;
-                    g_alarm1_time = g_unix_time + 1; //wait for sensors to wake up
+                    set_alarm1(g_unix_time + 1);
 
                     //turn on power to I2C devices to read sensors
                     enable_i2c_subsystem();
@@ -512,7 +522,7 @@ int main(void) {
                     debug_puts("[diag] next transmit window too late...\n");
                     debug_puts("[diag] going back to sleep...\n");
                     sys_state=SYS_WAIT;
-                    g_alarm1_time = next_window - TRANSMISSION_PREPARE_TIME;
+                    set_alarm1(next_window - TRANSMISSION_PREPARE_TIME);
                 }
                 break;
             }
