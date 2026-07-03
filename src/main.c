@@ -13,6 +13,9 @@
 //MSPM0
 #include "ti_msp_dl_config.h"
 
+//Other
+#include "i2cutil.h"
+
 //GPS
 #include "gps_uart.h"
 #include "gps_parse.h"
@@ -26,9 +29,6 @@
 #include "bme280.h"
 
 /* ---------------- To-do list ---------------------------------- */
-//get I2C interrupts working
-//get RTC working
-//get rest of state machine working
 //get boost converter working - this is not part of the MVP, but may eventually re-working some sleep things since when boosting, we need a high clock speed to generate the PWM frequency
 
 /* ---------------- Configuration ---------------------------------- */
@@ -152,6 +152,7 @@ typedef enum {
     SYS_INIT, //initializing
     SYS_WAIT, //waiting for next transmit alarm
     SYS_GET_FIX, //waiting for GPS fix
+    SYS_PREP_SENS,
     SYS_READ_SENS,
     SYS_PREP_TX, //waiting until (now-synched time reaches a valid transmit window)
     SYS_TX,
@@ -256,7 +257,7 @@ void print_bme(){
     debug_printf("Humidity: %d \r\n", BME280_humidity);
 }
 
-//TODO: possibly average GPS reading fro multiple constellations (though this requires backend changes)
+//TODO: possibly average GPS reading from multiple constellations (though this requires backend changes)
 void decode_gps_line(void){
     char line[GPS_UART_LINE_MAX];
     size_t n = gps_uart_take_line(line, sizeof(line));
@@ -362,8 +363,7 @@ int main(void) {
     NVIC_ClearPendingIRQ(RTC_INT_IRQn);
     NVIC_EnableIRQ(RTC_INT_IRQn);
     
-    // start counting 
-    DL_RTC_enableClockControl(RTC); // 1st checkbox under syscfg rtc calendar settings
+    DL_RTC_enableClockControl(RTC);
 
     set_alarm1(STARTUP_TIME);
     sys_state = SYS_WAIT;
@@ -376,6 +376,7 @@ int main(void) {
     }
     uint32_t next_window = 0; //kind of spaghetti, but needed to expand the scope of one variable
     uint32_t gps_timeout_start = 0;
+    bool filler_written = false; //used to fix an issue that occurs when the unix time is sent back to the past when the fix data is overwritten
     bool gps_reset_complete = false;
     while (1){
         /* Interrupt wakeups */
@@ -411,14 +412,15 @@ int main(void) {
         /*Power monitoring timer*/
         if ((g_unix_time >= g_pwr_alarm_time_slow) && !g_boost_mode){
             g_pwr_alarm_time_slow = g_unix_time + g_pwr_alarm_interval;
-            adc_start_mon();
-            //debug_printf("[diag] GPS bytes recvd: %d\r\n", g_gps_bytes_seen);
+            adc_start_mon(); //slow passive power monitor
             DL_GPIO_togglePins(GPIOA, GPIO_DEBUG_LED_PIN);
+            #ifdef PRINT_DEBUG
             if (g_alarm1_time > g_unix_time){
                 debug_printf("%d seconds until next alarm\r\n", g_alarm1_time-g_unix_time);
             }
+            #endif
         }
-        if (g_boost_mode) { //trigger ADC read every tick
+        if (g_boost_mode) { //trigger ADC read every tick if in boost mode
             adc_start_mon();
         }
         
@@ -460,7 +462,14 @@ int main(void) {
                     gps_has_rmc = false;
                     debug_puts("[diag] GPS fix acquired\n");
                     //set current time using recieved UTC time
+                    #ifdef GPS_OVERRIDE_FIX
+                    if (!filler_written){
+                        set_time_from_fix();
+                        filler_written = true;
+                    }
+                    #else
                     set_time_from_fix();
+                    #endif
                     
                     disable_gps();
                     g_alarm2_primed = false; 
@@ -494,12 +503,11 @@ int main(void) {
 
                 if (tx_window_early) {
                     debug_puts("[diag] Transmit window soon!\n");
-                    sys_state=SYS_READ_SENS;
-                    g_alarm1_time = g_unix_time + 1; //wait for sensor to wake up?
+                    sys_state=SYS_PREP_SENS;
+                    g_alarm1_time = g_unix_time + 1; //wait for sensors to wake up
 
                     //turn on power to I2C devices to read sensors
-                    DL_GPIO_setPins(GPIOA, GPIO_SENS_VDD_PIN);
-                    DL_GPIO_clearPins(GPIOA, GPIO_TX_PWR_EN_PIN);
+                    enable_i2c_subsystem();
                 } else {
                     debug_puts("[diag] next transmit window too late...\n");
                     debug_puts("[diag] going back to sleep...\n");
@@ -508,8 +516,22 @@ int main(void) {
                 }
                 break;
             }
+            case SYS_PREP_SENS: {
+                if (alarm1_triggered()){
+                    int ret = 0;
+                    ret = bme280Init();
+                    if (ret == 0) {
+                        debug_puts("BME280 read successful!\n");
+                    } else {
+                        debug_puts("BME280 read failed :(\n");
+                    }
+                    sys_state = SYS_READ_SENS;
+                    set_alarm1(g_unix_time+1); 
+                }
+                break;
+            }
             case SYS_READ_SENS: { //reading sensors
-                if (g_unix_time >= g_alarm1_time){
+                if (alarm1_triggered()){
                     debug_puts("[diag] reading sensors\n");
                     //load values into struct
                     sensors.timestamp = g_unix_time;
@@ -519,21 +541,14 @@ int main(void) {
                     sensors.vmcu_mv = g_vmcu_mv;
                     //read from BME280
                     //TODO: add error checking for sensors
-                    int ret = 0;
-                    ret = bme280Init();
+                    
                     bme280ReadValues(&sensors.temperature, &sensors.pressure, &sensors.humidity);
 
-                    if (ret == 0) {
-                        debug_puts("BME280 read successful!\n");
-                        printf("temperature: %d\r\n", sensors.temperature);
-                        printf("pressure: %d\r\n", sensors.pressure);
-                        printf("humidity: %d\r\n", sensors.humidity);
-                    } else {
-                        debug_puts("BME280 read failed :(\n");
-                    }
+                    printf("temperature: %d degrees C\r\n", sensors.temperature/100);
+                    printf("pressure: %d kPa\r\n", sensors.pressure/1000);
+                    printf("humidity: %d percent \r\n", sensors.humidity/1000);
                     //turn off sensors
-                    DL_GPIO_clearPins(GPIOA, GPIO_SENS_VDD_PIN);
-                    DL_GPIO_setPins(GPIOA, GPIO_TX_PWR_EN_PIN);
+                    disable_i2c_subsystem();
                     //do power policy for packets?
                     //should this be priority-based or something else?
                     
@@ -546,14 +561,14 @@ int main(void) {
                     }
                     //and wait for next window
                     sys_state = SYS_TX;
-                    g_alarm1_time = next_window - 1; //give 1 second for transmitter warm-up
+                    set_alarm1(next_window - 1); //give 1 second for transmitter warm-up
                     //obscure bug where system locks up if g_unix_time becomes a time in the past. This likely won't happen in production, but it may be good to get rid of it anyways
                 }
                 break;
             }
             case SYS_TX: {
-                if ((g_unix_time >= g_alarm1_time && !tx_state.si5351_on && !tx_state.tx_completed)){ //if we've hit the transmission alarm time
-                    debug_puts("[diag] start sendng packet...now!\n");
+                if ((alarm1_triggered() && !tx_state.si5351_on && !tx_state.tx_completed)){ //if we've hit the transmission alarm time
+                    debug_puts("[diag] start sending packet...now!\n");
                     tx_sm_execute(&tx_state, packets);
                 }
                 

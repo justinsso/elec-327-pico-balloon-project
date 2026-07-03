@@ -18,13 +18,13 @@
 int si5351_write_reg(uint8_t reg, uint8_t data){
     uint8_t dat_out[2] = {reg, data};
 
-    return write_i2c(ADDR, dat_out, 2);
+    return write_i2c(ADDR, dat_out, 2, false);
 }
 
 uint8_t si5351_read_reg(uint8_t reg){
     uint8_t dat_out = 0;
  
-    write_i2c(ADDR, &reg, 1);
+    write_i2c(ADDR, &reg, 1, true);
 
     read_i2c(ADDR, &dat_out, 1);
     
@@ -166,7 +166,7 @@ int si5351_set_pll(enum PLL_SELECT pll, uint32_t a, uint32_t b, uint32_t c){
     temp = (uint8_t)(P2  & 0xFF);
     databuf[i++] = temp;
 
-    return write_i2c(ADDR, databuf, 9);
+    return write_i2c(ADDR, databuf, 9, false);
 }
 
 int si5351_set_div(uint8_t msynth_num, uint32_t a, uint32_t b, uint32_t c){ 
@@ -212,7 +212,7 @@ int si5351_set_div(uint8_t msynth_num, uint32_t a, uint32_t b, uint32_t c){
     temp = (uint8_t)(P2  & 0xFF);
     databuf[i++] = temp;
         
-    return write_i2c(ADDR, databuf, 9);
+    return write_i2c(ADDR, databuf, 9, false);
 }
 
 void si5351_set_r_div(uint8_t msynth_num, enum R_DIV div){
@@ -388,8 +388,10 @@ double si5351_calc_settings(double freq, uint32_t *a, uint32_t *b, uint32_t *c, 
 // Radio Application Functions (WSPR/JS8)
 // -----------------------------------------------------------------------------
 
-//TODO: add retries here?
+
+uint32_t prev_d = 0;
 int radio_init() {
+  prev_d = 0;
   int a = 0;
     a += si5351_init();
     //random issue: setting outputs to false from the start results in no signal, but this works fine now
@@ -409,7 +411,6 @@ int radio_stop_output(void) {
 
 int radio_change_freq(uint32_t new_a, uint32_t new_b, uint32_t new_c, uint32_t new_d) {
   int a = 0;
-    static uint32_t prev_d = 0;
     if (new_d != prev_d) {
       prev_d = new_d;
       a += si5351_set_div(TX_OUTPUT_PIN_1, new_d, 0, 1);

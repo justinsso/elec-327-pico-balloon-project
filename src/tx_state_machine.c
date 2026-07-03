@@ -1,4 +1,5 @@
 #include "tx_state_machine.h"
+#include "i2cutil.h"
 // typedef struct {
 //     uint16_t fsk_n; //number of unique symbols
 //     float fsk_dev;
@@ -69,8 +70,7 @@ void tx_sm_execute(tx_state_t *tx_state, fsk_packet_t **fsk_packets){
             set_tx_tmr(packet->tick_delay + 32768); //add extra second
             enable_tx_tmr(true);
             //turn on transmitter power
-            DL_GPIO_setPins(GPIOA, GPIO_SENS_VDD_PIN);
-            DL_GPIO_clearPins(GPIOA, GPIO_TX_PWR_EN_PIN);
+            enable_i2c_subsystem();
             tx_state->si5351_on = true;
         } else {
             debug_puts("[diag] initializing TX\n");
@@ -86,19 +86,21 @@ void tx_sm_execute(tx_state_t *tx_state, fsk_packet_t **fsk_packets){
                 debug_puts("[diag] Si5351 init successful\n");
             }
             //send first symbol
+            //this code is repeated twice in this function, could move elsewhere
             uint8_t sym_idx = packet->packet[tx_state->symbols_sent];
             pll_setting_t *setting = &packet->freq_settings[sym_idx];
             radio_change_freq(setting->a, setting->b, setting->c, setting->d);
             debug_puts("[diag] change frequency issued\n");
             radio_start_output();
             tx_state->symbols_sent++;
-            debug_puts("[diag] First symbol sent\n");
+            debug_printf("[diag] Symbol %d sent with index %d/%d\r\n", sym_idx, tx_state->symbols_sent, packet->packet_n);
+            // double fout_real = (24000000*(setting->a+(double)setting->b/(setting->c))/(double)setting->d);
+            // debug_printf("[diag] Output frequency: %f\r\n", fout_real);
         }
     } else if (tx_state->symbols_sent == packet->packet_n){
         //turn off transmitter
         radio_stop_output();
-        DL_GPIO_clearPins(GPIOA, GPIO_SENS_VDD_PIN);
-        DL_GPIO_setPins(GPIOA, GPIO_TX_PWR_EN_PIN);
+        disable_i2c_subsystem();
         tx_state->si5351_on = false;
         tx_state->symbols_sent = 0;
         //stop timer
@@ -136,6 +138,8 @@ void tx_sm_execute(tx_state_t *tx_state, fsk_packet_t **fsk_packets){
         pll_setting_t *setting = &packet->freq_settings[sym_idx];
         radio_change_freq(setting->a, setting->b, setting->c, setting->d);
         tx_state->symbols_sent++;
-        debug_printf("[diag] symbol idx: %d/%d sent\r\n", tx_state->symbols_sent, packet->packet_n);
+        debug_printf("[diag] Symbol %d sent with index %d/%d\r\n", sym_idx, tx_state->symbols_sent, packet->packet_n);
+        // double fout_real = (24000000*(setting->a+(double)setting->b/(setting->c))/(double)setting->d);
+        // debug_printf("[diag] Output frequency: %f\r\n", fout_real);
     }
 }

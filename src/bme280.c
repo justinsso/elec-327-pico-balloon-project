@@ -27,39 +27,34 @@ static int calH1, calH2, calH3, calH4, calH5, calH6;
 
 int bme280Init()
 {
-int i, rc;
+int rc;
 uint8_t ucTemp[32];
 uint8_t ucCal[36];
 
 	ucTemp[0] = 0xd0; // get ID
-	rc = write_i2c(ADDR, ucTemp, 1);
-	i = read_i2c(ADDR, ucTemp, 1);
-	if (rc < 0 || i != 1 || ucTemp[0] != 0x60)
+	rc = write_i2c(ADDR, ucTemp, 1, true);
+	read_i2c(ADDR, ucTemp, 1);
+	if (rc < 0 || ucTemp[0] != 0x60)
 	{
-		//Error, ID doesn't match 0x60; wrong device
+		printf("Error, ID doesn't match 0x60; wrong device: %#x \r\n", ucTemp[0]);
 		return -1;
 	}
 	// Read 24 bytes of calibration data
-	ucTemp[0] = 0x88; // starting 4from register 0x88
-
-    //currently only supports 8 bit reads and writes due to FIFO length, so we'll split the read
-	rc = write_i2c(ADDR, ucTemp, 1);
-    i=0;
-	i += read_i2c(ADDR, &ucCal[0], 8);
-    i += read_i2c(ADDR, &ucCal[8], 8);
-    i += read_i2c(ADDR, &ucCal[16], 8);
-	if (rc < 0 || i != 24)
+	ucTemp[0] = 0x88; // starting from register 0x88
+	rc = write_i2c(ADDR, ucTemp, 1, true);
+	read_i2c(ADDR, ucCal, 24);
+	if (rc < 0)
 	{
-		//calibration data not read correctly
+		printf("calibration data not read correctly\n");
 		return -1;
 	}
 	ucTemp[0] = 0xa1; // get humidity calibration byte
-	rc = write_i2c(ADDR, ucTemp, 1);
-	i = read_i2c(ADDR, &ucCal[24], 1);
+	rc = write_i2c(ADDR, ucTemp, 1, true);
+	read_i2c(ADDR, &ucCal[24], 1);
 	ucTemp[0] = 0xe1; // get 7 more humidity calibration bytes
-	rc = write_i2c(ADDR, ucTemp, 1);
-	i = read_i2c(ADDR, &ucCal[25], 7);
-	if (rc < 0 || i < 0) // something went wrong
+	rc = write_i2c(ADDR, ucTemp, 1, true);
+	read_i2c(ADDR, &ucCal[25], 7);
+	if (rc < 0) // something went wrong
 	{}
 	// Prepare temperature calibration data
 	calT1 = ucCal[0] + (ucCal[1] << 8);
@@ -101,15 +96,15 @@ uint8_t ucCal[36];
 
 	ucTemp[0] = 0xf2; // control humidity register
 	ucTemp[1] = 0x01; // humidity over sampling rate = 1
-	rc = write_i2c(ADDR, ucTemp, 2);
+	rc = write_i2c(ADDR, ucTemp, 2, true);
 
 	ucTemp[0] = 0xf4; // control measurement register
-	ucTemp[1] = 0x27; // normal mode, temp and pressure over sampling rate=1
-	rc = write_i2c(ADDR, ucTemp, 2);
+	ucTemp[1] = 0x25; // forced mode, temp and pressure over sampling rate=1
+	rc = write_i2c(ADDR, ucTemp, 2, true);
 
 	ucTemp[0] = 0xf5; // CONFIG
 	ucTemp[1] = 0xa0; // set stand by time to 1 second
-	rc = write_i2c(ADDR, ucTemp, 2);
+	rc = write_i2c(ADDR, ucTemp, 2, true);
 	if (rc < 0) {} // suppress warning
 
 	return 0;
@@ -134,9 +129,9 @@ int64_t P_64;
 int64_t var1_64, var2_64;
 
 	ucTemp[0] = 0xf7; // start of data registers we want
-	rc = write_i2c(ADDR, ucTemp, 1); // write address of register to read
-	i = read_i2c(ADDR, ucTemp, 8);
-	if (rc < 0 || i != 8)
+	rc = write_i2c(ADDR, ucTemp, 1, true); // write address of register to read
+	read_i2c(ADDR, ucTemp, 8);
+	if (rc < 0)
 	{
 		return -1; // something went wrong
 	}
