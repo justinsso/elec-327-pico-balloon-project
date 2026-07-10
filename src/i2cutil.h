@@ -141,8 +141,6 @@ I2CCODE unsigned char I2CFNCOLLAPSE(I2CPREFIX, SendByte)(unsigned char data)
         data <<= 1;
         DELAY2
         DSCL_IHIGH;
-        uint32_t timeout = 512;
-        while (!READ_DSCL && timeout--) { /* wait for slave to release clock */ }
         DELAY2
         DSCL_OUTPUT
     }
@@ -152,8 +150,6 @@ I2CCODE unsigned char I2CFNCOLLAPSE(I2CPREFIX, SendByte)(unsigned char data)
     DSDA_INPUT
     DELAY1
     DSCL_IHIGH
-    uint32_t timeout = 512;
-    while (!READ_DSCL && timeout--) { /* wait for slave to release clock */ }
     DELAY1
     i = READ_DSDA;
     DELAY1
@@ -175,8 +171,6 @@ I2CCODE unsigned char I2CFNCOLLAPSE(I2CPREFIX, GetByte)(uint8_t send_nak)
     {
         DELAY1
         DSCL_IHIGH
-        uint32_t timeout = 512;
-        while (!READ_DSCL && timeout--) { /* wait for slave to release clock */ }
         DELAY2
         ret <<= 1;
         if (READ_DSDA)
@@ -195,8 +189,6 @@ I2CCODE unsigned char I2CFNCOLLAPSE(I2CPREFIX, GetByte)(uint8_t send_nak)
 
     DELAY1
     DSCL_IHIGH
-    uint32_t timeout = 512;
-    while (!READ_DSCL && timeout--) { /* wait for slave to release clock */ }
     DELAY1
     DSCL_OUTPUT
     DELAY1
