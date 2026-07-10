@@ -7,15 +7,24 @@
 #include "debug.h"
 #include "ti_msp_dl_config.h"
 #include "wspr.h"
+#include "power_state_machine.h"
 #include <time.h>
 #include <stdint.h>
 #include <stdbool.h>
 
+#define LFCLK_HZ 32768
+
 extern volatile uint32_t g_unix_time;
 extern volatile uint32_t g_alarm1_time;
 extern volatile bool g_alarm1_primed;
+extern volatile uint32_t g_alarm2_time;
+extern volatile bool g_alarm2_primed;
 
-typedef struct {
+// forward declaration instead of #include "power.h"
+struct pwr_state_s;
+typedef struct pwr_state_s pwr_state_t;
+
+typedef struct sensor_data_s{
     uint32_t timestamp;
     gps_fix_t *gps_fix;
     uint16_t solar_mv;
@@ -28,22 +37,24 @@ typedef struct {
     int uv_index;
 } sensor_data_t;
 
-typedef struct {
+typedef struct tx_state_s{
     uint16_t packet_idx; //which packet is currently being sent
     uint16_t num_packets;
     bool tx_completed;
     bool tx_fail;
     uint16_t symbols_sent;
     bool si5351_on;
+    uint32_t start_time;
 } tx_state_t;
 
-typedef struct {
+typedef struct fsk_packet_s{
     uint16_t fsk_n; //number of unique symbols
     float fsk_dev;
     pll_setting_t *freq_settings; //pointer to first element of array of PLL settings corresponding to the fsk deviation frequencies
     uint16_t tx_tmr_load;
     uint16_t tick_delay; //number of 32.768kHz cycles to wait in addition to one second after turning on si5351
     uint16_t frame_interval_sec; 
+    uint16_t tx_time_sec;
     uint32_t base_freq; //starting frequency
     uint16_t packet_n; //number of symbols in a transmission
     uint8_t *packet; //stores symbols to send
@@ -58,6 +69,29 @@ static uint32_t get_unix_time(){
 static void set_alarm1(uint32_t alarm_time){
     g_alarm1_time = alarm_time;
     g_alarm1_primed = true;
+}
+
+static void set_alarm2(uint32_t alarm_time){
+    g_alarm2_time = alarm_time;
+    g_alarm2_primed = true;
+}
+
+static bool alarm1_triggered(){
+    if ((g_unix_time >= g_alarm1_time) && g_alarm1_primed){
+        g_alarm1_primed = false;
+        return true;
+    } else {
+        return false;
+    }
+}
+
+static bool alarm2_triggered(){
+    if ((g_unix_time >= g_alarm2_time) && g_alarm2_primed){
+        g_alarm2_primed = false;
+        return true;
+    } else {
+        return false;
+    }
 }
 
 static void enable_tx_tmr(bool enabled){
@@ -87,7 +121,9 @@ void init_fsk_packet(fsk_packet_t *fsk_packet);
 
 void reset_fsk_packet(fsk_packet_t *fsk_packet);
 
-void tx_sm_execute(tx_state_t *tx_state, fsk_packet_t **fsk_packets);
+void reset_tx_state(tx_state_t *tx_state);
+
+void tx_sm_execute(tx_state_t *tx_state, fsk_packet_t **fsk_packets, sensor_data_t *sensors, pwr_state_t *pwr_state);
 
 
 

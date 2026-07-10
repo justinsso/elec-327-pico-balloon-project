@@ -1,5 +1,5 @@
 #define PRINT_DEBUG //comment out to disable debug messages (debug messages cost some time and power)
-//#define BLINK_DEBUG //whether to use debug led blinks to communicate state
+#define BLINK_DEBUG //whether to use debug led blinks to communicate state
 
 //debug
 #include "printf.h"
@@ -15,6 +15,7 @@
 
 //Other
 #include "i2cutil.h"
+#include "power_state_machine.h"
 
 //GPS
 #include "gps_uart.h"
@@ -29,31 +30,37 @@
 #include "bme280.h"
 
 /* ---------------- To-do list ---------------------------------- */
+
 //Add PCAS initialization to GPS module: https://github.com/micked99/ICT-Wspr-complete-setup/blob/main/ICT_WSPR/ICT_WSPR.ino
-//Test high altitude capabilities - test to 150,000m https://github.com/okiedocus/gui_sdr_gps_sim
 //do GPS reset while still allowing warm start: https://github.com/dmalnati/picoinf_versioned/blob/main/src/GPS/GPS.h#L2274 https://docs.datagnss.com/rtk-board/files/T-5-1908-001-GNSS_Protocol_Specification-V2.3.pdf
-//Only enable serial when necessary
+
+//Test high altitude capabilities - test to 150,000m https://github.com/okiedocus/gui_sdr_gps_sim
 //Add RTC interrupt period adjustment for lower power
-//Add power monitoring and management
-//Add WWDT reset to save system in case of unexpected crash
 //get boost converter working - this is not part of the MVP
 //debug telemetry encode
 //possibly add frequency randomization
 //maybe add JS8 capability
 
+//possible revised structure that would allow for differently spaced transmit packet groups
+//every second, if there is no transmission or preparation in progress, check if the current time is TOTAL_PREP_TIME away from a valid transmission window
+//if so, turn on the preparation flag and start reading sensors
+//check if the elapsed time since the last GPS measurement has expired, and if so, take GPS reading again
+//if GPS times out, go back to wait state
+//if it hasn't, read sensors
+//wait for transmission window
+//start transmitting when window reached
+
+//maybe it would be worth it to create an alarm system that creates named (using enums) alarms to avoid confusion
+//however, this requires extra complexity
+
 /* ---------------- Configuration ---------------------------------- */
 
-#define TRANSMISSION_INTERVAL_MINUTES 2 //an integer multiple of this MUST be 60
-#define TRANSMISSION_INTERVAL_SECONDS (TRANSMISSION_INTERVAL_MINUTES*60) //in seconds 
 #define TRANSMISSION_WINDOW_EARLY_THRESHOLD (3*60) //might need a better name
 #define TRANSMISSION_PREPARE_TIME 30
 
-// #define WSPR_TMR_RELOAD 22356 //0.68266 second reload time for WSPR transmission timer
-// #define JS8_TMR_RELOAD 
-
 /* State machine parameters*/
 #define STARTUP_TIME 1 //time from initial power to first GPS aqcuisition (in seconds)
-#define DEFAULT_POWER_MONITOR_INTERVAL 1 
+#define NORMAL_MON_INTERVAL 1
 
 /* GPS macros */
 #define GPS_OVERRIDE_FIX //overrides finding GPS fix process for debug
@@ -73,7 +80,8 @@
 #define K_SOL ((1024*VREF_VOLTAGE_MV*DIV_RATIO_SOL)/ADC_MAX_VAL)
 #define K_CAP ((1024*VREF_VOLTAGE_MV*DIV_RATIO_CAP)/ADC_MAX_VAL)
 #define K_VMCU ((1024*VREF_VOLTAGE_MV*DIV_RATIO_VMCU)/ADC_MAX_VAL)
-//22356
+
+
 /* packet definitions */
 pll_setting_t wspr_base_set[4];
 uint8_t wspr_base_packet[WSPR_SYMBOL_COUNT];
@@ -81,6 +89,7 @@ fsk_packet_t wspr_base = {
     .fsk_dev = 1.4648,
     .fsk_n = 4,
     .frame_interval_sec = 120,
+    .tx_time_sec = 111,
     .base_freq = 14095600,
     .freq_settings = wspr_base_set,
     .packet = wspr_base_packet,
@@ -97,6 +106,7 @@ fsk_packet_t wspr_telem = {
     .fsk_dev = 1.4648,
     .fsk_n = 4,
     .frame_interval_sec = 120,
+    .tx_time_sec = 111,
     .base_freq = 14095600,
     .freq_settings = wspr_telem_set,
     .packet = wspr_telem_packet,
@@ -168,16 +178,22 @@ typedef enum {
     SYS_TX,
 } sys_state_t;
 
-typedef enum {
-    PWR_HIGH,
-    PWR_MED,
-    PWR_LOW
-} pwr_state_t;
-
 tx_state_t tx_state = {.packet_idx = 0, .tx_completed = false, .tx_fail = false, .num_packets = NUM_PACKETS, .symbols_sent = 0, .si5351_on = false};
-pwr_state_t pwr_state = PWR_MED;
 sys_state_t sys_state = SYS_INIT;
 led_state_t led_state = {.counter = 0, .mode=LED_BLINK_FAST, .position=0, .off_time=0, .on_time=0};
+
+pwr_state_t pwr_state = {
+    .mas_remaining = 0,
+    .charging = false,
+    .pwr_profile = &power_profiles[PWR_NORMAL],
+    .pwr_profile_override = false,
+};
+
+power_profile_t power_profiles[] = {
+    {PWR_CRITICAL, RTC_1HZ, 60, SLEEP_STANDBY, false, 3600},
+    {PWR_SAVE, RTC_1HZ, 10, SLEEP_STANDBY, true, 3600},
+    {PWR_NORMAL, RTC_1024HZ, NORMAL_MON_INTERVAL, SLEEP_STANDBY, true, 120}
+};
 
 gps_fix_t filler_gps_fix = {
     .latitude_deg = 35.804448,
@@ -218,36 +234,13 @@ volatile uint32_t g_alarm1_time = 0; //unix time in the future at which to trigg
 volatile uint32_t g_alarm2_time = 0;
 volatile bool g_alarm1_primed = false;
 volatile bool g_alarm2_primed = false;
-static volatile uint32_t g_pwr_alarm_time_slow = 0; //time at which to trigger ADC (ADC interrupt does processing tasks)
-static volatile uint32_t g_pwr_alarm_interval = DEFAULT_POWER_MONITOR_INTERVAL;
-uint32_t gps_timeout_time = 0;
+volatile uint32_t g_pwr_alarm = 0; //time at which to trigger ADC
+volatile uint32_t g_watchdog_alarm = 0;
+volatile uint32_t g_pwr_alarm_interval = NORMAL_MON_INTERVAL;
 
 gps_fix_t g_gps_fix;
 bool gps_has_gga = false;
 bool gps_has_rmc = false;
-
-bool alarm1_triggered(){
-    if ((g_unix_time >= g_alarm1_time) && g_alarm1_primed){
-        g_alarm1_primed = false;
-        return true;
-    } else {
-        return false;
-    }
-}
-
-bool alarm2_triggered(){
-    if ((g_unix_time >= g_alarm2_time) && g_alarm2_primed){
-        g_alarm2_primed = false;
-        return true;
-    } else {
-        return false;
-    }
-}
-
-static void set_alarm2(uint32_t alarm_time){
-    g_alarm2_time = alarm_time;
-    g_alarm2_primed = true;
-}
 
 // start the ADC conversion to monitor 
 void adc_start_mon(){
@@ -267,7 +260,6 @@ void print_bme(){
     debug_printf("Humidity: %d \r\n", BME280_humidity);
 }
 
-//TODO: possibly average GPS reading from multiple constellations (though this requires backend changes)
 void decode_gps_line(void){
     char line[GPS_UART_LINE_MAX];
     size_t n = gps_uart_take_line(line, sizeof(line));
@@ -301,26 +293,35 @@ void decode_gps_line(void){
             default:
                 break;
         }
-
+        //probably don't need this any more
         uint32_t ovf = gps_uart_overflow_count();
         static uint32_t s_last_ovf = 0;
         if (ovf != s_last_ovf) {
-            debug_printf("[warn] line overflow count = %d\n",
+            debug_printf("[warn] line overflow count = %d\r\n",
                             (int)ovf);
             s_last_ovf = ovf;
         }
     }
 }
 
-//turn on power (and any other things) to gps
+//turn on power to gps and enable the UART peripheral
 void enable_gps(){
+    g_gps_bytes_seen = 0;
+    //enable UART
+    DL_UART_enable(UART_GPS_INST);
+    enum sleep_mode default_sleep = pwr_state.pwr_profile->default_sleep;
+    if (SLEEP_STOP>default_sleep){
+        pwr_state.pwr_profile_override = true;
+        DL_SYSCTL_setPowerPolicySTOP0(); //set power mode to keep PD0 clocks enabled so serial works properly
+    }
+    
     DL_GPIO_clearPins(GPIOA, GPIO_GPS_PWR_EN_PIN); //enable GPS power
-    DL_GPIO_clearPins(GPIO_PORT, GPIO_GPS_RST_PIN);
+    DL_GPIO_setPins(GPIO_PORT, GPIO_GPS_RST_PIN);
 }
 
 //reset and send init commands to gps
 void init_gps(){
-    DL_GPIO_setPins(GPIO_PORT, GPIO_GPS_RST_PIN);
+    //DL_GPIO_setPins(GPIO_PORT, GPIO_GPS_RST_PIN);
     //init commands here...
 }
 
@@ -331,6 +332,12 @@ void disable_gps(){
     //TODO: look at how traquito does this
     DL_GPIO_setPins(GPIOA, GPIO_GPS_PWR_EN_PIN);
     DL_GPIO_clearPins(GPIOA, GPIO_GPS_RST_PIN);
+    pwr_state.pwr_profile_override = false;
+
+    set_pwr_profile(&pwr_state); //set back to how it was before
+
+    //disable UART
+    DL_UART_disable(UART_GPS_INST);
 }
 
 void set_time_from_fix(void){
@@ -344,15 +351,34 @@ void set_time_from_fix(void){
     utc_time.tm_sec = g_gps_fix.seconds;
     utc_time.tm_isdst = 0;          // Must be 0 for UTC (No Daylight Saving Time)
 
-    g_unix_time = (uint32_t)mktime(&utc_time);
+    uint32_t new_unix_time = (uint32_t)mktime(&utc_time);
+    if (new_unix_time>=g_unix_time){
+        g_unix_time = new_unix_time; //protect against bug if somehow, the current time reading is in the past
+        //I really doubt our ballon will run into a wormhole or PhoneWave (Name Subject to Change), but who knows?
+    } else {
+        debug_puts("Worldline changed: divergence reading: 1.048596\n"); 
+    }
 }
 
 /* ---------------- main ------------------------------------------------- */
 
 int main(void) {
-    SYSCFG_DL_init();
+    SYSCFG_DL_initPower();
+    SYSCFG_DL_GPIO_init();
+    /* Module-Specific Initializations*/
+    SYSCFG_DL_SYSCTL_init();
+    SYSCFG_DL_TX_TIM_init();
+    SYSCFG_DL_UART_GPS_init();
+    SYSCFG_DL_ADC12_1_init();
+    SYSCFG_DL_VREF_init();
+    SYSCFG_DL_RTC_init();
+    SYSCFG_DL_SYSCTL_CLK_init();
     DL_GPIO_clearPins(GPIOA, GPIO_DEBUG_LED_PIN);
+
+    disable_gps();
+
     #ifdef PRINT_DEBUG
+    SYSCFG_DL_UART_DEBUG_init();
     debug_init();
     #endif
 
@@ -381,129 +407,122 @@ int main(void) {
     fsk_packet_t *packets[NUM_PACKETS] = {&wspr_base, &wspr_telem};
 
     //initialize all packets by setting PLL parameters
+    //these could be pre-computed, but it's easier and simpler if the microcontroller does it
     for (int i = 0; i < (sizeof(packets)/sizeof(fsk_packet_t*)); i++){
         init_fsk_packet(packets[i]);
     }
+    
     uint32_t next_window = 0; //kind of spaghetti, but needed to expand the scope of one variable
-    uint32_t gps_timeout_start = 0;
-    bool filler_written = false; //used to fix an issue that occurs when the unix time is sent back to the past when the fix data is overwritten
-    bool gps_reset_complete = false;
     while (1){
         /* Interrupt wakeups */
         if (g_rtc_wkup) {
             g_rtc_wkup = false;
             #ifdef BLINK_DEBUG
             debug_led_update(&led_state);
-            #endif           
+            #endif
         }
         if (g_timg0_wkup){
             debug_puts("[diag] TIMG0 wakeup\n");
             g_timg0_wkup = false;
             if (sys_state == SYS_TX){
-                tx_sm_execute(&tx_state, packets);
+                tx_sm_execute(&tx_state, packets, &sensors, &pwr_state);
             }
         }
         if (g_gps_wkup){
             g_gps_wkup = false;
-            //there's something wrong if this triggers w/o gps on
-            //currently nothing to do since everything works via the main switch statement
         }
         if (g_adc_conv_done){
-            // Add logic to sleep/change state here if voltage too low?
-
-            //add power state machine
-            // debug_printf("solar reading: %d mV\n", g_sol_mv);
-            // debug_printf("capacitor reading: %d mV\n", g_cap_mv);
-            // debug_printf("vmcu reading: %d mV\n", g_vmcu_mv); 
-            
+            power_sm_execute(&pwr_state, g_sol_mv, g_cap_mv, g_vmcu_mv);
+            if (sys_state != SYS_TX){
+                debug_printf("raw solar reading: %dmV\r\n", g_sol_mv);
+                debug_printf("raw capacitor reading: %dmV\r\n", g_cap_mv);
+                debug_printf("raw vmcu reading: %dmV\r\n", g_vmcu_mv);
+            }
             g_adc_conv_done = false;
         }
-
-        /*Power monitoring timer*/
-        if ((g_unix_time >= g_pwr_alarm_time_slow) && !g_boost_mode){
-            g_pwr_alarm_time_slow = g_unix_time + g_pwr_alarm_interval;
-            adc_start_mon(); //slow passive power monitor
-            DL_GPIO_togglePins(GPIOA, GPIO_DEBUG_LED_PIN);
+        
+        /*Watchdog timer alarm*/
+        if (g_unix_time >= g_watchdog_alarm){
+            g_watchdog_alarm = g_unix_time + 1;
+            DL_WWDT_restart(WWDT0); //service watchdog
             #ifdef PRINT_DEBUG
             if (g_alarm1_time > g_unix_time){
                 debug_printf("%d seconds until next alarm\r\n", g_alarm1_time-g_unix_time);
             }
             #endif
         }
-        if (g_boost_mode) { //trigger ADC read every tick if in boost mode
-            adc_start_mon();
+
+        /*Power monitoring timer*/
+        if ((g_unix_time >= g_pwr_alarm) && (!pwr_state.charging)){
+            uint32_t pwr_alarm_interval = pwr_state.pwr_profile->mon_interval;
+            g_pwr_alarm = g_unix_time + pwr_alarm_interval;
+            adc_start_mon(); //slow passive power monitor
         }
         
         switch (sys_state){
             case SYS_WAIT:{ //default state while waiting between transmissions
                 if (alarm1_triggered()){
-                    debug_puts("[diag] start TX cycle in SYS_WAIT state\n");
-                    //TODO: implement power state policy stuff - needs to go back to sleep and set alarm for later if power is too low
-                    sys_state = SYS_GET_FIX;
-                    DL_SYSCTL_setPowerPolicySTOP0(); //set power mode to keep PD0 clocks enabled so serial works properly
-                    //now we need to wait for GPS to get time and location
-                    //maybe GPS UART is usually diabled and we will enable it here - for testing, leave that out until later
-                    debug_puts("[diag] enabling GPS\n");
-                    enable_gps();
-                    gps_reset_complete = false;
-                    //TODO: confgure GPS like Traquito does
-                    set_alarm1(g_unix_time+1);
+                    if (power_ok(&pwr_state)){
+                        //TODO: implement power state policy stuff - needs to go back to sleep and set alarm for later if power is too low
+                        sys_state = SYS_GET_FIX;
+                        //now we need to wait for GPS to get time and location
+                        //maybe GPS UART is usually diabled and we will enable it here - for testing, leave that out until later
+                        debug_puts("[diag] enabling GPS\n");
+                        enable_gps();
+                        //TODO: confgure GPS like Traquito does
+                        set_alarm1(g_unix_time+1);
+                    } else {
+                        set_alarm1(g_unix_time+pwr_state.pwr_profile->transmit_interval);
+                    }
                 }
                 break;
             }
             case SYS_GET_FIX:{ //get a fix from GPS
+                //NOTE: possible problem: beyond entering the transmit cycle, there are no gates behind power_ok. 
+                //Doing that would likeley be safer, but would incur extra complexity. The OK power states should be defined to have enough power to support running the GPS module for GPS_TIMEOUT
                 #ifdef GPS_OVERRIDE_FIX
                     debug_puts("[diag] GPS overridden\n");
                     gps_has_gga = true;
                     gps_has_rmc = true;
                     g_gps_fix = filler_gps_fix;
                 #endif
-                if (alarm1_triggered()){ //wait for reset timer
-                    debug_puts("[diag] GPS reset complete\n");
+                if (alarm1_triggered()){ //wait for initialization timer
                     init_gps();
+                    debug_puts("[diag] GPS initialized\n");
                     set_alarm2(g_unix_time + GPS_TIMEOUT);
                 }
                 if (gps_uart_line_ready()){
                     debug_puts(".");
                     decode_gps_line();
                 }
-                if (gps_has_gga && gps_has_rmc){ //if we have recieved both speed (only in RMC) and altitude (only in GGA), we have a lock
+                if (gps_has_gga && gps_has_rmc){
                     gps_has_gga = false;
                     gps_has_rmc = false;
                     debug_puts("[diag] GPS fix acquired\n");
                     //set current time using recieved UTC time
-                    #ifdef GPS_OVERRIDE_FIX
-                    if (!filler_written){
-                        set_time_from_fix();
-                        filler_written = true;
-                    }
-                    #else
+
                     set_time_from_fix();
-                    #endif
                     
                     disable_gps();
-                    g_alarm2_primed = false; 
+                    g_alarm2_primed = false; //disable alarm2
                     
                     sys_state = SYS_PREP_TX;
-                    DL_SYSCTL_setPowerPolicySTANDBY1();
                 }
                 if (alarm2_triggered()) { //if we haven't gotten a fix in a certain time
                     debug_puts("[diag] GPS timeout\n");
                     sys_state = SYS_WAIT;
-                    DL_SYSCTL_setPowerPolicySTANDBY1();
 
                     disable_gps();
-                    //other timeout logic?
                     //currently, reset state to SYS_WAIT and set alarm for next interval
 
                     //or should this find the next transmission window and set alarm for then?
-                    set_alarm1(g_alarm1_time + TRANSMISSION_INTERVAL_SECONDS - GPS_TIMEOUT);
+                    set_alarm1(g_unix_time + pwr_state.pwr_profile->transmit_interval - GPS_TIMEOUT);
                 }
                 break;
             }
-            case SYS_PREP_TX: { //preparing for transmit (this can fit in the previous stage since no delays were needed, etc)
+            case SYS_PREP_TX: {
                 //determine when next transmission window is
-                uint32_t s = 60*TRANSMISSION_INTERVAL_MINUTES; //transmission interval in seconds
+                uint32_t s = pwr_state.pwr_profile->transmit_interval; //transmission interval in seconds
                 uint32_t r = s - (g_unix_time % s); //seconds until next interval
                 bool tx_window_early = (r < TRANSMISSION_WINDOW_EARLY_THRESHOLD);
                 next_window = g_unix_time + r;
@@ -532,11 +551,13 @@ int main(void) {
                     ret = bme280Init();
                     if (ret == 0) {
                         debug_puts("BME280 read successful!\n");
+                        sys_state = SYS_READ_SENS;
+                        set_alarm1(g_unix_time+1); 
                     } else {
                         debug_puts("BME280 read failed :(\n");
+                        sys_state = SYS_WAIT;
+                        set_alarm1(g_unix_time+1); //probably figure out better policy, but this is an unlikely scenario, we just need to exit
                     }
-                    sys_state = SYS_READ_SENS;
-                    set_alarm1(g_unix_time+1); 
                 }
                 break;
             }
@@ -559,51 +580,32 @@ int main(void) {
                     printf("humidity: %d percent \r\n", sensors.humidity/1000);
                     //turn off sensors
                     disable_i2c_subsystem();
-                    //do power policy for packets?
-                    //should this be priority-based or something else?
-                    
-                    //do encoding
-                    debug_puts("[diag] encoding packets\n");
-                    for (int i = 0; i < (sizeof(packets)/sizeof(fsk_packet_t*)); i++){
-                        if (packets[i]->enabled){
-                            packets[i]->encode_method(packets[i]->packet, &sensors);
-                        }
-                    }
-                    //and wait for next window
+
                     sys_state = SYS_TX;
                     set_alarm1(next_window - 1); //give 1 second for transmitter warm-up
-                    //obscure bug where system locks up if g_unix_time becomes a time in the past. This likely won't happen in production, but it may be good to get rid of it anyways
                 }
                 break;
             }
             case SYS_TX: {
                 if ((alarm1_triggered() && !tx_state.si5351_on && !tx_state.tx_completed)){ //if we've hit the transmission alarm time
                     debug_puts("[diag] start sending packet...now!\n");
-                    tx_sm_execute(&tx_state, packets);
+                    tx_sm_execute(&tx_state, packets, &sensors, &pwr_state);
                 }
                 
                 if (tx_state.tx_completed){
-                    debug_puts("[diag] transmission completed\n");
                     //tx state machine automatically stops TIMG0 counting and turns off transmitter+I2C devices
                     sys_state = SYS_WAIT;
                     tx_state.tx_completed=false;
-                    tx_state.packet_idx=0;
                     //set alarm to next window time
-                    uint32_t s = 60*TRANSMISSION_INTERVAL_MINUTES;
+                    uint32_t s = pwr_state.pwr_profile->transmit_interval;
                     uint32_t r = s - (g_unix_time % s); //seconds until next interval
-                    //check if r is an even minute and bump if not?
-                    int32_t alarm_dt = r - TRANSMISSION_PREPARE_TIME;
-                    //handle edge case
+                    int32_t alarm_dt = r - pwr_state.pwr_profile->transmit_interval;
+                    //handle edge case that will probably never happen in production but does during debug
                     if (alarm_dt < 0){
-                        alarm_dt += TRANSMISSION_INTERVAL_SECONDS;
+                        alarm_dt += pwr_state.pwr_profile->transmit_interval;
                     }
                     debug_printf("[time] next alarm in %d seconds", alarm_dt);
                     set_alarm1(g_unix_time + alarm_dt);
-
-                    //set packet structs back to normal
-                    for (int i = 0; i < (sizeof(packets)/sizeof(fsk_packet_t*)); i++){
-                        reset_fsk_packet(packets[i]);
-                    }
                 }
                 break;
             }

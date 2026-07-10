@@ -56,90 +56,97 @@ void reset_fsk_packet(fsk_packet_t *fsk_packet){
     return; //may deprecate
 }
 
+void reset_tx_state(tx_state_t *tx_state){
+    
+    tx_state->packet_idx = 0;
+    tx_state->tx_completed = false;
+    tx_state->tx_fail = false;
+
+    tx_state->si5351_on = false;
+    tx_state->symbols_sent = 0;
+}
+
+void send_symbol(tx_state_t *tx_state, fsk_packet_t *packet){
+    uint8_t sym_idx = packet->packet[tx_state->symbols_sent];
+    pll_setting_t *setting = &packet->freq_settings[sym_idx];
+    radio_change_freq(setting->a, setting->b, setting->c, setting->d);
+    tx_state->symbols_sent++;
+    debug_printf("[diag] Symbol %d sent with index %d/%d\r\n", sym_idx, tx_state->symbols_sent, packet->packet_n);
+    // double fout_real = (24000000*(setting->a+(double)setting->b/(setting->c))/(double)setting->d);
+    // debug_printf("[diag] Output frequency: %f\r\n", fout_real);
+}
+
+void end_current_packet(tx_state_t *tx_state, fsk_packet_t **fsk_packets){
+    tx_state->si5351_on = false;
+    tx_state->symbols_sent = 0;
+    fsk_packet_t *packet = fsk_packets[tx_state->packet_idx];
+    uint32_t future_unix_time = tx_state->start_time + packet->tx_time_sec;
+    tx_state->packet_idx++;
+
+    if (tx_state->packet_idx == tx_state->num_packets) {
+        reset_tx_state(tx_state);
+        tx_state->tx_completed = true;
+        debug_puts("[diag] Full transmission completed\n");
+    } else {
+        fsk_packet_t *next_packet = fsk_packets[tx_state->packet_idx];
+        uint32_t r = next_packet->frame_interval_sec - (future_unix_time % next_packet->frame_interval_sec); //seconds until valid transmission window for next frame
+        set_alarm1(future_unix_time+r-1);
+    }
+}
+
 //fsk_packet is a pointer to the beginning of an array of packet pointers
-void tx_sm_execute(tx_state_t *tx_state, fsk_packet_t **fsk_packets){
-    //first symbol needs to turn on transmitter power, init transmitter, turn on and load timer
-    //first symbol functions in two steps - first step turns on power and then waits a second before initializing, second step does the rest
-    //last symbol needs to turn off transmitter and power, stop timer, and set alarm for next transmission, and increment to next non-disabled packet
-    //all other symbols just require changing the frequency to the one associated with the curren symbol index
+void tx_sm_execute(tx_state_t *tx_state, fsk_packet_t **fsk_packets, sensor_data_t *sensors, pwr_state_t *pwr_state){
     fsk_packet_t *packet = fsk_packets[tx_state->packet_idx];
     if (tx_state->symbols_sent == 0){
-        if (!tx_state->si5351_on){ //if just turning si5351 on
-            debug_puts("[diag] warming TX up...");
-            //turn on and load timer
-            set_tx_tmr(packet->tick_delay + 32768); //add extra second
-            enable_tx_tmr(true);
-            //turn on transmitter power
-            enable_i2c_subsystem();
-            tx_state->si5351_on = true;
+        if (!tx_state->si5351_on){ //if just turning si5351 on, this only fires when waking up from alarm
+            tx_state->start_time = get_unix_time();
+            if (power_policy_tx(pwr_state, packet, tx_state)){
+                debug_puts("[diag] warming TX up...\n");
+                //turn on and load timer
+                set_tx_tmr(packet->tick_delay + LFCLK_HZ); //add extra second
+                enable_tx_tmr(true);
+                //encode packet
+                packet->encode_method(packet->packet, sensors);
+                //turn on transmitter power
+                enable_i2c_subsystem();
+                tx_state->si5351_on = true;
+                return;
+            } else {
+                //we can't transmit now with current power level, so try again later
+                debug_puts("[diag] power too low to transmit current packet\n");
+                end_current_packet(tx_state, fsk_packets);
+                return;
+            }
         } else {
             debug_puts("[diag] initializing TX\n");
             set_tx_tmr(packet->tx_tmr_load);
             enable_tx_tmr(true); //
             //now that TX is warmed up, we need to send the first symbol
-            //TODO fix bug where transmitter doesn't turn on fully
             if (radio_init()<0){
                 debug_puts("[diag] Si5351 init failed\n");
-                //TODO: handle falure
-                //probably retry once and then go into failed mode
+                debug_puts("[diag] skipping transmission due to failure\n");
+                enable_tx_tmr(false);
+                end_current_packet(tx_state, fsk_packets);
+                return;
             } else {
                 debug_puts("[diag] Si5351 init successful\n");
             }
-            //send first symbol
-            //this code is repeated twice in this function, could move elsewhere
-            uint8_t sym_idx = packet->packet[tx_state->symbols_sent];
-            pll_setting_t *setting = &packet->freq_settings[sym_idx];
-            radio_change_freq(setting->a, setting->b, setting->c, setting->d);
-            debug_puts("[diag] change frequency issued\n");
+            send_symbol(tx_state, packet);
             radio_start_output();
-            tx_state->symbols_sent++;
-            debug_printf("[diag] Symbol %d sent with index %d/%d\r\n", sym_idx, tx_state->symbols_sent, packet->packet_n);
-            // double fout_real = (24000000*(setting->a+(double)setting->b/(setting->c))/(double)setting->d);
-            // debug_printf("[diag] Output frequency: %f\r\n", fout_real);
+            return;
         }
     } else if (tx_state->symbols_sent == packet->packet_n){
+        debug_puts("[diag] End of packet reached\n");
         //turn off transmitter
         radio_stop_output();
         disable_i2c_subsystem();
-        tx_state->si5351_on = false;
-        tx_state->symbols_sent = 0;
-        //stop timer
         enable_tx_tmr(false);
-        //clean up struct stuff
-        reset_fsk_packet(packet);
-        //increment to next packet or call transmission over
-        uint16_t next_idx = tx_state->packet_idx + 1;
-        fsk_packet_t *next_packet;
-        tx_state->tx_completed = true;
-        while (next_idx < tx_state->num_packets){
-            next_packet = fsk_packets[next_idx];
-            if (next_packet->enabled){
-                tx_state->tx_completed = false;
-                tx_state->packet_idx = next_idx;
-                break;
-            }
-            next_idx++;
-        }
-        
         debug_puts("[diag] Radio turned off\n");
 
-        //set alarm for next transmission
-        if (!tx_state->tx_completed){
-            debug_puts("[diag] Setting alarm for next packet\n");
-            fsk_packet_t *next_packet = fsk_packets[tx_state->packet_idx];
-            uint32_t unix_time = get_unix_time();
-            uint32_t r = next_packet->frame_interval_sec - (unix_time % next_packet->frame_interval_sec); //seconds until valid transmission window for next frame
-            set_alarm1(unix_time+r-1);
-        } else {
-            debug_puts("[diag] Full transmission completed\n");
-        }
+        end_current_packet(tx_state, fsk_packets);
+        return;
     } else {
-        uint8_t sym_idx = packet->packet[tx_state->symbols_sent];
-        pll_setting_t *setting = &packet->freq_settings[sym_idx];
-        radio_change_freq(setting->a, setting->b, setting->c, setting->d);
-        tx_state->symbols_sent++;
-        debug_printf("[diag] Symbol %d sent with index %d/%d\r\n", sym_idx, tx_state->symbols_sent, packet->packet_n);
-        // double fout_real = (24000000*(setting->a+(double)setting->b/(setting->c))/(double)setting->d);
-        // debug_printf("[diag] Output frequency: %f\r\n", fout_real);
+        send_symbol(tx_state, packet);
+        return;
     }
 }
