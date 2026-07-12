@@ -1,6 +1,4 @@
-#define PRINT_DEBUG //comment out to disable debug messages (debug messages cost some time and power)
-#define BLINK_DEBUG //whether to use debug led blinks to communicate state
-
+#include "config.h"
 //debug
 #include "printf.h"
 #include "debug.h" //must go after PRINT_DEBUG definition
@@ -54,18 +52,6 @@
 //however, this requires extra complexity
 
 /* ---------------- Configuration ---------------------------------- */
-
-#define TRANSMISSION_WINDOW_EARLY_THRESHOLD (3*60) //might need a better name
-#define TRANSMISSION_PREPARE_TIME 30
-
-/* State machine parameters*/
-#define STARTUP_TIME 1 //time from initial power to first GPS aqcuisition (in seconds)
-#define NORMAL_MON_INTERVAL 1
-
-/* GPS macros */
-#define GPS_OVERRIDE_FIX //overrides finding GPS fix process for debug
-#define GPS_TIMEOUT 60
-//power thresholds
 
 
 //ADC and power monitor settings
@@ -185,6 +171,8 @@ led_state_t led_state = {.counter = 0, .mode=LED_BLINK_FAST, .position=0, .off_t
 pwr_state_t pwr_state = {
     .mas_remaining = 0,
     .charging = false,
+    .prof_candidate = PWR_NORMAL,
+    .candidate_ctr = 0,
     .pwr_profile = &power_profiles[PWR_NORMAL],
     .pwr_profile_override = false,
 };
@@ -245,19 +233,38 @@ bool gps_has_rmc = false;
 // start the ADC conversion to monitor 
 void adc_start_mon(){
     DL_GPIO_clearPins(GPIOA, GPIO_CAP_MON_EN_PIN); //enable monitor mosfet
+    delay_cycles(3200); //100 microseconds
     DL_ADC12_enableConversions(ADC12_1_INST); //enable conversions - I think this is necessary
     DL_ADC12_startConversion(ADC12_1_INST); //trigger ADC to start conversion
 }
 
-void print_bme(){
-    int BME280_temp = 0;
-    int BME280_humidity = 0;
-    int BME280_pressure = 0;
-    bme280ReadValues(&BME280_temp, &BME280_pressure, &BME280_humidity);
-    debug_printf("BME280 readings: \r\n");
-    debug_printf("Temperature: %d \r\n", BME280_temp);
-    debug_printf("Pressure: %d \r\n", BME280_pressure);
-    debug_printf("Humidity: %d \r\n", BME280_humidity);
+void state_transition(sys_state_t new_state){
+    sys_state = new_state;
+    #ifdef BLINK_DEBUG
+    switch (new_state) {
+        case SYS_WAIT:
+            debug_led_mode(&led_state, LED_BLINK_FAST);
+            break;
+        case SYS_GET_FIX:
+            debug_led_mode(&led_state, LED_BLINK_SLOW);
+            break;
+        case SYS_PREP_SENS:
+            debug_led_mode(&led_state, LED_PULSE_SLOW);
+            break;
+        case SYS_READ_SENS:
+            debug_led_mode(&led_state, LED_PULSE_SLOW);
+            break;
+        case SYS_PREP_TX:
+            debug_led_mode(&led_state, LED_PULSE_SLOW);
+            break;
+        case SYS_TX:
+            debug_led_mode(&led_state, LED_ON);
+            break;
+        default:
+            debug_led_mode(&led_state, LED_OFF);
+            break;
+    }
+    #endif
 }
 
 void decode_gps_line(void){
@@ -312,7 +319,7 @@ void enable_gps(){
     enum sleep_mode default_sleep = pwr_state.pwr_profile->default_sleep;
     if (SLEEP_STOP>default_sleep){
         pwr_state.pwr_profile_override = true;
-        DL_SYSCTL_setPowerPolicySTOP0(); //set power mode to keep PD0 clocks enabled so serial works properly
+        DL_SYSCTL_setPowerPolicyRUN0SLEEP0(); //set power mode to keep PD0 clocks enabled so serial works properly
     }
     
     DL_GPIO_clearPins(GPIOA, GPIO_GPS_PWR_EN_PIN); //enable GPS power
@@ -372,6 +379,7 @@ int main(void) {
     SYSCFG_DL_ADC12_1_init();
     SYSCFG_DL_VREF_init();
     SYSCFG_DL_RTC_init();
+    SYSCFG_DL_WWDT0_init();
     SYSCFG_DL_SYSCTL_CLK_init();
     DL_GPIO_clearPins(GPIOA, GPIO_DEBUG_LED_PIN);
 
@@ -422,7 +430,6 @@ int main(void) {
             #endif
         }
         if (g_timg0_wkup){
-            debug_puts("[diag] TIMG0 wakeup\n");
             g_timg0_wkup = false;
             if (sys_state == SYS_TX){
                 tx_sm_execute(&tx_state, packets, &sensors, &pwr_state);
@@ -434,9 +441,9 @@ int main(void) {
         if (g_adc_conv_done){
             power_sm_execute(&pwr_state, g_sol_mv, g_cap_mv, g_vmcu_mv);
             if (sys_state != SYS_TX){
-                debug_printf("raw solar reading: %dmV\r\n", g_sol_mv);
-                debug_printf("raw capacitor reading: %dmV\r\n", g_cap_mv);
-                debug_printf("raw vmcu reading: %dmV\r\n", g_vmcu_mv);
+                // debug_printf("raw solar reading: %dmV\r\n", g_sol_mv);
+                // debug_printf("raw capacitor reading: %dmV\r\n", g_cap_mv);
+                // debug_printf("raw vmcu reading: %dmV\r\n", g_vmcu_mv);
             }
             g_adc_conv_done = false;
         }
@@ -445,9 +452,10 @@ int main(void) {
         if (g_unix_time >= g_watchdog_alarm){
             g_watchdog_alarm = g_unix_time + 1;
             DL_WWDT_restart(WWDT0); //service watchdog
-            #ifdef PRINT_DEBUG
+            #ifdef PRINT_ALARM
             if (g_alarm1_time > g_unix_time){
-                debug_printf("%d seconds until next alarm\r\n", g_alarm1_time-g_unix_time);
+                //DL_GPIO_togglePins(GPIOA, GPIO_DEBUG_LED_PIN);
+                //debug_printf("%d seconds until next alarm\r\n", g_alarm1_time-g_unix_time);
             }
             #endif
         }
@@ -464,12 +472,12 @@ int main(void) {
                 if (alarm1_triggered()){
                     if (power_ok(&pwr_state)){
                         //TODO: implement power state policy stuff - needs to go back to sleep and set alarm for later if power is too low
-                        sys_state = SYS_GET_FIX;
+                        state_transition(SYS_GET_FIX);
                         //now we need to wait for GPS to get time and location
                         //maybe GPS UART is usually diabled and we will enable it here - for testing, leave that out until later
                         debug_puts("[diag] enabling GPS\n");
                         enable_gps();
-                        //TODO: confgure GPS like Traquito does
+                        led_state.mode = LED_ON;
                         set_alarm1(g_unix_time+1);
                     } else {
                         set_alarm1(g_unix_time+pwr_state.pwr_profile->transmit_interval);
@@ -506,11 +514,11 @@ int main(void) {
                     disable_gps();
                     g_alarm2_primed = false; //disable alarm2
                     
-                    sys_state = SYS_PREP_TX;
+                    state_transition(SYS_PREP_TX);
                 }
                 if (alarm2_triggered()) { //if we haven't gotten a fix in a certain time
                     debug_puts("[diag] GPS timeout\n");
-                    sys_state = SYS_WAIT;
+                    state_transition(SYS_WAIT);
 
                     disable_gps();
                     //currently, reset state to SYS_WAIT and set alarm for next interval
@@ -521,7 +529,6 @@ int main(void) {
                 break;
             }
             case SYS_PREP_TX: {
-                //determine when next transmission window is
                 uint32_t s = pwr_state.pwr_profile->transmit_interval; //transmission interval in seconds
                 uint32_t r = s - (g_unix_time % s); //seconds until next interval
                 bool tx_window_early = (r < TRANSMISSION_WINDOW_EARLY_THRESHOLD);
@@ -531,8 +538,8 @@ int main(void) {
                 debug_printf("[time] next window at %d timestamp \r\n", next_window);
 
                 if (tx_window_early) {
-                    debug_puts("[diag] Transmit window soon!\n");
-                    sys_state=SYS_PREP_SENS;
+                    //debug_puts("[diag] Transmit window soon!\n");
+                    state_transition(SYS_PREP_SENS);
                     set_alarm1(g_unix_time + 1);
 
                     //turn on power to I2C devices to read sensors
@@ -540,7 +547,7 @@ int main(void) {
                 } else {
                     debug_puts("[diag] next transmit window too late...\n");
                     debug_puts("[diag] going back to sleep...\n");
-                    sys_state=SYS_WAIT;
+                    state_transition(SYS_WAIT);
                     set_alarm1(next_window - TRANSMISSION_PREPARE_TIME);
                 }
                 break;
@@ -551,11 +558,11 @@ int main(void) {
                     ret = bme280Init();
                     if (ret == 0) {
                         debug_puts("BME280 read successful!\n");
-                        sys_state = SYS_READ_SENS;
+                        state_transition(SYS_READ_SENS);
                         set_alarm1(g_unix_time+1); 
                     } else {
                         debug_puts("BME280 read failed :(\n");
-                        sys_state = SYS_WAIT;
+                        state_transition(SYS_WAIT);
                         set_alarm1(g_unix_time+1); //probably figure out better policy, but this is an unlikely scenario, we just need to exit
                     }
                 }
@@ -575,13 +582,13 @@ int main(void) {
                     
                     bme280ReadValues(&sensors.temperature, &sensors.pressure, &sensors.humidity);
 
-                    printf("temperature: %d degrees C\r\n", sensors.temperature/100);
-                    printf("pressure: %d kPa\r\n", sensors.pressure/1000);
-                    printf("humidity: %d percent \r\n", sensors.humidity/1000);
+                    debug_printf("temperature: %d degrees C\r\n", sensors.temperature/100);
+                    debug_printf("pressure: %d kPa\r\n", sensors.pressure/1000);
+                    debug_printf("humidity: %d percent \r\n", sensors.humidity/1000);
                     //turn off sensors
                     disable_i2c_subsystem();
 
-                    sys_state = SYS_TX;
+                    state_transition(SYS_TX);
                     set_alarm1(next_window - 1); //give 1 second for transmitter warm-up
                 }
                 break;
@@ -594,7 +601,7 @@ int main(void) {
                 
                 if (tx_state.tx_completed){
                     //tx state machine automatically stops TIMG0 counting and turns off transmitter+I2C devices
-                    sys_state = SYS_WAIT;
+                    state_transition(SYS_WAIT);
                     tx_state.tx_completed=false;
                     //set alarm to next window time
                     uint32_t s = pwr_state.pwr_profile->transmit_interval;
@@ -621,7 +628,7 @@ int main(void) {
         #endif
         
         //for some reason, WFI prevents GPS reading from working properly
-        //__WFI();
+        __WFI();
     }
 }
 
@@ -641,6 +648,7 @@ void TX_TIM_INST_IRQHandler(void){
 void RTC_IRQHandler(void) {
     switch (DL_RTC_getPendingInterrupt(RTC)) {
         case DL_RTC_IIDX_PRESCALER0: 
+        case DL_RTC_IIDX_PRESCALER1:
             g_rtc_wkup = true;
             g_rtc_tick_ctr++;
             if (g_rtc_tick_ctr >= g_rtc_ticks_per_second) {

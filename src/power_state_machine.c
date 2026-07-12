@@ -37,34 +37,80 @@ void power_sm_execute(pwr_state_t *pwr_state, uint16_t sol_mv, uint16_t cap_mv, 
     //determine power state using voltage
     //maybe go through the whole tree if the voltage starts low?
     enum pwr_mode curr_mode = pwr_state->pwr_profile->profile;
+    enum pwr_mode candidate = curr_mode;
     switch (curr_mode){
         case PWR_CRITICAL:
-            if (cap_mv > CRIT_SAVE_THRESH) pwr_state->pwr_profile = &power_profiles[PWR_SAVE];
+            if (cap_mv > CRIT_SAVE_THRESH) candidate = PWR_SAVE;
             break;
         case PWR_SAVE:
-            if (cap_mv < SAVE_CRIT_THRESH) pwr_state->pwr_profile = &power_profiles[PWR_CRITICAL];
-            if (cap_mv > SAVE_NORMAL_THRESH) pwr_state->pwr_profile = &power_profiles[PWR_NORMAL];
+            if (cap_mv < SAVE_CRIT_THRESH) candidate = PWR_CRITICAL;
+            if (cap_mv > SAVE_NORMAL_THRESH) candidate = PWR_NORMAL;
             break;
         case PWR_NORMAL:
-            if (cap_mv < NORMAL_SAVE_THRESH) pwr_state->pwr_profile = &power_profiles[PWR_SAVE];
+            if (cap_mv < NORMAL_SAVE_THRESH) candidate = PWR_SAVE;
             break;
+    }
+    if (candidate == pwr_state->prof_candidate){
+        pwr_state->candidate_ctr++;
+    } else {
+        pwr_state->candidate_ctr = 0;
+        pwr_state->prof_candidate = candidate;
+    }
+    if ((pwr_state->candidate_ctr > GLITCH_VOTE_THRESHOLD) && pwr_state->prof_candidate != curr_mode){
+        pwr_state->candidate_ctr = 0;
+        change_profile(pwr_state, pwr_state->prof_candidate);
+        set_pwr_profile(pwr_state);
     }
 
     //in future, determine if charging
     //charging will override all other profles but this may change to make the system more flexible
-    set_pwr_profile(pwr_state);
+}
+
+void set_pwr_profile(pwr_state_t *pwr_state){
+    if (pwr_state->pwr_profile_override) return; //should this function return anything?
+    
+    enum sleep_mode sleep_profile = pwr_state->pwr_profile->default_sleep;
+    switch (sleep_profile){
+        case SLEEP_STANDBY:
+            DL_SYSCTL_setPowerPolicySTANDBY1();
+            break;
+        case SLEEP_STOP:
+            DL_SYSCTL_setPowerPolicySTOP0();
+            break;
+        case SLEEP_SLEEP:
+            DL_SYSCTL_setPowerPolicyRUN0SLEEP0();
+            break;
+    }
+
+    enum rtc_period period = pwr_state->pwr_profile->wake_interval;
+
+    switch (period){
+        case RTC_1HZ: {
+            DL_RTC_disableInterrupt(RTC, DL_RTC_INTERRUPT_PRESCALER0);
+            DL_RTC_setPeriodicAlarm1(RTC, DL_RTC_PRESCALER1_DIVIDE_128);
+            g_rtc_ticks_per_second = 1;
+            DL_RTC_enableInterrupt(RTC, DL_RTC_INTERRUPT_PRESCALER1);
+            break;
+        }
+        case RTC_1024HZ: {
+            DL_RTC_disableInterrupt(RTC, DL_RTC_INTERRUPT_PRESCALER1);
+            DL_RTC_setPeriodicAlarm0(RTC, DL_RTC_PRESCALER0_DIVIDE_32);
+            g_rtc_ticks_per_second = 1024;
+            DL_RTC_enableInterrupt(RTC, DL_RTC_INTERRUPT_PRESCALER0);
+            break;
+        }
+    }
 }
 
 //power policy processor for transmission determines if the current packet should be transmitted based on current power level
 bool power_policy_tx(pwr_state_t *pwr_state, fsk_packet_t *packet, tx_state_t *tx_state){
+    return true;
     //right now this is very simple. There could be more complexity in the future or maybe not
     //currently just follows a greedy algorithm
     int tx_mAs = packet->tx_time_sec * TX_MA + TX_IDLE_MA;
-    if ((tx_mAs > pwr_state->mas_remaining)) {
-        return true;
-    } else {
-        return false;
-    }
+    debug_printf("[pwr] Estimated Tx mAs: %d\r\n", tx_mAs);
+    debug_printf("[pwr] Estimated supercap mAs: %d\r\n", pwr_state->mas_remaining);
+    return (tx_mAs <= pwr_state->mas_remaining);
 }
 
 bool power_ok(pwr_state_t *pwr_state){

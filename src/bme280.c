@@ -8,9 +8,6 @@
 // bitbank@pobox.com
 //
 
-#include <printf.h>
-#include <stdint.h>
-#include "ti_msp_dl_config.h"
 #include "bme280.h"
 
 #define ADDR 0x77
@@ -18,12 +15,6 @@
 static int calT1,calT2,calT3;
 static int calP1, calP2, calP3, calP4, calP5, calP6, calP7, calP8, calP9;
 static int calH1, calH2, calH3, calH4, calH5, calH6;
-
-
-#include <stdint.h>
-#include <stddef.h>
-#include <ti/driverlib/driverlib.h>
-#include "i2cutil.h"
 
 int bme280Init()
 {

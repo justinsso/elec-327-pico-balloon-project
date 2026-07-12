@@ -1,10 +1,10 @@
 #ifndef TX_SM_H
 #define TX_SM_H
 
+#include "config.h"
+#include "debug.h"
 #include "si5351lib.h"
 #include "gps_parse.h"
-#define PRINT_DEBUG
-#include "debug.h"
 #include "ti_msp_dl_config.h"
 #include "wspr.h"
 #include "power_state_machine.h"

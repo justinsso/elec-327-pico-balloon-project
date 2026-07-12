@@ -58,7 +58,7 @@ ADC121.adcMem2vref                = "VREF";
 ADC121.adcMem2chansel             = "DL_ADC12_INPUT_CHAN_15";
 ADC121.sampClkSrc                 = "DL_ADC12_CLOCK_ULPCLK";
 ADC121.enabledInterrupts          = ["DL_ADC12_INTERRUPT_MEM2_RESULT_LOADED"];
-ADC121.sampleTime1                = "5us";
+ADC121.sampleTime1                = "50us";
 ADC121.adcPin1Config.$name        = "C";
 ADC121.peripheral.$assign         = "ADC1";
 ADC121.peripheral.adcPin1.$assign = "PA16";
@@ -99,11 +99,11 @@ RTC.perAlarm0Divider   = "DIVIDE_32";
 RTC.enabledInterrupts  = ["PRESCALER0"];
 RTC.enableRTCOutputPin = false;
 
-SYSCTL.powerPolicy           = "STANDBY1";
 SYSCTL.forceDefaultClkConfig = true;
 SYSCTL.validateClkStatus     = true;
 SYSCTL.LFCLKSource           = "LFXT";
 SYSCTL.clockTreeEn           = true;
+SYSCTL.powerPolicy           = "STANDBY1";
 
 TIMER1.timerMode          = "PERIODIC";
 TIMER1.interrupts         = ["ZERO"];

@@ -61,6 +61,11 @@ void UART_DEBUG_INST_IRQHandler(void){
     }
 }
 
+void debug_led_mode(led_state_t *led_state, enum led_mode new_mode){
+    led_state->counter = 0;
+    led_state->mode = new_mode;
+}
+
 //call every tick (every ms in our case to determine how to blink the LED)
 void debug_led_update(led_state_t *led_state){
     //memory access isn't needed each time, but not going to optimize

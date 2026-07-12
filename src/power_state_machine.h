@@ -1,7 +1,7 @@
 #ifndef POWER_H
 #define POWER_H
 
-#define PRINT_DEBUG
+#include "config.h"
 #include "debug.h"
 #include "ti_msp_dl_config.h"
 #include "tx_state_machine.h"
@@ -49,6 +49,8 @@ extern power_profile_t power_profiles[];
 typedef struct pwr_state_s {
     uint32_t mas_remaining; //estimated useable supercapacitor capacity remaining
     bool charging;
+    enum pwr_mode prof_candidate;
+    uint16_t candidate_ctr; //counts consecutve times a candidate has been chosen
     //power profile stuff
     power_profile_t *pwr_profile;
     bool pwr_profile_override; //whether power profile needs to be something other than the ideal profile as determined by the state machine
@@ -67,41 +69,8 @@ bool power_policy_tx(pwr_state_t *pwr_state, fsk_packet_t *packet, tx_state_t *t
 bool power_ok(pwr_state_t *pwr_state);
 
 //state machine execute sets the power state variable, but this does the hardware function
-static void set_pwr_profile(pwr_state_t *pwr_state){
-    if (pwr_state->pwr_profile_override) return; //should this function return anything?
-    
-    enum sleep_mode sleep_profile = pwr_state->pwr_profile->default_sleep;
-    switch (sleep_profile){
-        case SLEEP_STANDBY:
-            DL_SYSCTL_setPowerPolicySTANDBY1();
-            break;
-        case SLEEP_STOP:
-            DL_SYSCTL_setPowerPolicySTOP0();
-            break;
-        case SLEEP_SLEEP:
-            DL_SYSCTL_setPowerPolicyRUN0SLEEP0();
-            break;
-    }
 
-    enum rtc_period period = pwr_state->pwr_profile->wake_interval;
-
-    switch (period){
-        case RTC_1HZ: {
-            DL_RTC_disableInterrupt(RTC, DL_RTC_INTERRUPT_PRESCALER0);
-            DL_RTC_setPeriodicAlarm1(RTC, DL_RTC_PRESCALER1_DIVIDE_128);
-            g_rtc_ticks_per_second = 1;
-            DL_RTC_enableInterrupt(RTC, DL_RTC_INTERRUPT_PRESCALER1);
-            break;
-        }
-        case RTC_1024HZ: {
-            DL_RTC_disableInterrupt(RTC, DL_RTC_INTERRUPT_PRESCALER1);
-            DL_RTC_setPeriodicAlarm0(RTC, DL_RTC_PRESCALER0_DIVIDE_32);
-            g_rtc_ticks_per_second = 1024;
-            DL_RTC_enableInterrupt(RTC, DL_RTC_INTERRUPT_PRESCALER0);
-            break;
-        }
-    }
-}
+void set_pwr_profile(pwr_state_t *pwr_state);
 
 //add some helper functions for controlling PWM and changing sleep mode to use faster clocks
 //these will likely be complex to implement since enabling requires changing the ADC to trigger on the edge of a timer

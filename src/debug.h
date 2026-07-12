@@ -1,6 +1,7 @@
 #ifndef DEBUG_H
 #define DEBUG_H
 
+#include "config.h"
 #include <stdint.h>
 #include <stdbool.h>
 #include "printf.h"
@@ -46,6 +47,7 @@ typedef struct {
 bool debug_queue_not_empty(void);
 void debug_init(void);
 
+void debug_led_mode(led_state_t *led_state, enum led_mode new_mode);
 void debug_led_update(led_state_t *led_state);
 
 
