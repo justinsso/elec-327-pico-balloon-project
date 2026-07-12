@@ -233,7 +233,6 @@ bool gps_has_rmc = false;
 // start the ADC conversion to monitor 
 void adc_start_mon(){
     DL_GPIO_clearPins(GPIOA, GPIO_CAP_MON_EN_PIN); //enable monitor mosfet
-    delay_cycles(3200); //100 microseconds
     DL_ADC12_enableConversions(ADC12_1_INST); //enable conversions - I think this is necessary
     DL_ADC12_startConversion(ADC12_1_INST); //trigger ADC to start conversion
 }
@@ -441,9 +440,9 @@ int main(void) {
         if (g_adc_conv_done){
             power_sm_execute(&pwr_state, g_sol_mv, g_cap_mv, g_vmcu_mv);
             if (sys_state != SYS_TX){
-                // debug_printf("raw solar reading: %dmV\r\n", g_sol_mv);
-                // debug_printf("raw capacitor reading: %dmV\r\n", g_cap_mv);
-                // debug_printf("raw vmcu reading: %dmV\r\n", g_vmcu_mv);
+                debug_printf("raw solar reading: %dmV\r\n", g_sol_mv);
+                debug_printf("raw capacitor reading: %dmV\r\n", g_cap_mv);
+                debug_printf("raw vmcu reading: %dmV\r\n", g_vmcu_mv);
             }
             g_adc_conv_done = false;
         }
@@ -455,7 +454,7 @@ int main(void) {
             #ifdef PRINT_ALARM
             if (g_alarm1_time > g_unix_time){
                 //DL_GPIO_togglePins(GPIOA, GPIO_DEBUG_LED_PIN);
-                //debug_printf("%d seconds until next alarm\r\n", g_alarm1_time-g_unix_time);
+                debug_printf("%d seconds until next alarm\r\n", g_alarm1_time-g_unix_time);
             }
             #endif
         }

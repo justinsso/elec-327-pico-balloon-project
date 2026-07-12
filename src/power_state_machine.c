@@ -31,7 +31,8 @@ void change_profile(pwr_state_t *pwr_state, enum pwr_mode profile){
 }
 
 void power_sm_execute(pwr_state_t *pwr_state, uint16_t sol_mv, uint16_t cap_mv, uint16_t vmcu_mv){
-    pwr_state->mas_remaining = (SUPERCAP_FARADS * (cap_mv - MIN_TX_MV))-MIN_CAPACITY;
+    int32_t mas = SUPERCAP_FARADS * ((int32_t)cap_mv - MIN_TX_MV) - MIN_CAPACITY;
+    pwr_state->mas_remaining = (mas > 0) ? (uint32_t)mas : 0;
 
     //right now, we won't decide whether we're in the charging stage. Instead charging will be done passively
     //determine power state using voltage
@@ -104,13 +105,15 @@ void set_pwr_profile(pwr_state_t *pwr_state){
 
 //power policy processor for transmission determines if the current packet should be transmitted based on current power level
 bool power_policy_tx(pwr_state_t *pwr_state, fsk_packet_t *packet, tx_state_t *tx_state){
+    #ifdef ALWAYS_TX
     return true;
+    #endif
     //right now this is very simple. There could be more complexity in the future or maybe not
     //currently just follows a greedy algorithm
     int tx_mAs = packet->tx_time_sec * TX_MA + TX_IDLE_MA;
     debug_printf("[pwr] Estimated Tx mAs: %d\r\n", tx_mAs);
     debug_printf("[pwr] Estimated supercap mAs: %d\r\n", pwr_state->mas_remaining);
-    return (tx_mAs <= pwr_state->mas_remaining);
+    return ((tx_mAs <= pwr_state->mas_remaining)&&pwr_state->pwr_profile->enable_transmission);
 }
 
 bool power_ok(pwr_state_t *pwr_state){

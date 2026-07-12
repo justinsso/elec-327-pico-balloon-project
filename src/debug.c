@@ -6,10 +6,12 @@ volatile bool debug_tx_in_prog = false;
 
 led_time_t led_times[6] = {{1000, 1000}, {100, 100}, {50, 500}, {50, 1000}, {0, 65535}, {65535, 0}}; //kind of hacky, but it's only a debug function
 
+//there is a bug with this where bytes occassionally get corrupted
 void enqueue_char(uint8_t in) {
     enqueue(&debug_msg, in);
     // If TX is idle, prime the pump — write directly into the FIFO.
     // The TX interrupt will take over from here and drain the rest.
+    
     if (!DL_UART_Main_isTXFIFOFull(UART_DEBUG_INST)) {
         uint8_t b = dequeue(&debug_msg);
         DL_UART_Main_transmitData(UART_DEBUG_INST, b);

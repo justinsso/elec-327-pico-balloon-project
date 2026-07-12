@@ -1,6 +1,7 @@
-//#define PRINT_DEBUG //comment out to disable debug messages (debug messages cost some time and power)
+#define PRINT_DEBUG //comment out to disable debug messages (debug messages cost some time and power)
 #define BLINK_DEBUG //whether to use debug led blinks to communicate state
 //#define PRINT_ALARM
+#define ALWAYS_TX
 
 #define TRANSMISSION_WINDOW_EARLY_THRESHOLD (3*60) //
 #define TRANSMISSION_PREPARE_TIME 30
