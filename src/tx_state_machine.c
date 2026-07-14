@@ -19,7 +19,7 @@ void tx_encode_wspr_base(uint8_t *packet_out, sensor_data_t *sensors){
     char gridsquare[7];
     gps_fix_t *fix = sensors->gps_fix;
     gps_grid_square(fix->latitude_deg, fix->longitude_deg, gridsquare);
-    wspr_encode("KI5ZHW", gridsquare, 10, packet_out);
+    wspr_encode(CALLSIGN, gridsquare, 10, packet_out);
 }
 
 void tx_encode_wspr_telem(uint8_t *packet_out, sensor_data_t *sensors){

@@ -7,11 +7,14 @@
 #define TX_IDLE_MA 25
 
 //thresholds
-//values are somewhat random for the time being, will refine later
-#define CRIT_SAVE_THRESH 2500
-#define SAVE_CRIT_THRESH 2400
-#define SAVE_NORMAL_THRESH 2600
-#define NORMAL_SAVE_THRESH 2550
+//SAVE should have enough power to acquire GPS
+#define CRIT_SAVE_THRESH 2950
+#define SAVE_CRIT_THRESH 2800
+#define SAVE_NORMAL_THRESH 3300
+#define NORMAL_SAVE_THRESH 3200
+
+//start boosting when solar panel voltage is above this level
+#define BOOST_VOLTAGE_THRESHOLD 3300
 
 void change_profile(pwr_state_t *pwr_state, enum pwr_mode profile){
     pwr_state->pwr_profile = &power_profiles[profile];
@@ -34,9 +37,19 @@ void power_sm_execute(pwr_state_t *pwr_state, uint16_t sol_mv, uint16_t cap_mv, 
     int32_t mas = SUPERCAP_FARADS * ((int32_t)cap_mv - MIN_TX_MV) - MIN_CAPACITY;
     pwr_state->mas_remaining = (mas > 0) ? (uint32_t)mas : 0;
 
+    //TODO: should boost mode turn off vmcu sensing or should that always be turned off
+    //should a power state change reset the transmission timer? (probably doesn't matter much for long term usage though)
+    //passive charging is determined by whenever the solar voltage exceeds the capacitor voltage
+    //boosting is activated when the solar voltage passes is mppt voltage plus a margin and is below a certain other margin
+    //boosting mode turns off normal power mode determination and turns on faster ADC sampling (at 1024Hz or less)
+    //instead of running the profile switch logic power_sm_execute runs the mppt control loop
+    //boost pwm starts at a low duty cycle and runs the control loop to drive the solar voltage down to the point
+    //where Vmpp is reached. It then aims to keep it at regulation until a upper boost threshold is reached
+    //boost mode doesn't turn on again until it reches below a certain voltage
+    // pwr_state->charging = (sol_mv>cap_mv);
+    // pwr_state->boosting = (pwr_state->charging && sol_mv>BOOST_VOLTAGE_THRESHOLD);
     //right now, we won't decide whether we're in the charging stage. Instead charging will be done passively
     //determine power state using voltage
-    //maybe go through the whole tree if the voltage starts low?
     enum pwr_mode curr_mode = pwr_state->pwr_profile->profile;
     enum pwr_mode candidate = curr_mode;
     switch (curr_mode){
@@ -67,11 +80,8 @@ void power_sm_execute(pwr_state_t *pwr_state, uint16_t sol_mv, uint16_t cap_mv, 
     //charging will override all other profles but this may change to make the system more flexible
 }
 
-void set_pwr_profile(pwr_state_t *pwr_state){
-    if (pwr_state->pwr_profile_override) return; //should this function return anything?
-    
-    enum sleep_mode sleep_profile = pwr_state->pwr_profile->default_sleep;
-    switch (sleep_profile){
+void set_sleep_mode(enum sleep_mode mode){
+    switch (mode){
         case SLEEP_STANDBY:
             DL_SYSCTL_setPowerPolicySTANDBY1();
             break;
@@ -82,9 +92,9 @@ void set_pwr_profile(pwr_state_t *pwr_state){
             DL_SYSCTL_setPowerPolicyRUN0SLEEP0();
             break;
     }
+}
 
-    enum rtc_period period = pwr_state->pwr_profile->wake_interval;
-
+void set_rtc_period(enum rtc_period period){
     switch (period){
         case RTC_1HZ: {
             DL_RTC_disableInterrupt(RTC, DL_RTC_INTERRUPT_PRESCALER0);
@@ -103,10 +113,20 @@ void set_pwr_profile(pwr_state_t *pwr_state){
     }
 }
 
+void set_pwr_profile(pwr_state_t *pwr_state){
+    if (pwr_state->pwr_profile_override) return; //should this function return anything?
+    
+    enum sleep_mode sleep_profile = pwr_state->pwr_profile->default_sleep;
+    set_sleep_mode(sleep_profile);
+
+    enum rtc_period period = pwr_state->pwr_profile->wake_interval;
+    set_rtc_period(period);
+}
+
 //power policy processor for transmission determines if the current packet should be transmitted based on current power level
 bool power_policy_tx(pwr_state_t *pwr_state, fsk_packet_t *packet, tx_state_t *tx_state){
     #ifdef ALWAYS_TX
-    return true;
+    return pwr_state->pwr_profile->enable_transmission;
     #endif
     //right now this is very simple. There could be more complexity in the future or maybe not
     //currently just follows a greedy algorithm

@@ -1,6 +1,6 @@
 #define PRINT_DEBUG //comment out to disable debug messages (debug messages cost some time and power)
 #define BLINK_DEBUG //whether to use debug led blinks to communicate state
-//#define PRINT_ALARM
+#define PRINT_ALARM
 #define ALWAYS_TX
 
 #define TRANSMISSION_WINDOW_EARLY_THRESHOLD (3*60) //
@@ -11,8 +11,11 @@
 #define NORMAL_MON_INTERVAL 1
 
 /* GPS macros */
-#define GPS_OVERRIDE_FIX //overrides finding GPS fix process for debug
+//#define GPS_OVERRIDE_FIX //overrides finding GPS fix process for debug
 #define GPS_TIMEOUT 60
 
 /* Power stuff */
 #define GLITCH_VOTE_THRESHOLD 5 //number of consecutive times a new power state has to be read consistently in order to cause a transition
+
+/* Transmission stuff */
+#define CALLSIGN "KI5ZHW"

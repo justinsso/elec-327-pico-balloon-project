@@ -13,7 +13,7 @@ extern volatile uint32_t g_rtc_ticks_per_second;
 //ordering assumes hierarchy from lowest power to highest power sleep mode
 enum sleep_mode {
     SLEEP_STANDBY, //STANDBY1 on MSPM0 (CPU off, only RTC and timers enabled during sleep)
-    SLEEP_STOP, //STOP0 on MSPM0 (Only PD0 peripherals active with clock limited to 4MHz), used when recieving GPS
+    SLEEP_STOP, //STOP0 on MSPM0 (Only PD0 peripherals active with clock limited to 4MHz)
     SLEEP_SLEEP, //SLEEP0 on MSPM0 (CPU off, but peripherals function at full clock)
 };
 
@@ -49,6 +49,7 @@ extern power_profile_t power_profiles[];
 typedef struct pwr_state_s {
     uint32_t mas_remaining; //estimated useable supercapacitor capacity remaining
     bool charging;
+    bool boosting;
     enum pwr_mode prof_candidate;
     uint16_t candidate_ctr; //counts consecutve times a candidate has been chosen
     //power profile stuff
