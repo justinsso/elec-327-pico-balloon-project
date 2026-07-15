@@ -14,7 +14,7 @@
 //     uint16_t symbols_sent;
 // } fsk_packet_t;
 
-void tx_encode_wspr_base(uint8_t *packet_out, sensor_data_t *sensors){
+void tx_encode_wspr_20m(uint8_t *packet_out, sensor_data_t *sensors){
     //maybe put in gridsquare as a field of sensors
     char gridsquare[7];
     gps_fix_t *fix = sensors->gps_fix;

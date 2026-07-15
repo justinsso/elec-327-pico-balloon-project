@@ -29,7 +29,6 @@
 
 /* ---------------- To-do list ---------------------------------- */
 
-//make packet initialization dynamically allocate memory
 //Add PCAS initialization to GPS module: https://github.com/micked99/ICT-Wspr-complete-setup/blob/main/ICT_WSPR/ICT_WSPR.ino
 //do GPS reset while still allowing warm start: https://github.com/dmalnati/picoinf_versioned/blob/main/src/GPS/GPS.h#L2274 https://docs.datagnss.com/rtk-board/files/T-5-1908-001-GNSS_Protocol_Specification-V2.3.pdf
 
@@ -83,24 +82,24 @@ fsk_packet_t wspr_20m = {
     .packet_n = WSPR_SYMBOL_COUNT,
     .tx_tmr_load = 22356,
     .tick_delay = 0,
-    .encode_method = &tx_encode_wspr_base,
+    .encode_method = &tx_encode_wspr_20m,
     .enabled = true,
 };
 
 pll_setting_t wspr_10m_set[4];
 uint8_t wspr_10m_packet[WSPR_SYMBOL_COUNT];
-fsk_packet_t wspr_10m = {
+fsk_packet_t wspr_telem = {
     .fsk_dev = 1.4648,
     .fsk_n = 4,
     .frame_interval_sec = 120,
     .tx_time_sec = 111,
     .base_freq = 28126100,
-    .freq_settings = wspr_20m_set,
+    .freq_settings = wspr_10m_set,
     .packet = wspr_10m_packet,
     .packet_n = WSPR_SYMBOL_COUNT,
     .tx_tmr_load = 22356,
     .tick_delay = 0,
-    .encode_method = &tx_encode_wspr_base,
+    .encode_method = &tx_encode_wspr_20m,
     .enabled = true
 };
 
@@ -136,7 +135,10 @@ fsk_packet_t wspr_10m = {
 //     .enabled = true,
 // };
 
-fsk_packet_t *femtotrak_packets[] = {&wspr_20m, &wspr_10m};
+#define NUM_PACKETS 2
+
+
+
 
 
 /* ---------------- Globals and state ----- */
@@ -162,14 +164,13 @@ typedef enum {
     SYS_TX,
 } sys_state_t;
 
-tx_state_t tx_state = {.packet_idx = 0, .tx_completed = false, .tx_fail = false, .num_packets = sizeof(femtotrak_packets)/sizeof(fsk_packet_t*), .symbols_sent = 0, .si5351_on = false};
+tx_state_t tx_state = {.packet_idx = 0, .tx_completed = false, .tx_fail = false, .num_packets = NUM_PACKETS, .symbols_sent = 0, .si5351_on = false};
 sys_state_t sys_state = SYS_INIT;
 led_state_t led_state = {.counter = 0, .mode=LED_ON, .position=0, .off_time=0, .on_time=0};
 
-//these timings are temporary and need to be reverted
 power_profile_t power_profiles[] = {
-    {PWR_CRITICAL, RTC_1HZ, 10, SLEEP_STANDBY, false, 3600},
-    {PWR_SAVE, RTC_1HZ, 5, SLEEP_STANDBY, true, 600},
+    {PWR_CRITICAL, RTC_1024HZ, 10, SLEEP_STANDBY, false, 600},
+    {PWR_SAVE, RTC_1024HZ, 5, SLEEP_STANDBY, true, 1200},
     {PWR_NORMAL, RTC_1024HZ, 1, SLEEP_STANDBY, true, 360}
 };
 
@@ -178,7 +179,7 @@ pwr_state_t pwr_state = {
     .charging = false,
     .prof_candidate = PWR_CRITICAL,
     .candidate_ctr = 0,
-    .pwr_profile = &power_profiles[PWR_CRITICAL], //start in lowest power state to allow caps to charge
+    .pwr_profile = &power_profiles[PWR_CRITICAL],
     .pwr_profile_override = false,
 };
 
@@ -242,31 +243,31 @@ void state_transition(sys_state_t new_state){
     switch (new_state) {
         case SYS_WAIT:
             debug_led_mode(&led_state, LED_BLINK_FAST);
-            debug_puts("[diag] Changed to SYS_WAIT\n");
+            debug_puts("[diag] State changed to SYS_WAIT\n");
             break;
         case SYS_GET_FIX:
             debug_led_mode(&led_state, LED_BLINK_SLOW);
-            debug_puts("[diag] Changed to SYS_GET_FIX\n");
+            debug_puts("[diag] State changed to SYS_GET_FIX\n");
             break;
         case SYS_PREP_SENS:
             debug_led_mode(&led_state, LED_PULSE_SLOW);
-            debug_puts("[diag] Changed to SYS_PREP_SENS\n");
+            debug_puts("[diag] State changed to SYS_PREP_SENS\n");
             break;
         case SYS_READ_SENS:
             debug_led_mode(&led_state, LED_PULSE_SLOW);
-            debug_puts("[diag] Changed to SYS_READ_SENS\n");
+            debug_puts("[diag] State changed to SYS_READ_SENS\n");
             break;
         case SYS_PREP_TX:
             debug_led_mode(&led_state, LED_PULSE_SLOW);
-            debug_puts("[diag] Changed to SYS_PREP_TX\n");
+            debug_puts("[diag] State changed to SYS_PREP_TX\n");
             break;
         case SYS_TX:
             debug_led_mode(&led_state, LED_ON);
-            debug_puts("[diag] Changed to SYS_TX\n");
+            debug_puts("[diag] State changed to SYS_TX\n");
             break;
         default:
             debug_led_mode(&led_state, LED_OFF);
-            debug_puts("[diag] Changed to SYS_INIT (somehow)\n");
+            debug_puts("[diag] State changed to SYS_INIT\n");
             break;
     }
     #endif
@@ -388,9 +389,11 @@ int main(void) {
     SYSCFG_DL_SYSCTL_CLK_init();
     DL_GPIO_clearPins(GPIOA, GPIO_DEBUG_LED_PIN);
 
-    debug_led_update(&led_state);
-
+    set_pwr_profile(&pwr_state);
     disable_gps();
+    #ifdef BLINK_DEBUG
+    debug_led_update(&led_state);
+    #endif
 
     #ifdef PRINT_DEBUG
     SYSCFG_DL_UART_DEBUG_init();
@@ -417,12 +420,14 @@ int main(void) {
     DL_RTC_enableClockControl(RTC);
 
     set_alarm1(STARTUP_TIME);
-    sys_state = SYS_WAIT;
+    state_transition(SYS_WAIT);
+
+    fsk_packet_t *packets[NUM_PACKETS] = {&wspr_20m, &wspr_telem};
 
     //initialize all packets by setting PLL parameters
     //these could be pre-computed, but it's easier and simpler if the microcontroller does it
-    for (int i = 0; i < (sizeof(femtotrak_packets)/sizeof(fsk_packet_t*)); i++){
-        init_fsk_packet(femtotrak_packets[i]);
+    for (int i = 0; i < (sizeof(packets)/sizeof(fsk_packet_t*)); i++){
+        init_fsk_packet(packets[i]);
     }
     
     uint32_t next_window = 0; //kind of spaghetti, but needed to expand the scope of one variable
@@ -437,7 +442,7 @@ int main(void) {
         if (g_timg0_wkup){
             g_timg0_wkup = false;
             if (sys_state == SYS_TX){
-                tx_sm_execute(&tx_state, femtotrak_packets, &sensors, &pwr_state);
+                tx_sm_execute(&tx_state, packets, &sensors, &pwr_state);
             }
         }
         if (g_gps_wkup){
@@ -482,9 +487,9 @@ int main(void) {
                         //maybe GPS UART is usually diabled and we will enable it here - for testing, leave that out until later
                         debug_puts("[diag] enabling GPS\n");
                         enable_gps();
+                        led_state.mode = LED_ON;
                         set_alarm1(g_unix_time+1);
                     } else {
-                        debug_puts("Cannot transmit now, waiting 10 seconds...\n");
                         set_alarm1(g_unix_time+10);
                     }
                 }
@@ -601,7 +606,7 @@ int main(void) {
             case SYS_TX: {
                 if ((alarm1_triggered() && !tx_state.si5351_on && !tx_state.tx_completed)){ //if we've hit the transmission alarm time
                     debug_puts("[diag] start sending packet...now!\n");
-                    tx_sm_execute(&tx_state, femtotrak_packets, &sensors, &pwr_state);
+                    tx_sm_execute(&tx_state, packets, &sensors, &pwr_state);
                 }
                 
                 if (tx_state.tx_completed){
@@ -678,10 +683,8 @@ void ADC12_1_INST_IRQHandler(void){
             g_sol_mv = (sol_raw * K_SOL)>>10;
             g_cap_mv = (cap_raw * K_CAP)>>10;
             g_vmcu_mv = (vmcu_raw * K_VMCU)>>10;
-            if (!pwr_state.charging){
-                DL_GPIO_setPins(GPIOA, GPIO_CAP_MON_EN_PIN); //disable monitor mosfet
-                DL_ADC12_disableConversions(ADC12_1_INST); //disable ADC to save power??
-            }
+            DL_GPIO_setPins(GPIOA, GPIO_CAP_MON_EN_PIN); //disable monitor mosfet
+            DL_ADC12_disableConversions(ADC12_1_INST); //disable ADC to save power??
             break;
         }
         default:
