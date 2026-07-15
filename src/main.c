@@ -69,37 +69,37 @@
 
 
 /* packet definitions */
-pll_setting_t wspr_base_set[4];
-uint8_t wspr_base_packet[WSPR_SYMBOL_COUNT];
-fsk_packet_t wspr_base = {
+pll_setting_t wspr_20m_set[4];
+uint8_t wspr_20m_packet[WSPR_SYMBOL_COUNT];
+fsk_packet_t wspr_20m = {
     .fsk_dev = 1.4648,
     .fsk_n = 4,
     .frame_interval_sec = 120,
     .tx_time_sec = 111,
-    .base_freq = 14095600,
-    .freq_settings = wspr_base_set,
-    .packet = wspr_base_packet,
+    .base_freq = 14097100,
+    .freq_settings = wspr_20m_set,
+    .packet = wspr_20m_packet,
     .packet_n = WSPR_SYMBOL_COUNT,
     .tx_tmr_load = 22356,
     .tick_delay = 0,
-    .encode_method = &tx_encode_wspr_base,
+    .encode_method = &tx_encode_wspr_20m,
     .enabled = true,
 };
 
-pll_setting_t wspr_telem_set[4];
-uint8_t wspr_telem_packet[WSPR_SYMBOL_COUNT];
+pll_setting_t wspr_10m_set[4];
+uint8_t wspr_10m_packet[WSPR_SYMBOL_COUNT];
 fsk_packet_t wspr_telem = {
     .fsk_dev = 1.4648,
     .fsk_n = 4,
     .frame_interval_sec = 120,
     .tx_time_sec = 111,
-    .base_freq = 14095600,
-    .freq_settings = wspr_telem_set,
-    .packet = wspr_telem_packet,
+    .base_freq = 28126100,
+    .freq_settings = wspr_10m_set,
+    .packet = wspr_10m_packet,
     .packet_n = WSPR_SYMBOL_COUNT,
     .tx_tmr_load = 22356,
     .tick_delay = 0,
-    .encode_method = &tx_encode_wspr_telem,
+    .encode_method = &tx_encode_wspr_20m,
     .enabled = true
 };
 
@@ -166,21 +166,21 @@ typedef enum {
 
 tx_state_t tx_state = {.packet_idx = 0, .tx_completed = false, .tx_fail = false, .num_packets = NUM_PACKETS, .symbols_sent = 0, .si5351_on = false};
 sys_state_t sys_state = SYS_INIT;
-led_state_t led_state = {.counter = 0, .mode=LED_BLINK_FAST, .position=0, .off_time=0, .on_time=0};
+led_state_t led_state = {.counter = 0, .mode=LED_ON, .position=0, .off_time=0, .on_time=0};
+
+power_profile_t power_profiles[] = {
+    {PWR_CRITICAL, RTC_1024HZ, 10, SLEEP_STANDBY, false, 600},
+    {PWR_SAVE, RTC_1024HZ, 5, SLEEP_STANDBY, true, 1200},
+    {PWR_NORMAL, RTC_1024HZ, 1, SLEEP_STANDBY, true, 360}
+};
 
 pwr_state_t pwr_state = {
     .mas_remaining = 0,
     .charging = false,
-    .prof_candidate = PWR_NORMAL,
+    .prof_candidate = PWR_CRITICAL,
     .candidate_ctr = 0,
-    .pwr_profile = &power_profiles[PWR_NORMAL],
+    .pwr_profile = &power_profiles[PWR_CRITICAL],
     .pwr_profile_override = false,
-};
-
-power_profile_t power_profiles[] = {
-    {PWR_CRITICAL, RTC_1HZ, 60, SLEEP_STANDBY, false, 3600},
-    {PWR_SAVE, RTC_1HZ, 10, SLEEP_STANDBY, true, 3600},
-    {PWR_NORMAL, RTC_1024HZ, NORMAL_MON_INTERVAL, SLEEP_STANDBY, true, 120}
 };
 
 gps_fix_t filler_gps_fix = {
@@ -243,24 +243,31 @@ void state_transition(sys_state_t new_state){
     switch (new_state) {
         case SYS_WAIT:
             debug_led_mode(&led_state, LED_BLINK_FAST);
+            debug_puts("[diag] State changed to SYS_WAIT\n");
             break;
         case SYS_GET_FIX:
             debug_led_mode(&led_state, LED_BLINK_SLOW);
+            debug_puts("[diag] State changed to SYS_GET_FIX\n");
             break;
         case SYS_PREP_SENS:
             debug_led_mode(&led_state, LED_PULSE_SLOW);
+            debug_puts("[diag] State changed to SYS_PREP_SENS\n");
             break;
         case SYS_READ_SENS:
             debug_led_mode(&led_state, LED_PULSE_SLOW);
+            debug_puts("[diag] State changed to SYS_READ_SENS\n");
             break;
         case SYS_PREP_TX:
             debug_led_mode(&led_state, LED_PULSE_SLOW);
+            debug_puts("[diag] State changed to SYS_PREP_TX\n");
             break;
         case SYS_TX:
             debug_led_mode(&led_state, LED_ON);
+            debug_puts("[diag] State changed to SYS_TX\n");
             break;
         default:
             debug_led_mode(&led_state, LED_OFF);
+            debug_puts("[diag] State changed to SYS_INIT\n");
             break;
     }
     #endif
@@ -382,7 +389,11 @@ int main(void) {
     SYSCFG_DL_SYSCTL_CLK_init();
     DL_GPIO_clearPins(GPIOA, GPIO_DEBUG_LED_PIN);
 
+    set_pwr_profile(&pwr_state);
     disable_gps();
+    #ifdef BLINK_DEBUG
+    debug_led_update(&led_state);
+    #endif
 
     #ifdef PRINT_DEBUG
     SYSCFG_DL_UART_DEBUG_init();
@@ -409,9 +420,9 @@ int main(void) {
     DL_RTC_enableClockControl(RTC);
 
     set_alarm1(STARTUP_TIME);
-    sys_state = SYS_WAIT;
+    state_transition(SYS_WAIT);
 
-    fsk_packet_t *packets[NUM_PACKETS] = {&wspr_base, &wspr_telem};
+    fsk_packet_t *packets[NUM_PACKETS] = {&wspr_20m, &wspr_telem};
 
     //initialize all packets by setting PLL parameters
     //these could be pre-computed, but it's easier and simpler if the microcontroller does it
@@ -479,7 +490,7 @@ int main(void) {
                         led_state.mode = LED_ON;
                         set_alarm1(g_unix_time+1);
                     } else {
-                        set_alarm1(g_unix_time+pwr_state.pwr_profile->transmit_interval);
+                        set_alarm1(g_unix_time+10);
                     }
                 }
                 break;

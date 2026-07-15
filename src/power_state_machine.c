@@ -67,10 +67,7 @@ void power_sm_execute(pwr_state_t *pwr_state, uint16_t sol_mv, uint16_t cap_mv, 
     //charging will override all other profles but this may change to make the system more flexible
 }
 
-void set_pwr_profile(pwr_state_t *pwr_state){
-    if (pwr_state->pwr_profile_override) return; //should this function return anything?
-    
-    enum sleep_mode sleep_profile = pwr_state->pwr_profile->default_sleep;
+void set_sleep_mode(enum sleep_mode sleep_profile){
     switch (sleep_profile){
         case SLEEP_STANDBY:
             DL_SYSCTL_setPowerPolicySTANDBY1();
@@ -82,9 +79,9 @@ void set_pwr_profile(pwr_state_t *pwr_state){
             DL_SYSCTL_setPowerPolicyRUN0SLEEP0();
             break;
     }
+}
 
-    enum rtc_period period = pwr_state->pwr_profile->wake_interval;
-
+void set_rtc_period(enum rtc_period period){
     switch (period){
         case RTC_1HZ: {
             DL_RTC_disableInterrupt(RTC, DL_RTC_INTERRUPT_PRESCALER0);
@@ -103,10 +100,20 @@ void set_pwr_profile(pwr_state_t *pwr_state){
     }
 }
 
+void set_pwr_profile(pwr_state_t *pwr_state){
+    if (pwr_state->pwr_profile_override) return; //should this function return anything?
+    
+    enum sleep_mode sleep_profile = pwr_state->pwr_profile->default_sleep;
+    set_sleep_mode(sleep_profile);
+
+    enum rtc_period period = pwr_state->pwr_profile->wake_interval;
+    set_rtc_period(period);
+}
+
 //power policy processor for transmission determines if the current packet should be transmitted based on current power level
 bool power_policy_tx(pwr_state_t *pwr_state, fsk_packet_t *packet, tx_state_t *tx_state){
     #ifdef ALWAYS_TX
-    return true;
+    return pwr_state->pwr_profile->enable_transmission;
     #endif
     //right now this is very simple. There could be more complexity in the future or maybe not
     //currently just follows a greedy algorithm

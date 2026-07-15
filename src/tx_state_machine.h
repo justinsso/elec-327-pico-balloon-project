@@ -109,7 +109,7 @@ static void set_tx_tmr(uint16_t load_value){
     enable_tx_tmr(true);
 }
 
-void tx_encode_wspr_base(uint8_t *packet_out, sensor_data_t *sensors);
+void tx_encode_wspr_20m(uint8_t *packet_out, sensor_data_t *sensors);
 
 void tx_encode_wspr_telem(uint8_t *packet_out, sensor_data_t *sensors);
 
