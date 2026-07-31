@@ -4,7 +4,7 @@ A lightweight, solar-powered HF picoballoon tracker built from scratch for ELEC 
 (Digital Systems Laboratory) at Rice University, Spring 2026. The board is designed
 to sleep on supercap power, wake on an RTC interval, acquire a GPS fix, sample its
 environment, and transmit position and telemetry over **WSPR** and **JS8Call** on
-the 20 m amateur band — where a global network of receivers logs the signal and
+the 20m amateur band — where a global network of receivers logs the signal and
 reports it to public databases like [WSPRnet](https://www.wsprnet.org).
 
 > **Project website:** —
@@ -25,32 +25,32 @@ Course: **ELEC 327 — Digital Systems Laboratory**, Rice University, Spring 202
 
 ## What it does
 
-A picoballoon is a small, latex- or mylar-based balloon that floats at altitude
-for days to weeks on negligible payload. To be useful as an atmospheric tracker,
+A picoballoon tracker is a small, solar-powered device carried by a latex- or mylar-based superpressure balloon that floats at altitude
+for days to weeks. To be useful as an atmospheric tracker,
 the payload has to be:
 
-- **Small enough** that the balloon can lift it (target: a few grams).
+- **Small enough** that the balloon can lift it (target: 1-10 grams (with solar panels)).
 - **Self-powered**, because there is no way to swap a battery in flight.
-- **Loud enough on the radio** that a tiny antenna and milliwatt-class transmitter
+- **Transmission decodeable beneath the noise floor** so that a tiny antenna and milliwatt-class transmitter
   can be picked up by ground stations across the planet.
 
 The board addresses all three. The MSPM0G3507 is the brain; supercaps charged
 by a small solar panel power everything; an Si5351A clock generator synthesizes
-precise RF tones for narrow-band digital modes (WSPR and JS8) that decode well
-below the noise floor. The 20 m amateur band gives long propagation paths
+precise RF tones for narrow-band digital modes (WSPR and JS8 (and more in the future)) that decode well
+below the noise floor. The 20m amateur band gives long propagation paths
 during daytime hours.
 
 ## System Overview
 
 | Subsystem        | Component                          | Status            | Notes                                                                                  |
 | ---------------- | ---------------------------------- | ----------------- | -------------------------------------------------------------------------------------- |
-| Microcontroller  | TI MSPM0G3507                      | Bring-up          | Custom PCB; flashed and reachable via SWD. Sleep/wake state machine is design-only.    |
+| Microcontroller  | TI MSPM0G3507                      | Working           | Custom PCB; flashed and reachable via SWD. State machine functional                    |
 | GPS              | ATGM336H                           | Working           | NMEA 0183 over UART at 9600 8N1, parsed with `minmea`. PPS wired but unused.           |
 | RF Synthesizer   | Si5351A                            | Working           | I²C driver with PLL math, Farey rational approximation, quadrature outputs, and PLL-only frequency-shift helpers for WSPR/JS8. |
-| Reference clock  | 25 MHz TCXO (0.5 ppm)              | On board          | Si5351 reference. WSPR's ~1.5 Hz tone spacing at 14 MHz needs this stability.          |
-| Energy storage   | 2× Knowles 7 F, 2.7 V supercap     | On board          | In series → 3.5 F effective at 5.4 V. ~51 J at full charge; useable energy depends on rail-collapse cutoff. |
-| Power source     | Polycrystalline solar panel        | On board          | Geometry and mounting still being characterized.                                       |
-| Sensors          | BME280, LTR390                     | On board          | On the I²C bus. Firmware drivers not implemented in this revision.                     |
+| Reference clock  | 24 MHz TCXO (0.5 ppm)              | Working          | Si5351 reference. WSPR's ~1.5 Hz tone spacing at 14 MHz needs this stability.          |
+| Energy storage   | ABRACON 5F 5.5v Supercapacitor     | Working          | ~75J total energy, 233mAh useable (from 5.5 to 2.7v) |
+| Power source     | Polycrystalline solar panel        | Working          | 4-6 cells in series (6 for use without MPPT boost converter) superglued to a 3D printed frame|
+| Sensors          | BME280, LTR390                     | Working          | On the I²C bus. BME280 driver working, LTR390 not placed currently since it was not in stock at the time of assembly|
 | RF amplifier     | Buffer-gate amplifier (DMG2302 driver) | **Out of scope**  | Designed and simulated, **not populated**. See [Future Work](#future-work).            |
 | RF filters       | 5th-order Elliptic LPF             | **Out of scope**  | Designs for both 20 m (15 MHz cutoff) and 10 m (30 MHz cutoff) exist; **not populated**. |
 | RF switch        | SKY13350-385LF (×2)                | **Out of scope**  | Only needed if the amplifier and band-switching are populated.                         |
@@ -66,30 +66,21 @@ during daytime hours.
 
 The team's original goals for this revision included a populated RF amplifier and
 harmonic-suppression filter, an end-to-end firmware state machine driving WSPR/JS8
-transmissions, and a ~$20 BOM target. Reality after schematic capture and bench
-work:
+transmissions, and a ~$20 BOM target. Reality after reevaluation:
+TODO: revise this
 
-- **RF amp + filters out of scope.** Designs (DMG2302 buffer-gate amp + 5th-order
+- **RF amp + filters out of scope.** Designs (DMG2302 class E or buffer-gate amp + 5th-order
   Elliptic LPFs for 20 m and 10 m) and Marki Microwave simulations are committed to
   the repo, but neither was populated on this revision to keep the bring-up surface
-  small. The Si5351 drives the antenna match directly.
-- **Single band shipped.** Both 20 m and 10 m were considered; only the 20 m path
-  is exercised in firmware and matched at the antenna.
-- **BOM expanded.** The original ~$20 target moved to a roughly **mid-tens-of-dollars**
-  estimate after RF parts, two supercaps in series for headroom, and tariffs were
-  factored in. Several components — including the **MSPM0G3507** and pieces Luke
-  brought in from prior work — did not need to be re-ordered, so the team's
-  out-of-pocket cost is lower than a from-scratch build.
-- **Firmware integration is design-only.** GPS NMEA parsing and Si5351 frequency
-  synthesis are working drivers; the wake/transmit state machine, WSPR encoder, and
-  sensor reads are designed but not yet integrated.
+  small. The Si5351 drives the antenna directly like the Traquito tracker.
+- **Power path simplified** The original plans included a complicated balancing system for handling the two supercapacitors and some additional high side switches. Using a series 5.5v supercapacitor module, we were able to remove the balancer, and reduce the number of switches to 3 plus one more for some (now unneeded) power path management.
 
 ## Radio Protocols
 
 - **WSPR** (Weak Signal Propagation Reporter) — 2-minute frames carrying
   callsign + 4-character grid + power. Decodable at extremely low SNR; reception
   reports are aggregated worldwide on [WSPRnet](https://www.wsprnet.org). Uses
-  the [WSPR-style telemetry encoding](https://qrp-labs.com/flights/s4#protocol)
+  the [QRP Labs S-4 WSPR-style telemetry encoding](https://qrp-labs.com/flights/s4#protocol)
   to pack altitude, temperature, and battery voltage into the otherwise-free
   callsign/grid fields.
 - **JS8Call** — keyboard-to-keyboard messaging built on top of FT8's tone
@@ -103,43 +94,31 @@ The board is *designed* for perpetual solar-powered flight with no battery
 replacement. The flow below is the intended state machine; integration in
 firmware is future work for this revision.
 
-1. Solar panel charges the supercap pair through overvoltage-limited charging.
-2. The MCU sits in `STANDBY1` between transmit windows; an RTC alarm wakes it.
+1. Solar panel charges the supercapacitor.
+2. The MCU sits in `STANDBY1` between transmit windows and periodically checks whether it is near a transmit window.
 3. **Check power** — ADC reads the supercap and panel voltage dividers; if
    energy is below threshold, skip this slot and return to sleep.
-4. **Atmospheric data** — power up the I²C sensors (BME280, LTR390), read,
+4. **GPS** — power up the ATGM336H, wait for a fix, sync the RTC to GPS time,
    power down.
-5. **GPS** — power up the ATGM336H, wait for a fix, sync the RTC to GPS time,
+5. **Atmospheric data** — power up the I²C sensors (BME280), read,
    power down.
-6. **Send data** — configure the Si5351, enable output, clock out a WSPR (and
+7. **Send data** — configure the Si5351, enable output, clock out a WSPR (and
    optionally JS8) frame aligned to the 2-minute boundary, disable output.
-7. Return to `STANDBY1` and reprogram the RTC alarm.
+8. Return to `STANDBY1` and reprogram the alarm.
 
 ### Supercap energy budget
 
-Two 7 F, 2.7 V Knowles supercapacitors in series produce a 3.5 F effective
-capacitance at a 5.4 V max rail. Stored energy is `½ C V²`:
+A 5.5v 5F supercapacitor holds 76J in theory, but since our system only operates at voltages
+above 2.7v (the minimum voltage required for GPS acquisition) and uses a linear regulator to 
+drop the voltage from the capacitor to the components, a proxy for useable energy is better measured in mAs (milliamp-seconds)
 
 ```
-E_full   = ½ · 3.5 F · (5.4 V)² ≈ 51 J
+Q_full   = (5.5v-2.7v)*5F = 14000mAs
 ```
-
-The Si5351 is the limiting consumer on the lower end — its minimum supply is
-2.5 V — so the useable window is constrained either by that floor or by the
-3.3 V LDO dropout, whichever is hit first. Useable energy at the 3.3 V cutoff
-is roughly:
-
-```
-E_usable = ½ · 3.5 F · (5.4² − 3.3²) ≈ 32 J
-```
-
-Since the two caps are in series, balancing or per-cap overvoltage protection
-is required to keep one cap from absorbing all the panel current; this
-constraint is reflected in the schematic.
 
 ## Telemetry (designed payload)
 
-Each transmission is intended to carry:
+Transmissions is intended to carry:
 
 - GPS latitude, longitude, altitude
 - Barometric pressure, humidity, temperature
@@ -152,31 +131,29 @@ Each transmission is intended to carry:
 
 The ELEC 327 final-project rubric awards credit for using MSPM0 hardware
 peripherals beyond those covered in lab (TIMG/TIMA timer interrupts, PWM,
-SPI TX). This project's headliners are **I²C** and **UART**:
+SPI TX). This project's headliners are **RTC** and **UART**:
 
 | Module        | Status   | Role                                                                                       |
 | ------------- | -------- | ------------------------------------------------------------------------------------------ |
 | **UART** (×2) | Working  | UART0 = XDS-110 backchannel for `printf` debug; UART1 = NMEA stream from the ATGM336H GPS, ISR-driven into a single-slot mailbox. |
-| **I²C**       | Working  | 400 kHz controller bus to the Si5351A. **Polling-mode controller** (see Engineering Choices). |
+| **Bit-banged I²C**       | Working  | 50 kHz controller bus to the Si5351A. **Polling-mode bit-banged controller** (see Engineering Choices). |
 | **GPIO**      | Working  | Power gating for peripherals; PPS input from GPS; status LEDs.                             |
 | **SYSCTL / Configuration NVM** | Working | Clock-tree configuration; NVM reconfigured to disable BSL invocation on the I²C SDA pin (see [Engineering Challenges](#engineering-challenges)). |
-| **RTC**       | Planned  | Will wake the MCU from `STANDBY1` on a programmed interval.                                |
-| **ADC**       | Planned  | Will read supercap and solar-panel voltage dividers for the power-policy check.            |
+| **RTC**       | Working  | Will wake the MCU from `STANDBY1` on a programmed interval.                                |
+| **ADC**       | Working  | Will read supercap and solar-panel voltage dividers for the power-policy check.            |
 
 ## Engineering Challenges
 
-### Polling-mode I²C as a deliberate choice
+### Polling-mode bit-banged I²C as a deliberate choice
 
-The Si5351 driver uses **polling** rather than interrupt-driven I²C, even though
-interrupts are the more idiomatic embedded pattern. Two reasons:
-
-- **Simpler determinism for back-to-back register writes.** PLL and multisynth
-  programming requires writing 9-byte register groups in a fixed order; the
-  controller code never has anything else to do on this bus, so blocking on
-  the FIFO/IDLE flags reads more clearly than juggling completion semaphores.
-- **No latency advantage from interrupts here.** I²C transfers at 400 kHz are
-  short relative to the radio framing windows and not on a hot path. The MCU
-  has nothing more useful to do during a write than wait for it.
+Previously, the project used polling with the hardware I2C module, but we ran into problems with reliability.
+Polling was originally chosen over interrupts since our I2C writes were sparse and an interrupt-based system would require implementing 
+a queue, a simple scheduler, a way to change the microcontroller's default sleep state temporarily, and a few flags. It wouldn't be that hard,
+but the power savings would be miniscule since transferring 9 bytes (for example to set the PLL registers on the Si5351) takes 1.6ms at 50kHz clock speed.
+Assuming the core draws 4mA while running, the energy used is 6.4uJ. These transfers also only happen at very low rates (on the order of 10Hz at most). 
+Since polling provided no benefits to bitbanging since I2C is a synchronous protocol (so we didn't have to disable interrupts),
+we decided to use a library originally authored by cnlohr that implements the I2C protocol in software. Everything is constant-time
+and we don't have to worry about the possibility of the processor hanging if the I2C peripheral gets into an undefined state.
 
 The GPS UART, by contrast, *is* interrupt-driven — bytes arrive
 asynchronously at 9600 baud and need to be drained without blocking the main
@@ -236,13 +213,21 @@ known state.
 │   ├── uart_pin_plan.md            # UART assignments and pin map
 │   ├── syscfg_changes.md           # SysConfig steps to add UART1
 │   └── pc_test/                    # Host-side parser smoke test (Linux/macOS)
-└── si5351_I2C_CCS/                 # Si5351 driver subproject (CCS)
-    ├── si5351lib.h                 # Public driver API
+├── si5351_I2C_CCS/                 # Si5351 driver subproject (CCS)
+|   ├── si5351lib.h                 # Public driver API
+|   ├── si5351lib.c                 # Driver impl: I²C transfers, PLL/multisynth math,
+|   │                               # Farey-sequence rational approximation, quadrature
+|   │                               # output, WSPR/JS8 frequency-change helpers
+|   ├── si5351.syscfg               # I²C1 on PA17/PA18, 400 kHz
+|   └── si5351_workspace.theia-workspace
+└── src/
+    ├── main.c                      # Initialization and main state machine
     ├── si5351lib.c                 # Driver impl: I²C transfers, PLL/multisynth math,
     │                               # Farey-sequence rational approximation, quadrature
     │                               # output, WSPR/JS8 frequency-change helpers
     ├── si5351.syscfg               # I²C1 on PA17/PA18, 400 kHz
     └── si5351_workspace.theia-workspace
+TODO: list all files (this should be done by LLM if necessary)
 ```
 
 ## Hardware
@@ -251,11 +236,8 @@ known state.
 
 | Property             | Choice                          | Why                                                                        |
 | -------------------- | ------------------------------- | -------------------------------------------------------------------------- |
-| Layer count          | 2-layer with solid ground plane | Bottom layer is an uninterrupted ground plane for return paths.            |
-| Thickness            | 0.8 mm                          | ~50% lighter than standard 1.6 mm — relevant for a flying payload.         |
-| Capacitor dielectric | C0G / NP0 (0805)                | Zero temperature drift, essential at the −40 °C overnight altitude regime. |
-| Inductor type        | Wire-wound ceramic core (Coilcraft 1206CS) | Higher Q than multilayer parts in the LC filter passband.                   |
-| Trace width          | ~1.5 mm                         | Targets 50 Ω impedance on 0.8 mm FR4 for the RF section.                   |
+| Layer count          | 2-layer with solid ground plane | Both layers have ground planes with vias placed to optimize return paths            |
+| Thickness            | 1.6 mm                          | Standard JLCPCB PCB thickness. We may make it lighter in the future        |
 | MCU logic            | 3.3 V GPIO                      | Native MSPM0 logic levels, compatible with the (future) CMOS RF switches.  |
 
 ## Build & Flash
@@ -326,9 +308,9 @@ Order references:
 
 - [Mouser cart](https://www.mouser.com/Tools/Project/Details?projectGuid=c7d26487-c172-4645-9b8e-ddc7e1da9bd4) — Si5351, TCXO, supercaps, sensors, RLCs, MOSFETs.
 - Amazon orders — solar panels and GPS modules:
-  [solar #1](https://www.amazon.com/gp/product/B0DHPCFJD6),
-  [solar #2](https://www.amazon.com/gp/product/B0F1TS7FXX),
-  [GPS](https://www.amazon.com/gp/product/B09LQDG1HY).
+  [BME280 breakout for sensor harvesting](https://www.amazon.com/gp/product/B0DHPCFJD6),
+  [solar cells (fragile!)](https://www.amazon.com/gp/product/B0F1TS7FXX),
+  [GPS breakout for module harvesting](https://www.amazon.com/gp/product/B09LQDG1HY).
 
 ## Results
 
@@ -336,11 +318,11 @@ Order references:
 > measurements come in.
 
 - **Sleep current draw** (target < 10 µA in `STANDBY1`): _TBD_
-- **GPS fix time, cold start**: _TBD_
-- **Si5351 frequency accuracy on 20 m** (vs. SDR / counter): _TBD_
+- **GPS fix time, cold start**: less than 60 seconds
+- **Si5351 frequency accuracy on 20 m** (vs. SDR / counter): within ~20Hz of target
 - **Transmit power into 50 Ω** (no amplifier): _TBD_
-- **Bench WSPR reception** (loop-back to local SDR): _TBD_
-- **First over-the-air WSPR reception logged on WSPRnet**: _TBD_
+- **Bench WSPR reception** (loop-back to local SDR): Working
+- **First over-the-air WSPR reception logged on WSPRnet**: Working
 - **Source lines of code** (`cloc` over `ATGM336H UART/` and `si5351_I2C_CCS/`,
   excluding vendored `minmea` and CCS-generated files): _TBD_
 
@@ -349,21 +331,10 @@ Order references:
 - **Populate the RF amplifier and harmonic-suppression filter.** The current
   revision transmits at the Si5351's native drive level into a simple matching
   network. The committed amplifier design uses a **DMG2302** logic-gate buffer as
-  a Class-D-style PA fed from the Si5351 outputs (~160 mW target out, ~75%
+  a Class-E-style PA fed from the Si5351 outputs (~160 mW target out, ~75%
   efficiency simulated). The 5th-order Elliptic LPF then suppresses harmonics to
   roughly −43 dBc on 20 m, well inside the unattended-transmission requirement.
-- **Implement the wake/TX state machine.** Tie together the existing GPS UART
-  and Si5351 drivers, add the BME280/LTR390 I²C drivers, add an ADC sweep over
-  the supercap and panel dividers, and gate behavior on the resulting energy
-  budget.
-- **WSPR encoder.** Add the encoded callsign + grid + power tone-sequence
-  generator that drives the Si5351 frequency-shift helper.
-- **Day/night power policy.** ADC-driven cadence: 2-frame transmissions in
-  daylight, JS8-only at dusk, beacon-skip at night.
-- **PPS-based time discipline.** Sub-second WSPR slot alignment without keeping
-  the GPS module powered between transmissions.
-- **Mechanical work.** Balloon envelope selection, payload enclosure, antenna
-  (a quarter-wave wire works at 20 m), and pre-flight float testing.
+- 
 
 ## References
 
