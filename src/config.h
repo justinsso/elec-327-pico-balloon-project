@@ -1,10 +1,11 @@
 //#define PRINT_DEBUG //comment out to disable debug messages (debug messages cost some time and power)
 #define BLINK_DEBUG //whether to use debug led blinks to communicate state
-#define PRINT_ALARM
+//#define PRINT_ALARM
 #define ALWAYS_TX
 
-#define TRANSMISSION_WINDOW_EARLY_THRESHOLD (3*60) //
-#define TRANSMISSION_PREPARE_TIME 30
+#define TRANSMISSION_WINDOW_EARLY_THRESHOLD (10*60) //
+#define TRANSMISSION_PREPARE_TIME 120
+#define OVERRIDE_TX_EARLY_CHECK
 
 /* State machine parameters*/
 #define STARTUP_TIME 5 //time from initial power to first GPS aqcuisition (in seconds)

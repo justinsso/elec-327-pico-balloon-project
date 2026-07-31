@@ -14,7 +14,7 @@
 //     uint16_t symbols_sent;
 // } fsk_packet_t;
 
-void tx_encode_wspr_20m(uint8_t *packet_out, sensor_data_t *sensors){
+void tx_encode_wspr_20m(tx_state_t *tx_state, uint8_t *packet_out, sensor_data_t *sensors){
     //maybe put in gridsquare as a field of sensors
     char gridsquare[7];
     gps_fix_t *fix = sensors->gps_fix;
@@ -22,7 +22,7 @@ void tx_encode_wspr_20m(uint8_t *packet_out, sensor_data_t *sensors){
     wspr_encode(CALLSIGN, gridsquare, 10, packet_out);
 }
 
-void tx_encode_wspr_telem(uint8_t *packet_out, sensor_data_t *sensors){
+void tx_encode_wspr_telem(tx_state_t *tx_state, uint8_t *packet_out, sensor_data_t *sensors){
     char msg_loc[7];
     char msg_call[13];
     int8_t msg_dbm;
@@ -36,13 +36,14 @@ void tx_encode_wspr_telem(uint8_t *packet_out, sensor_data_t *sensors){
     wspr_encode(msg_call, msg_loc, msg_dbm, packet_out);
 }
 
-void tx_encode_js8_part1(uint8_t *packet_out, sensor_data_t *sensors){
-    return;
-}
 
-void tx_encode_js8_part2(uint8_t *packet_out, sensor_data_t *sensors){
-    return;
-}
+// void tx_encode_js8(tx_state_t *tx_state, uint8_t *packet_out, sensor_data_t *sensors){
+//     //since JS8 encoding can generate multiple frames, we will need to modify the tx state
+//     //this likely will take some re-architecturing
+
+//     //whenever this is called for the first time, miniJS8_buildFrames is called to construct the frames from text
+//     return;
+// }
 
 void init_fsk_packet(fsk_packet_t *fsk_packet){
     for (int i = 0; i<fsk_packet->fsk_n; i++){
@@ -106,7 +107,7 @@ void tx_sm_execute(tx_state_t *tx_state, fsk_packet_t **fsk_packets, sensor_data
                 set_tx_tmr(packet->tick_delay + LFCLK_HZ); //add extra second
                 enable_tx_tmr(true);
                 //encode packet
-                packet->encode_method(packet->packet, sensors);
+                packet->encode_method(tx_state, packet->packet, sensors);
                 //turn on transmitter power
                 enable_i2c_subsystem();
                 tx_state->si5351_on = true;

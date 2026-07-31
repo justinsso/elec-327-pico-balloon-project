@@ -93,13 +93,13 @@ fsk_packet_t wspr_telem = {
     .fsk_n = 4,
     .frame_interval_sec = 120,
     .tx_time_sec = 111,
-    .base_freq = 28126100,
+    .base_freq = 14097100,
     .freq_settings = wspr_10m_set,
     .packet = wspr_10m_packet,
     .packet_n = WSPR_SYMBOL_COUNT,
     .tx_tmr_load = 22356,
     .tick_delay = 0,
-    .encode_method = &tx_encode_wspr_20m,
+    .encode_method = &tx_encode_wspr_telem,
     .enabled = true
 };
 
@@ -168,10 +168,11 @@ tx_state_t tx_state = {.packet_idx = 0, .tx_completed = false, .tx_fail = false,
 sys_state_t sys_state = SYS_INIT;
 led_state_t led_state = {.counter = 0, .mode=LED_ON, .position=0, .off_time=0, .on_time=0};
 
+//for some reason RTC_1HZ doesn't work unless you're in debug mode
 power_profile_t power_profiles[] = {
     {PWR_CRITICAL, RTC_1024HZ, 10, SLEEP_STANDBY, false, 600},
-    {PWR_SAVE, RTC_1024HZ, 5, SLEEP_STANDBY, true, 1200},
-    {PWR_NORMAL, RTC_1024HZ, 1, SLEEP_STANDBY, true, 360}
+    {PWR_SAVE, RTC_1024HZ, 5, SLEEP_STANDBY, true, 1800},
+    {PWR_NORMAL, RTC_1024HZ, 1, SLEEP_STANDBY, true, 600}
 };
 
 pwr_state_t pwr_state = {
@@ -224,7 +225,7 @@ volatile bool g_alarm1_primed = false;
 volatile bool g_alarm2_primed = false;
 volatile uint32_t g_pwr_alarm = 0; //time at which to trigger ADC
 volatile uint32_t g_watchdog_alarm = 0;
-volatile uint32_t g_pwr_alarm_interval = NORMAL_MON_INTERVAL;
+//volatile uint32_t g_pwr_alarm_interval = NORMAL_MON_INTERVAL;
 
 gps_fix_t g_gps_fix;
 bool gps_has_gga = false;
@@ -233,6 +234,7 @@ bool gps_has_rmc = false;
 // start the ADC conversion to monitor 
 void adc_start_mon(){
     DL_GPIO_clearPins(GPIOA, GPIO_CAP_MON_EN_PIN); //enable monitor mosfet
+    //delay_cycles(320); //10 microseconds
     DL_ADC12_enableConversions(ADC12_1_INST); //enable conversions - I think this is necessary
     DL_ADC12_startConversion(ADC12_1_INST); //trigger ADC to start conversion
 }
@@ -242,27 +244,27 @@ void state_transition(sys_state_t new_state){
     #ifdef BLINK_DEBUG
     switch (new_state) {
         case SYS_WAIT:
-            debug_led_mode(&led_state, LED_BLINK_FAST);
+            debug_led_mode(&led_state, LED_BLINK_SLOW);
             debug_puts("[diag] State changed to SYS_WAIT\n");
             break;
         case SYS_GET_FIX:
-            debug_led_mode(&led_state, LED_BLINK_SLOW);
+            debug_led_mode(&led_state, LED_BLINK_FAST);
             debug_puts("[diag] State changed to SYS_GET_FIX\n");
             break;
         case SYS_PREP_SENS:
-            debug_led_mode(&led_state, LED_PULSE_SLOW);
+            debug_led_mode(&led_state, LED_BLINK_FAST);
             debug_puts("[diag] State changed to SYS_PREP_SENS\n");
             break;
         case SYS_READ_SENS:
-            debug_led_mode(&led_state, LED_PULSE_SLOW);
+            debug_led_mode(&led_state, LED_PULSE_FAST);
             debug_puts("[diag] State changed to SYS_READ_SENS\n");
             break;
         case SYS_PREP_TX:
-            debug_led_mode(&led_state, LED_PULSE_SLOW);
+            debug_led_mode(&led_state, LED_PULSE_FAST);
             debug_puts("[diag] State changed to SYS_PREP_TX\n");
             break;
         case SYS_TX:
-            debug_led_mode(&led_state, LED_ON);
+            debug_led_mode(&led_state, LED_PULSE_SLOW);
             debug_puts("[diag] State changed to SYS_TX\n");
             break;
         default:
@@ -357,7 +359,7 @@ void set_time_from_fix(void){
     struct tm utc_time = {0};
 
     utc_time.tm_year = g_gps_fix.year - 1900;
-    utc_time.tm_mon = g_gps_fix.month; //does this require correction
+    utc_time.tm_mon = g_gps_fix.month - 1; //NMEA is 1-12, tm is 0-11
     utc_time.tm_mday = g_gps_fix.day;
     utc_time.tm_hour = g_gps_fix.hours;
     utc_time.tm_min = g_gps_fix.minutes;
@@ -365,7 +367,9 @@ void set_time_from_fix(void){
     utc_time.tm_isdst = 0;          // Must be 0 for UTC (No Daylight Saving Time)
 
     uint32_t new_unix_time = (uint32_t)mktime(&utc_time);
-    if (new_unix_time>=g_unix_time){
+    debug_printf("[diag] new calculated unix time is: %d\r\n", new_unix_time);
+    debug_printf("[diag] current time is: %d\r\n", g_unix_time);
+    if ((int64_t)new_unix_time - (int64_t)g_unix_time >= -5) { //give a 5-second margin since there is some clock drift (RTC has correction, but that is not implemented yet)
         g_unix_time = new_unix_time; //protect against bug if somehow, the current time reading is in the past
         //I really doubt our ballon will run into a wormhole or PhoneWave (Name Subject to Change), but who knows?
     } else {
@@ -453,7 +457,7 @@ int main(void) {
             if (sys_state != SYS_TX){
                 debug_printf("raw solar reading: %dmV\r\n", g_sol_mv);
                 debug_printf("raw capacitor reading: %dmV\r\n", g_cap_mv);
-                debug_printf("raw vmcu reading: %dmV\r\n", g_vmcu_mv);
+                //debug_printf("raw vmcu reading: %dmV\r\n", g_vmcu_mv);
             }
             g_adc_conv_done = false;
         }
@@ -471,11 +475,13 @@ int main(void) {
         }
 
         /*Power monitoring timer*/
-        if ((g_unix_time >= g_pwr_alarm) && (!pwr_state.charging)){
+        if ((g_unix_time >= g_pwr_alarm) && (!pwr_state.boosting)){
             uint32_t pwr_alarm_interval = pwr_state.pwr_profile->mon_interval;
             g_pwr_alarm = g_unix_time + pwr_alarm_interval;
             adc_start_mon(); //slow passive power monitor
+            debug_printf("trigger ADC!\r\n");
         }
+        //in boost mode, ADC will be triggered by timer in order to sync with PWM
         
         switch (sys_state){
             case SYS_WAIT:{ //default state while waiting between transmissions
@@ -547,6 +553,11 @@ int main(void) {
                 debug_printf("[time] next window in %d seconds \r\n", r);
                 debug_printf("[time] next window at %d timestamp \r\n", next_window);
 
+                #if defined(OVERRIDE_TX_EARLY_CHECK)
+                    bool early_check = true;
+                #else
+                    bool early_check = tx_window_early;
+                #endif
                 if (tx_window_early) {
                     //debug_puts("[diag] Transmit window soon!\n");
                     state_transition(SYS_PREP_SENS);
@@ -622,7 +633,7 @@ int main(void) {
                         alarm_dt += pwr_state.pwr_profile->transmit_interval;
                     }
                     debug_printf("[time] next alarm in %d seconds", alarm_dt);
-                    set_alarm1(g_unix_time + alarm_dt);
+                    set_alarm1(g_unix_time + alarm_dt - TRANSMISSION_PREPARE_TIME);
                 }
                 break;
             }
@@ -675,14 +686,14 @@ void RTC_IRQHandler(void) {
 
 void ADC12_1_INST_IRQHandler(void){
     switch (DL_ADC12_getPendingInterrupt(ADC12_1_INST)) {
-        case DL_ADC12_IIDX_MEM2_RESULT_LOADED: {
+        case DL_ADC12_IIDX_MEM1_RESULT_LOADED: {
             g_adc_conv_done = true;
             volatile uint16_t sol_raw = DL_ADC12_getMemResult(ADC12_1_INST, DL_ADC12_MEM_IDX_0);
             volatile uint16_t cap_raw = DL_ADC12_getMemResult(ADC12_1_INST, DL_ADC12_MEM_IDX_1);
-            volatile uint16_t vmcu_raw = DL_ADC12_getMemResult(ADC12_1_INST, DL_ADC12_MEM_IDX_2);
+            //volatile uint16_t vmcu_raw = DL_ADC12_getMemResult(ADC12_1_INST, DL_ADC12_MEM_IDX_2);
             g_sol_mv = (sol_raw * K_SOL)>>10;
             g_cap_mv = (cap_raw * K_CAP)>>10;
-            g_vmcu_mv = (vmcu_raw * K_VMCU)>>10;
+            //g_vmcu_mv = (vmcu_raw * K_VMCU)>>10;
             DL_GPIO_setPins(GPIOA, GPIO_CAP_MON_EN_PIN); //disable monitor mosfet
             DL_ADC12_disableConversions(ADC12_1_INST); //disable ADC to save power??
             break;

@@ -6794,6 +6794,16 @@
 		)
 		(uuid "783a0aa7-72b4-4522-94aa-60e68cae3742")
 	)
+	(text "XC6136C18AMR supervisor"
+		(exclude_from_sim no)
+		(at 340.36 149.225 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "7a216e6f-32ad-40cb-8751-945812f1d4b2")
+	)
 	(text "TG2520SMN 24.0000M-MCGNNM0"
 		(exclude_from_sim no)
 		(at 241.3 200.66 0)

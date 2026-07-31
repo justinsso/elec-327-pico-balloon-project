@@ -34,6 +34,18 @@ void power_sm_execute(pwr_state_t *pwr_state, uint16_t sol_mv, uint16_t cap_mv, 
     int32_t mas = SUPERCAP_FARADS * ((int32_t)cap_mv - MIN_TX_MV) - MIN_CAPACITY;
     pwr_state->mas_remaining = (mas > 0) ? (uint32_t)mas : 0;
 
+    //TODO: should boost mode turn off vmcu sensing or should that always be turned off
+    //should a power state change reset the transmission timer? (probably doesn't matter much for long term usage though)
+    //passive charging is determined by whenever the solar voltage exceeds the capacitor voltage
+    //boosting is activated when the solar voltage passes is mppt voltage (and is higher than the capacitor voltage) plus a margin and is below a certain other margin
+    //boosting mode turns off normal power mode determination and turns on faster ADC sampling (at 1024Hz or less)
+    //instead of running the profile switch logic power_sm_execute runs the mppt control loop
+    //boost pwm starts at a low duty cycle and runs the control loop to drive the solar voltage down to the point
+    //where Vmpp is reached. It then aims to keep it at regulation until a upper boost threshold is reached
+    //boost mode doesn't turn on again until it reches below a certain voltage
+    // pwr_state->charging = (sol_mv>cap_mv);
+    // pwr_state->boosting = (pwr_state->charging && sol_mv>BOOST_VOLTAGE_THRESHOLD);
+    
     //right now, we won't decide whether we're in the charging stage. Instead charging will be done passively
     //determine power state using voltage
     //maybe go through the whole tree if the voltage starts low?

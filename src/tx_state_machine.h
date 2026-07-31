@@ -58,7 +58,7 @@ typedef struct fsk_packet_s{
     uint32_t base_freq; //starting frequency
     uint16_t packet_n; //number of symbols in a transmission
     uint8_t *packet; //stores symbols to send
-    void (*encode_method)(uint8_t*, sensor_data_t*); //function pointer to an encode method that encodes the symbols into the pointer passed to it and pulls from sensor data struct
+    void (*encode_method)(tx_state_t*, uint8_t*, sensor_data_t*); //function pointer to an encode method that encodes the symbols into the pointer passed to it and pulls from sensor data struct
     bool enabled;
 } fsk_packet_t;
 
@@ -67,6 +67,7 @@ static uint32_t get_unix_time(){
 }
 
 static void set_alarm1(uint32_t alarm_time){
+    debug_printf("set alarm to %d\r\n", alarm_time);
     g_alarm1_time = alarm_time;
     g_alarm1_primed = true;
 }
@@ -109,13 +110,9 @@ static void set_tx_tmr(uint16_t load_value){
     enable_tx_tmr(true);
 }
 
-void tx_encode_wspr_20m(uint8_t *packet_out, sensor_data_t *sensors);
+void tx_encode_wspr_20m(tx_state_t *tx_state, uint8_t *packet_out, sensor_data_t *sensors);
 
-void tx_encode_wspr_telem(uint8_t *packet_out, sensor_data_t *sensors);
-
-void tx_encode_js8_part1(uint8_t *packet_out, sensor_data_t *sensors);
-
-void tx_encode_js8_part2(uint8_t *packet_out, sensor_data_t *sensors);
+void tx_encode_wspr_telem(tx_state_t *tx_state, uint8_t *packet_out, sensor_data_t *sensors);
 
 void init_fsk_packet(fsk_packet_t *fsk_packet);
 

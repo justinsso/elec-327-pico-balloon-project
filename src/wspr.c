@@ -354,7 +354,7 @@ void telemetry_msg_encode(char * msg_call, char * msg_loc, int8_t *msg_dbm,
 	uint16_t num_gridsquare = constrain((tolower(gridsquare[4])-'a')*24+(tolower(gridsquare[5])-'a'), 0, 576);
 	uint16_t num_altitude = map(altitude, 0, 21340, 0, 1067);
 	uint8_t num_temperature = map(temperature, -50, 39, 0, 89);
-	uint8_t num_battery = map(battery_mv, 1800, 5000, 0, 39);
+	uint8_t num_battery = map(battery_mv, 2700, 5000, 0, 39);
 	uint8_t num_speed = map(speed, 0, 82, 0, 41);
 	uint8_t num_gps_valid = gps_valid ? 1:0;
 	uint8_t num_gps_sat = gps_sat ? 1:0;
