@@ -34,21 +34,9 @@ void power_sm_execute(pwr_state_t *pwr_state, uint16_t sol_mv, uint16_t cap_mv, 
     int32_t mas = SUPERCAP_FARADS * ((int32_t)cap_mv - MIN_TX_MV) - MIN_CAPACITY;
     pwr_state->mas_remaining = (mas > 0) ? (uint32_t)mas : 0;
 
-    //TODO: should boost mode turn off vmcu sensing or should that always be turned off
-    //should a power state change reset the transmission timer? (probably doesn't matter much for long term usage though)
+
     //passive charging is determined by whenever the solar voltage exceeds the capacitor voltage
-    //boosting is activated when the solar voltage passes is mppt voltage (and is higher than the capacitor voltage) plus a margin and is below a certain other margin
-    //boosting mode turns off normal power mode determination and turns on faster ADC sampling (at 1024Hz or less)
-    //instead of running the profile switch logic power_sm_execute runs the mppt control loop
-    //boost pwm starts at a low duty cycle and runs the control loop to drive the solar voltage down to the point
-    //where Vmpp is reached. It then aims to keep it at regulation until a upper boost threshold is reached
-    //boost mode doesn't turn on again until it reches below a certain voltage
-    // pwr_state->charging = (sol_mv>cap_mv);
-    // pwr_state->boosting = (pwr_state->charging && sol_mv>BOOST_VOLTAGE_THRESHOLD);
-    
-    //right now, we won't decide whether we're in the charging stage. Instead charging will be done passively
     //determine power state using voltage
-    //maybe go through the whole tree if the voltage starts low?
     enum pwr_mode curr_mode = pwr_state->pwr_profile->profile;
     enum pwr_mode candidate = curr_mode;
     switch (curr_mode){
@@ -74,9 +62,6 @@ void power_sm_execute(pwr_state_t *pwr_state, uint16_t sol_mv, uint16_t cap_mv, 
         change_profile(pwr_state, pwr_state->prof_candidate);
         set_pwr_profile(pwr_state);
     }
-
-    //in future, determine if charging
-    //charging will override all other profles but this may change to make the system more flexible
 }
 
 void set_sleep_mode(enum sleep_mode sleep_profile){
@@ -113,7 +98,7 @@ void set_rtc_period(enum rtc_period period){
 }
 
 void set_pwr_profile(pwr_state_t *pwr_state){
-    if (pwr_state->pwr_profile_override) return; //should this function return anything?
+    if (pwr_state->pwr_profile_override) return; 
     
     enum sleep_mode sleep_profile = pwr_state->pwr_profile->default_sleep;
     set_sleep_mode(sleep_profile);
@@ -127,8 +112,7 @@ bool power_policy_tx(pwr_state_t *pwr_state, fsk_packet_t *packet, tx_state_t *t
     #ifdef ALWAYS_TX
     return pwr_state->pwr_profile->enable_transmission;
     #endif
-    //right now this is very simple. There could be more complexity in the future or maybe not
-    //currently just follows a greedy algorithm
+    // follows a greedy algorithm
     int tx_mAs = packet->tx_time_sec * TX_MA + TX_IDLE_MA;
     debug_printf("[pwr] Estimated Tx mAs: %d\r\n", tx_mAs);
     debug_printf("[pwr] Estimated supercap mAs: %d\r\n", pwr_state->mas_remaining);

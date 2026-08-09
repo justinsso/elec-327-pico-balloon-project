@@ -1,18 +1,6 @@
 #include "tx_state_machine.h"
 #include "i2cutil.h"
-// typedef struct {
-//     uint16_t fsk_n; //number of unique symbols
-//     float fsk_dev;
-//     pll_setting_t *freq_settings;
-//     uint16_t tone_change_tmr_reload;
-//     uint16_t frame_interval_sec; 
-//     uint32_t base_freq;
-//     uint16_t packet_n; //number of symbols in a transmission
-//     uint8_t *packet; //stores symbols to send
-//     void (*encode_method)(uint8_t*, sensor_data_t); //function pointer to an encode method that encodes the symbols into the pointer passed to it and pulls from sensor data struct
-//     bool enabled;
-//     uint16_t symbols_sent;
-// } fsk_packet_t;
+
 
 void tx_encode_wspr_20m(tx_state_t *tx_state, uint8_t *packet_out, sensor_data_t *sensors){
     //maybe put in gridsquare as a field of sensors
@@ -35,15 +23,6 @@ void tx_encode_wspr_telem(tx_state_t *tx_state, uint8_t *packet_out, sensor_data
                         fix->speed_knots, (fix->fix_quality>=1), (fix->satellites_tracked>=4));
     wspr_encode(msg_call, msg_loc, msg_dbm, packet_out);
 }
-
-
-// void tx_encode_js8(tx_state_t *tx_state, uint8_t *packet_out, sensor_data_t *sensors){
-//     //since JS8 encoding can generate multiple frames, we will need to modify the tx state
-//     //this likely will take some re-architecturing
-
-//     //whenever this is called for the first time, miniJS8_buildFrames is called to construct the frames from text
-//     return;
-// }
 
 void init_fsk_packet(fsk_packet_t *fsk_packet){
     for (int i = 0; i<fsk_packet->fsk_n; i++){

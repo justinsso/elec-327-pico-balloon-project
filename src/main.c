@@ -27,30 +27,6 @@
 //Sensors
 #include "bme280.h"
 
-/* ---------------- To-do list ---------------------------------- */
-
-//Add PCAS initialization to GPS module: https://github.com/micked99/ICT-Wspr-complete-setup/blob/main/ICT_WSPR/ICT_WSPR.ino
-//do GPS reset while still allowing warm start: https://github.com/dmalnati/picoinf_versioned/blob/main/src/GPS/GPS.h#L2274 https://docs.datagnss.com/rtk-board/files/T-5-1908-001-GNSS_Protocol_Specification-V2.3.pdf
-
-//Test high altitude capabilities - test to 150,000m https://github.com/okiedocus/gui_sdr_gps_sim
-//Add RTC interrupt period adjustment for lower power
-//get boost converter working - this is not part of the MVP
-//debug telemetry encode
-//possibly add frequency randomization
-//maybe add JS8 capability
-
-//possible revised structure that would allow for differently spaced transmit packet groups
-//every second, if there is no transmission or preparation in progress, check if the current time is TOTAL_PREP_TIME away from a valid transmission window
-//if so, turn on the preparation flag and start reading sensors
-//check if the elapsed time since the last GPS measurement has expired, and if so, take GPS reading again
-//if GPS times out, go back to wait state
-//if it hasn't, read sensors
-//wait for transmission window
-//start transmitting when window reached
-
-//maybe it would be worth it to create an alarm system that creates named (using enums) alarms to avoid confusion
-//however, this requires extra complexity
-
 /* ---------------- Configuration ---------------------------------- */
 
 
@@ -102,38 +78,6 @@ fsk_packet_t wspr_telem = {
     .encode_method = &tx_encode_wspr_telem,
     .enabled = true
 };
-
-// pll_setting_t js8_part1_set[8];
-// uint8_t js8_part1_packet[JS8_SYMBOL_COUNT];
-// fsk_packet_t js8_part1 = {
-//     .fsk_dev = 1.4648, //figure this out
-//     .fsk_n = 8,
-//     .frame_interval_sec = 30,
-//     .base_freq = 14095600,
-//     .freq_settings = js8_part1_set,
-//     .packet = js8_part1_packet,
-//     .packet_n = WSPR_SYMBOL_COUNT,
-//     .tone_change_tmr_reload = 22356, //figure this out
-//     .encode_method = &tx_encode_js8_part1,
-//     .symbols_sent = 0,
-//     .enabled = true,
-// };
-
-// pll_setting_t js8_part2_set[8];
-// uint8_t js8_part2_packet[JS8_SYMBOL_COUNT];
-// fsk_packet_t js8_part2 = {
-//     .fsk_dev = 1.4648, //figure this out
-//     .fsk_n = 8,
-//     .frame_interval_sec = 30,
-//     .base_freq = 14095600,
-//     .freq_settings = js8_part2_set,
-//     .packet = js8_part2_packet,
-//     .packet_n = WSPR_SYMBOL_COUNT,
-//     .tone_change_tmr_reload = 22356, //figure this out
-//     .encode_method = &tx_encode_js8_part2,
-//     .symbols_sent = 0,
-//     .enabled = true,
-// };
 
 #define NUM_PACKETS 2
 
@@ -212,7 +156,7 @@ static volatile uint16_t g_cap_mv = 0;
 static volatile uint16_t g_vmcu_mv = 0;
 
 //time
-volatile uint32_t g_rtc_ticks_per_second = 1024; //could be modified when changing to a low power mode (not implemented yet)
+volatile uint32_t g_rtc_ticks_per_second = 1024; 
 volatile uint32_t g_rtc_tick_ctr = 0;
 volatile uint32_t g_unix_time = 0; //stores time in seconds since unix epoch
 // There is also an RTC onboard, but since it does not allow alarms with second precision, we either need to keep a counter or query the RTC each wakeup
@@ -235,7 +179,7 @@ bool gps_has_rmc = false;
 void adc_start_mon(){
     DL_GPIO_clearPins(GPIOA, GPIO_CAP_MON_EN_PIN); //enable monitor mosfet
     //delay_cycles(320); //10 microseconds
-    DL_ADC12_enableConversions(ADC12_1_INST); //enable conversions - I think this is necessary
+    DL_ADC12_enableConversions(ADC12_1_INST); //enable conversions 
     DL_ADC12_startConversion(ADC12_1_INST); //trigger ADC to start conversion
 }
 
@@ -344,7 +288,6 @@ void init_gps(){
 void disable_gps(){
     //maybe there's a way to more gracefully turn off the GPS
     //but for now, we'll just cut power
-    //TODO: look at how traquito does this
     DL_GPIO_setPins(GPIOA, GPIO_GPS_PWR_EN_PIN);
     DL_GPIO_clearPins(GPIOA, GPIO_GPS_RST_PIN);
     pwr_state.pwr_profile_override = false;
@@ -487,10 +430,8 @@ int main(void) {
             case SYS_WAIT:{ //default state while waiting between transmissions
                 if (alarm1_triggered()){
                     if (power_ok(&pwr_state)){
-                        //TODO: implement power state policy stuff - needs to go back to sleep and set alarm for later if power is too low
                         state_transition(SYS_GET_FIX);
                         //now we need to wait for GPS to get time and location
-                        //maybe GPS UART is usually diabled and we will enable it here - for testing, leave that out until later
                         debug_puts("[diag] enabling GPS\n");
                         enable_gps();
                         led_state.mode = LED_ON;
@@ -502,8 +443,6 @@ int main(void) {
                 break;
             }
             case SYS_GET_FIX:{ //get a fix from GPS
-                //NOTE: possible problem: beyond entering the transmit cycle, there are no gates behind power_ok. 
-                //Doing that would likeley be safer, but would incur extra complexity. The OK power states should be defined to have enough power to support running the GPS module for GPS_TIMEOUT
                 #ifdef GPS_OVERRIDE_FIX
                     debug_puts("[diag] GPS overridden\n");
                     gps_has_gga = true;
@@ -538,8 +477,6 @@ int main(void) {
 
                     disable_gps();
                     //currently, reset state to SYS_WAIT and set alarm for next interval
-
-                    //or should this find the next transmission window and set alarm for then?
                     set_alarm1(g_unix_time + pwr_state.pwr_profile->transmit_interval - GPS_TIMEOUT);
                 }
                 break;
@@ -584,7 +521,7 @@ int main(void) {
                     } else {
                         debug_puts("BME280 read failed :(\n");
                         state_transition(SYS_WAIT);
-                        set_alarm1(g_unix_time+1); //probably figure out better policy, but this is an unlikely scenario, we just need to exit
+                        set_alarm1(g_unix_time+1); // this is an unlikely scenario, we just need to exit
                     }
                 }
                 break;
@@ -599,7 +536,6 @@ int main(void) {
                     sensors.main_mv = g_cap_mv;
                     sensors.vmcu_mv = g_vmcu_mv;
                     //read from BME280
-                    //TODO: add error checking for sensors
                     
                     bme280ReadValues(&sensors.temperature, &sensors.pressure, &sensors.humidity);
 
@@ -695,7 +631,7 @@ void ADC12_1_INST_IRQHandler(void){
             g_cap_mv = (cap_raw * K_CAP)>>10;
             //g_vmcu_mv = (vmcu_raw * K_VMCU)>>10;
             DL_GPIO_setPins(GPIOA, GPIO_CAP_MON_EN_PIN); //disable monitor mosfet
-            DL_ADC12_disableConversions(ADC12_1_INST); //disable ADC to save power??
+            DL_ADC12_disableConversions(ADC12_1_INST); //disable ADC to save power
             break;
         }
         default:
