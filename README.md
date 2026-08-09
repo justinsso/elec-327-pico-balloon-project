@@ -6,6 +6,8 @@
 - 'hardware' contains the Kicad files. 
 - 'docs' is the website code.
 
+Note: project was built with CCS 20.4.1. 
+
 ## Project Summary
 A lightweight, solar-powered HF picoballoon tracker built from scratch for ELEC 327
 (Digital Systems Laboratory) at Rice University, Spring 2026. The board is designed
