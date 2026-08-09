@@ -14,7 +14,7 @@ reports it to public databases like [WSPRnet](https://www.wsprnet.org).
 
 | Name              | GitHub |
 | ----------------- | ------ |
-| Ankit Burudgunte  | [@b0nkit](https://github.com/b0nkit) |
+| Ankit Burudgunte  | [@ankit-buru](https://github.com/ankit-buru) |
 | Luke Ritter       | [@yspacedev](https://github.com/yspacedev) |
 | Justin So         | [@justinsso](https://github.com/justinsso) |
 
