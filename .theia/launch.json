@@ -2,12 +2,12 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "si5351_I2C_CCS",
+            "name": "src",
             "type": "ccs-debug",
             "request": "launch",
             "projectInfo": {
-                "name": "si5351_I2C_CCS",
-                "resourceId": "/si5351_I2C_CCS"
+                "name": "src",
+                "resourceId": "/src"
             },
             "connections": [
                 {
@@ -27,22 +27,7 @@
             "name": "MSPM0G3507.ccxml",
             "type": "ccs-debug",
             "request": "launch",
-            "targetConfig": "${workspaceFolder}\\i2c_controller_rw_multibyte_fifo_interrupts\\targetConfigs\\MSPM0G3507.ccxml"
-        },
-        {
-            "name": "MSPM0G3507.ccxml (1)",
-            "type": "ccs-debug",
-            "request": "launch",
-            "targetConfig": "${workspaceFolder}\\si5351_I2C_CCS\\targetConfigs\\MSPM0G3507.ccxml"
-        },
-        {
-            "name": "adc12_single_conversion_vref_internal",
-            "type": "ccs-debug",
-            "request": "launch",
-            "projectInfo": {
-                "name": "adc12_single_conversion_vref_internal",
-                "resourceId": "/adc12_single_conversion_vref_internal"
-            }
+            "targetConfig": "${workspaceFolder}\\src\\targetConfigs\\MSPM0G3507.ccxml"
         }
     ]
 }
