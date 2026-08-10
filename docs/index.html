@@ -6,6 +6,15 @@
   <title>FemtoTrak</title>
   <meta name="description" content="A lightweight, solar-powered picoballoon tracker built from scratch for ELEC 327 at Rice University." />
 
+  <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']]
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
   <style>
     /* -----------------------------------------------------------------
        Design tokens
@@ -166,26 +175,6 @@
       text-align: center;
       font-weight: 500;
     }
-    .placeholder {
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      min-height: 220px;
-      background:
-        repeating-linear-gradient(
-          45deg,
-          #fafafa, #fafafa 12px,
-          #f0f0f0 12px, #f0f0f0 24px
-        );
-      color: var(--color-faint);
-      font-family: var(--font-mono); font-size: 0.85rem;
-      text-align: center; padding: 1.5rem;
-    }
-    .placeholder-label {
-      display: inline-block; padding: 0.3em 0.7em;
-      background: var(--color-surface); border: 1px solid var(--color-border-strong);
-      border-radius: 4px; color: var(--color-muted);
-      margin-bottom: 0.5em; font-weight: 500;
-    }
 
     /* -----------------------------------------------------------------
        Two-column section
@@ -234,7 +223,11 @@
       <p class="hero-tagline">
         A lightweight, solar-powered picoballoon tracker built from scratch for ELEC 327 (Digital Systems Laboratory) at Rice University, Spring 2026. We called it the FemtoTrak because if Picoballoons are good, anything Femto must be better. The board is designed to transmit position and telemetry over WSPR on the 20m and 10m amateur bands — where a global network of receivers logs the signal and reports it to public databases like WSPRnet.
       </p>
-
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://github.com/justinsso/elec-327-pico-balloon-project">
+          View on GitHub &rarr;
+        </a>
+      </div>
       <p class="small muted" style="margin-top: 1.5rem;">
         Team:
         Ankit Burudgunte (<a href="https://github.com/ankit-buru">@ankit-buru</a>) &middot;
@@ -264,119 +257,93 @@
 
   <section id="documentation">
     <div class="container">
-      <h2>Documentation</h2>
+      <h2>Documentation (Report)</h2>
       <p class="small muted">
-        FemtoTrak: A Picoballoon Tracker [cite: 1] &middot; ELEC 327 Final Project Report [cite: 2] <br>
-        Luke Ritter, Ankit Burudgunte, and Justin So [cite: 3] &middot; August 10, 2026 [cite: 4]
+        This is the content of our report, which we have also uploaded as a PDF in the Github.  <br>
       </p>
+      
+      <p><strong>SLOC: 3,236 lines of C code/headers</strong> (run on elec-327-picoballoon-project/src).
+      
+      Excluding ports of open-source libraries (i2cutil.h, minmea.c/.h, printf.c/.h, queue.c/.h): <strong>1,726 lines of C code/headers.</strong><br></p>
+      <p><strong>New Module:</strong> RTC, explained in the Transmission section.</p>
 
       <h3>Overview</h3>
-      <p>Picoballoons are small, lightweight weather balloons with GPS radio trackers that transmit location and weather data to global amateur radio stations[cite: 8]. Our original proposal was for a solar- and supercapacitor-powered picoballoon tracker PCB which would transmit via two amateur radio protocols, JS8Call and WSPR, on the 10m and 20m bands[cite: 9]. We planned to transmit location, weather (pressure, temperature, humidity, sunlight levels), and status data (uptime and system power) at low power[cite: 10]. The goal was to build a flight-ready PCB and accessories (casing, antennas) to transmit from the ground, without an actual balloon launch[cite: 11]. Many design choices reflect planning for a future launch rather than immediate need[cite: 12].</p>
+      <p>Picoballoons are small, lightweight weather balloons with GPS radio trackers that transmit location and weather data to global amateur radio stations. Our original proposal was for a solar- and supercapacitor-powered picoballoon tracker PCB which would transmit via two amateur radio protocols, JS8Call and WSPR, on the 10m and 20m bands. We planned to transmit location, weather (pressure, temperature, humidity, sunlight levels), and status data (uptime and system power) at low power. The goal was to build a flight-ready PCB and accessories (casing, antennas) to transmit from the ground, without an actual balloon launch. Many design choices reflect planning for a future launch rather than immediate need.</p>
       
-      <p>Our final project is a solar- and supercapacitor-powered tracker PCB which transmits via WSPR on the 20m and 10m bands[cite: 13]. We left out JS8Call due to its greater complexity than expected. We transmit location, temperature, and transmission power[cite: 14]. We collect but do not transmit status data (by checking system power), pressure, and humidity data, since these require a complex protocol like JS8Call[cite: 15]. Sunlight data is not collected because the sensor required for it was out of stock at the time of ordering, and for a significant amount of time after[cite: 16]. However, the core functionality a custom, solar-powered tracker that sends location and weather data collected from sensors is still implemented and the code has a framework for future detailed telemetry[cite: 17].</p>
+      <p>Our final project is a solar- and supercapacitor-powered tracker PCB which transmits via WSPR on the 20m and 10m bands. We left out JS8Call due to its greater complexity than expected. We transmit location, temperature, and transmission power. We collect but do not transmit status data (by checking system power), pressure, and humidity data, since these require a complex protocol like JS8Call. Sunlight data is not collected because the sensor required for it was out of stock at the time of ordering, and for a significant amount of time after. However, the core functionality -- a custom, solar-powered tracker that sends location and weather data collected from sensors -- is still implemented and the code has a framework for future detailed telemetry.</p>
 
       <h3>Design Details</h3>
-      <p>The hardware design consisted of the PCB, solar panels, supercapacitors, wire antenna, and 3D-printed assembly[cite: 19]. The system can be explained in two functional blocks: first, the power and voltage management, and second, the transmission[cite: 20].</p>
+      <p>The hardware design consisted of the PCB, solar panels, supercapacitors, wire antenna, and 3D-printed assembly. The system can be explained in two functional blocks: first, the power and voltage management, and second, the transmission.</p>
 
       <h4>Hardware</h4>
-      <p>The solar panels in the 3D-printed assembly are shown in Figure 1. The PCB and supercapacitor are screwed into the housing on the back of the solar panels as shown in Figure 2. A short antenna for GPS signal reception extends to the right in this image[cite: 22]. The final setup, in Figure 3, shows the long wire antenna (for transmission)[cite: 23]. The assembly is hung up by the wire antenna[cite: 24].</p>
+      <p>The solar panels in the 3D-printed assembly are shown in Figure 1. The PCB and supercapacitor are screwed into the housing on the back of the solar panels as shown in Figure 2. A short antenna for GPS signal reception extends to the right in this image. The final setup, in Figure 3, shows the long wire antenna (for transmission). The assembly is hung up by the wire antenna.</p>
 
       <div class="two-col">
           <div class="figure">
-            <div class="placeholder">
-              <span class="placeholder-label">Insert image here</span>
-              Image: Assembly Solar Panels
-            </div>
+            <img src="imgs/solar_panels.JPG" alt="Assembly Solar Panels">
             <div class="figure-caption">Figure 1: Assembly Solar Panels</div>
           </div>
           <div class="figure">
-            <div class="placeholder">
-              <span class="placeholder-label">Insert image here</span>
-              Image: PCB & Supercap
-            </div>
+            <img src="imgs/pcb_supercap_panels.JPG" alt="PCB & Supercap">
             <div class="figure-caption">Figure 2: PCB & Supercap</div>
           </div>
       </div>
       
       <div class="figure">
-        <div class="placeholder">
-          <span class="placeholder-label">Insert image here</span>
-          Image: Wire Antenna View
-        </div>
+        <img src="imgs/wire_antenna.jpeg" alt="Wire Antenna View">
         <div class="figure-caption">Figure 3: Wire Antenna View</div>
       </div>
 
       <h4>Power Management</h4>
-      <p>We used an array of 6 solar panels (3x2) to charge a 5F supercapacitor passively through a diode, preventing discharge back to the panels if their voltage drops, for example, in darkness[cite: 29]. This circuitry, shown in Figure 4, includes a boost converter which is not used due to software complexity [cite: 30]; it was intended to charge the supercapacitor beyond the open circuit voltage of the solar panels[cite: 31]. Therefore, the NMOS (Q2) is off[cite: 32].</p>
+      <p>We used an array of 6 solar panels (3x2) to charge a 5F supercapacitor passively through a diode, preventing discharge back to the panels if their voltage drops, for example, in darkness. This circuitry, shown in Figure 4, includes a boost converter which is not used due to software complexity; it was intended to charge the supercapacitor beyond the open circuit voltage of the solar panels. Therefore, the NMOS (Q2) is off.</p>
 
       <div class="figure">
-        <div class="placeholder">
-          <span class="placeholder-label">Insert image here</span>
-          Image: Solar Panels and Supercap Schematic
-        </div>
+        <img src="imgs/solar_boost_supercap_schem.png" alt="Solar Panels and Supercap Schematic">
         <div class="figure-caption">Figure 4: Solar Panels and Supercap</div>
       </div>
 
-      <p>The solar and supercapacitor voltages are monitored with two 330 kΩ and 100 kΩ resistor dividers via ADC pins (CAP MON and SOL MON) as shown in Figure 5. A PMOS switch (Q3B), controlled by the CAP MON_EN active low GPIO, prevents supercap drain while the MCU sleeps[cite: 33, 35]. In the firmware, the MCU uses these ADC readings to calculate the power capacity and milliamp seconds of supercapacitor charge remaining[cite: 71].</p>
+      <p>The solar and supercapacitor voltages are monitored with two 330 kΩ and 100 kΩ resistor dividers via ADC pins (CAP_MON and SOL_MON) as shown in Figure 5. A PMOS switch (Q3B), controlled by the CAP_MON_EN active low GPIO, prevents supercap drain while the MCU sleeps. In the firmware, the MCU uses these ADC readings to calculate the power capacity and milliamp seconds of supercapacitor charge remaining.</p>
 
       <div class="figure">
-        <div class="placeholder">
-          <span class="placeholder-label">Insert image here</span>
-          Image: Voltage Monitoring Schematic
-        </div>
+        <img src="imgs/voltage_monitor_schematic.png" alt="Voltage Monitoring Schematic">
         <div class="figure-caption">Figure 5: Voltage Monitoring</div>
       </div>
 
-      <p>The supercapacitor voltage (equal to $V_{DD}$) sets the system to one of three power states: Normal (transmissions every 10 minutes), Save (transmits every 30 mins) and Critically Low (transmissions disabled)[cite: 72]. Each state is mapped to a power profile, which specifies the Real Time Clock (RTC) wake interval (1024 Hz for all currently), sleep mode, whether to read GPS data, and the transmission interval[cite: 73]. The RTC module will be explained in the Transmission section[cite: 74].</p>
+      <p>The supercapacitor voltage (equal to $V_{DD}$) sets the system to one of three power states: Normal (transmissions every 10 minutes), Save (transmits every 30 mins) and Critically Low (transmissions disabled). Each state is mapped to a power profile, which specifies the Real Time Clock (RTC) wake interval (1024 Hz for all currently), sleep mode, whether to read GPS data, and the transmission interval. The RTC module will be explained in the Transmission section.</p>
 
-      <p>The voltage regulation circuitry is shown in Figure 6. The raw $V_{DD}$ voltage is stabilized by a linear voltage regulator (Ul on the schematic) for a 3.3V rail to MCU-VDD[cite: 75]. Its Enable (EN) pin has an Under-Voltage Lockout (UVLO) resistor divider[cite: 76]. This is disabled by removing the 4.7 MΩ resistor since it prevented using the launchpad debugger [cite: 77]; the UVLO was designed for over 3.3V input while the debugger outputs exactly 3.3V to $V_{DD}$ The 1.8V regulator (U2, bottom), intended for low-power use when 3.3 solar voltage was not available, is turned off[cite: 78]. It was not useful when tested, so the PMOS switch (Q1B) is off and the diode (D1) is not used[cite: 79].</p>
+      <p>The voltage regulation circuitry is shown in Figure 6. The raw $V_{DD}$ voltage is stabilized by a linear voltage regulator (U1 on the schematic) for a 3.3V rail to MCU_VDD. Its Enable (EN) pin has an Under-Voltage Lockout (UVLO) resistor divider. This is disabled by removing the 4.7 MΩ resistor since it prevented using the launchpad debugger; the UVLO was designed for over 3.3V input while the debugger outputs exactly 3.3V to $V_{DD}$. The 1.8V regulator (U2, bottom), intended for low-power use when 3.3 solar voltage was not available, is turned off. It was not useful when tested, so the PMOS switch (Q1B) is off and the diode (D1) is not used.</p>
 
       <div class="figure">
-        <div class="placeholder">
-          <span class="placeholder-label">Insert image here</span>
-          Image: Voltage Regulation Schematic
-        </div>
+        <img src="imgs/voltage_regulation_schem.png" alt="Voltage Regulation Schematic">
         <div class="figure-caption">Figure 6: Voltage Regulation</div>
       </div>
 
-      <p>The MCU directly powers the BME280 atmospheric sensor via the SENS_VDD GPIO[cite: 80]. The transmitter (Si5351a) and GPS module (ATGM336H) are gated by PMOS switches controlled by the TX PWR EN and GPS_PWR_EN in the code[cite: 81]. The MCU calculates the estimated milliamp-seconds ($mAs$) required for transmission and compares it against the previously mentioned calculation of the supercapacitor's mAs[cite: 82]. It only enables the Si5351a and GPS module if there is enough charge to complete the transmission[cite: 83].</p>
+      <p>The MCU directly powers the BME280 atmospheric sensor via the SENS_VDD GPIO. The transmitter (Si5351a) and GPS module (ATGM336H) are gated by PMOS switches controlled by the TX_PWR_EN and GPS_PWR_EN in the code. The MCU calculates the estimated milliamp-seconds (mAs) required for transmission and compares it against the previously mentioned calculation of the supercapacitor's mAs. It only enables the Si5351a and GPS module if there is enough charge to complete the transmission.</p>
 
       <div class="figure">
-        <div class="placeholder">
-          <span class="placeholder-label">Insert image here</span>
-          Image: Sensors Schematic
-        </div>
+        <img src="imgs/sensors_schem.png" alt="Sensors Schematic">
         <div class="figure-caption">Figure 7: Sensors</div>
       </div>
 
       <h4>Transmission</h4>
-      <p>Upon first powerup, the MCU sets up all modules, protocols, power configurations, etc., and then sleeps in a wait state[cite: 114]. Generally, the MCU follows a cycle: sleep, wake often to check power, wake to prepare for transmission and/or set a transmission time, wake to transmit, and go back to sleep[cite: 115]. These high-level functions are handled by a transmission state machine, which is affected by the power state machine[cite: 116]. Interrupts from various modules set global flags or track time in the ISRs, and most logic is handled in the main loop[cite: 117].</p>
+      <p>Upon first powerup, the MCU sets up all modules, protocols, power configurations, etc., and then sleeps in STANDBY1 where it is woken up periodically by an RTC interrupt to keep time by incrementing a Unix time counter variable. Generally, the MCU follows a cycle: sleep, wake often to check power and keep time, wake to prepare for transmission and/or set a transmission time, wake to transmit, and go back to sleep. These high-level functions are handled by a transmission state machine, which is affected and gated by the power state machine. The power state machine sets the global power state and power profile, which is used to determine whether the system has enough energy to make a transmission. Interrupts from various modules set global flags or track time in the ISRs, and most logic is handled in the main loop.</p>
       
-      <p>The transmission chain begins if there is enough power to transmit[cite: 118]. The MCU then enables the GPS module and waits for data to arrive via UART as NMEA sentences, which are parsed to acquire the accurate time, location, altitude, and speed. Because the WSPR protocol must begin transmission on the 2nd second of an even UTC minute, the MCU calculates the next valid transmission window based on the power profile, sets a software alarm, and sleeps[cite: 119, 121].</p>
+      <p>The transmission chain begins if there is enough power to transmit. The MCU then enables the GPS module and waits for data to arrive via UART as NMEA sentences, which are parsed to acquire accurate time, location, altitude, and speed. Because the WSPR protocol must begin transmission at the beginning of an even UTC minute, the MCU calculates the next valid transmission window based on the current power profile's transmission interval, sets a software alarm, and sleeps.</p>
 
-      <p>We track time by incrementing a global time counter in the 1024 Hz RTC ISR[cite: 122]. The RTC module is meant for real time and calendar tracking and can set various alarms based on calculated real time, e.g. periodic interrupts at power-of-two intervals from 0.5 Hz to 4096 Hz[cite: 123, 124]. It allows software correction of drift caused by crystal offset error and temperature changes[cite: 125]. In our design, the RTC clock is sourced by an external 32.768 kHz crystal oscillator, which is more temperature- and drift-resistant than the internal crystal[cite: 126]. Two prescalers divide this source frequency down to the possible alarm frequencies[cite: 127].</p>
-
-      <p>Additionally, the watchdog timer module (WWDT0) resets the MCU if not serviced within 4 seconds, as a safety feature if the MCU is stuck in a loop[cite: 128].</p>
+      <p>We track time by incrementing a global time counter in the 1024 Hz RTC ISR. The RTC module can output interrupt signals at a fixed frequency derived from the external 32.768kHz LFXT crystal. Compared to a low-power timer like TIMG0 or TIMG8, the RTC module allows software correction of drift caused by crystal offset error and temperature changes which could be implemented in a future version of the project. Two prescalers divide the 32.768kHz source frequency down to the possible interrupt frequencies which range from 0.5Hz to 4096Hz. The 1024Hz interrupt is used for this project since the period is close to a millisecond and gives us a finer timestep than a second if it were needed in the program. Additionally, the watchdog timer module (WWDT0) resets the MCU if not serviced within 4 seconds, as a safety feature if the MCU is stuck in a loop or otherwise softlocked.</p>
       
-      <p>When the software alarm is reached, the MCU re-enables the GPS module to get accurate location, speed, and altitude; it then initializes the sensor (BME280), stores its data (via a bit-banged I2C implementation), and sets another software alarm to wake one second before the transmission window, and enter the transmission state[cite: 129, 130]. The transmission state enables the Si5351a, the signal generator IC, encodes the data into a packet, and re-checks if there is enough power (supercap mAs) to complete a transmission[cite: 131].</p>
+      <p>When a software alarm to prepare for an upcoming transmission is reached, the MCU re-enables the GPS module to get accurate location, speed, and altitude; it then initializes the sensor (BME280), stores its data (via a bit-banged I2C implementation), and sets another software alarm to wake one second before the transmission window, and enter the transmission state.</p>
       
-      <p>The messages we transmit send location (as a 6-character grid square), callsign, transmission power, speed, altitude, supercapacitor voltage, and temperature, since WSPR and the extended S-4 telemetry encoding we use are designed to send these data[cite: 132]. Then the frequency shifts (WSPR uses frequency-shift-keying) corresponding to this data are sent into the Si535la through the same bit-banged I2C bus[cite: 133]. Due to unknown bugs with the built-in I2C module, it was easier to bit-bang I2C based on an open-source implementation[cite: 134]. While this requires busy waiting and manually toggling GPIO pins for each byte, it is much simpler than an interrupt-based system and has negligible power and timing differences[cite: 135].</p>
+      <p>The transmission state enables the Si5351a, the signal generator IC, encodes the data into a packet, and re-checks if there is enough power (supercap mAs) to complete a transmission. The messages we transmit send location (as a 6-character grid square), callsign, transmission power, speed, altitude, supercapacitor voltage, and temperature, since WSPR and the extended S-4 telemetry encoding we use are designed to send these data. Then the frequency shifts (WSPR uses frequency-shift-keying) corresponding to this data are sent into the Si5351a through the same bit-banged I2C bus. Due to unknown bugs with the built-in I2C module, it was easier to bit-bang I2C based on an open-source implementation. While this requires busy waiting and manually toggling GPIO pins for each byte, it is much simpler than an interrupt-based system and has negligible power and timing differences. A 24 MHz temperature-compensated clock source is connected to the Si5351a, which generates accurate frequencies in the cold of the stratosphere. WSPR changes the frequency transmitted every 680 ms, so the MCU is woken by a TIMG0 interrupt to change the frequency periodically. Once transmission is complete, TIMG0 stops counting, the I2C devices are turned off, and the system returns to sleep, waiting for another transmission window.</p>
       
-      <p>A 24 MHz temperature-compensated clock source is connected to the Si5351a, which generates accurate frequencies in the cold of the stratosphere[cite: 136]. WSPR changes the frequency transmitted every 680 ms, so the MCU is woken by a TIMGO interrupt to change the frequency periodically[cite: 137]. Once transmission is complete, TIMGO stops counting, the I2C devices are turned off, and the system returns to sleep, waiting for another transmission window[cite: 138].</p>
-      
-      <p>We are able to view the sum of our transmissions over time on websites for WSPR tracking[cite: 139]. The receiver station reached by each transmission depends on atmospheric conditions[cite: 140]. Even when the tracker is stationary on the ground, it has reached all over the US and even as far as Canada[cite: 141]. Some of our transmissions are shown on the tracking website wspr.rocks in Figure 8[cite: 142].</p>
+      <p>We are able to view the sum of our transmissions over time on websites for WSPR tracking. The receiver station reached by each transmission depends on atmospheric conditions. Even when the tracker is stationary on the ground, it has reached all over the US and even as far as Canada. Some of our transmissions are shown on the tracking website wspr.rocks in Figure 8.</p>
 
       <div class="figure">
-        <div class="placeholder">
-          <span class="placeholder-label">Insert image here</span>
-          Image: WSPR.rocks Map
-        </div>
+        <img src="imgs/successful_transmission.png" alt="WSPR.rocks Map">
         <div class="figure-caption">Figure 8: Successful Transmission on wspr.rocks</div>
       </div>
 
-      <p>In future iterations of this project, we would entirely remove the 1.8V regulator and its circuitry since the 3.3V LDO has a low dropout even when its input voltage is below the threshold to output 3.3V[cite: 146]. Additionally, the MCU's I2C pins conflict with the bootstrap loader pin, creating issues with restarting from power cycle; since we bit-bang I2C, we can use any pins in the future[cite: 147, 148]. Extra diodes can be added to avoid disconnecting the supercap while using the launchpad debug header[cite: 149]. Finally, we would add JS8 and possibly FT9 telemetry protocols[cite: 150].</p>
-      
-      <p>SLOC: 3,236 lines of C code/headers (run on elec-327-picoballoon-project/src). Excluding ports of open-source libraries (i2cutil.h, minmea.c/.h, printf.c/.h. queue.c/.h): 1,726 lines of C code/headers[cite: 5].</p>
+      <p>In future iterations of this project, we would entirely remove the 1.8V regulator and its circuitry since the 3.3V LDO has a low dropout even when its input voltage is below the threshold to output 3.3V. Additionally, the MCU's I2C pins conflict with the bootstrap loader pin, creating issues with restarting from power cycle; since we bit-bang I2C, we can use any pins in the future. Extra diodes can be added to avoid disconnecting the supercap while using the launchpad debug header. Finally, we would add JS8 and possibly FT9 telemetry protocols.</p>
     </div>
   </section>
 
