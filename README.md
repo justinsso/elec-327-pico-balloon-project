@@ -2,7 +2,7 @@
 > **Project website:** —
 > `https://justinsso.github.io/elec-327-pico-balloon-project/`
 ## Directory Guide
-- 'src' is the CCS project containing all the code flashed onto the PCB.
+- 'src' is the CCS project containing all the code flashed onto the PCB. If cloning to work in CCS, clone the whole repo - 'src' doesn't have its own .theia file.
 - 'hardware' contains the Kicad files. 
 - 'docs' is the website code.
 
