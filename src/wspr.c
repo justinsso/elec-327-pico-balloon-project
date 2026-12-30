@@ -366,9 +366,11 @@ void telemetry_msg_encode(char * msg_call, char * msg_loc, int8_t *msg_dbm,
 										   40 * num_temperature)));
 	
 	//split apart into mixed-base
-
-	if (channel>9){
+	if (channel>=20){
 		msg_call[0] = 'Q';
+		msg_call[2] = '0' + (channel-20);
+	} else if (channel>=10){
+		msg_call[0] = '1';
 		msg_call[2] = '0' + (channel-10);
 	} else {
 		msg_call[0] = '0';

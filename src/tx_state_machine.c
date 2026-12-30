@@ -30,7 +30,7 @@ void tx_encode_wspr_telem(tx_state_t *tx_state, uint8_t *packet_out, sensor_data
     char gridsquare[7];
     gps_fix_t *fix = sensors->gps_fix;
     gps_grid_square(fix->latitude_deg, fix->longitude_deg, gridsquare);
-    telemetry_msg_encode(msg_call, msg_loc, &msg_dbm, 1, gridsquare,
+    telemetry_msg_encode(msg_call, msg_loc, &msg_dbm, 28, gridsquare,
                         fix->altitude_m, (sensors->temperature/100), sensors->main_mv,
                         fix->speed_knots, (fix->fix_quality>=1), (fix->satellites_tracked>=4));
     wspr_encode(msg_call, msg_loc, msg_dbm, packet_out);
