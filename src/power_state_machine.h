@@ -41,7 +41,7 @@ typedef struct power_profile_s {
     uint32_t mon_interval;
     enum sleep_mode default_sleep; //default since this can be raised (but not lowered) when doing tasks like reading GPS
     bool enable_transmission;
-    uint32_t transmit_interval; //could add a fast group and a slow group, but that's a feature for later
+    uint32_t transmit_interval; 
 } power_profile_t;
 
 extern power_profile_t power_profiles[];
@@ -52,17 +52,15 @@ typedef struct pwr_state_s {
     bool boosting;
     enum pwr_mode prof_candidate;
     uint16_t candidate_ctr; //counts consecutve times a candidate has been chosen
-    //power profile stuff
+    //power profile 
     power_profile_t *pwr_profile;
     bool pwr_profile_override; //whether power profile needs to be something other than the ideal profile as determined by the state machine
 } pwr_state_t;
 
-//main process reads adc variables and determines power state as well as whether it's in boost mode
+//main process reads adc variables and determines power state 
 //determine operation status (PWR_OK or PWR_LOW) based on VMCU, mAs (miliamp-seconds) remaining based on current supercap voltage, net current
 //determine general power mode
 void power_sm_execute(pwr_state_t *pwr_state, uint16_t sol_mv, uint16_t cap_mv, uint16_t vmcu_mv);
-
-//void mppt_boost_run()
 
 //power policy processor for transmission determines which packets should be enabled based on power level
 bool power_policy_tx(pwr_state_t *pwr_state, fsk_packet_t *packet, tx_state_t *tx_state);
@@ -73,11 +71,6 @@ bool power_ok(pwr_state_t *pwr_state);
 
 void set_pwr_profile(pwr_state_t *pwr_state);
 
-//add some helper functions for controlling PWM and changing sleep mode to use faster clocks
-//these will likely be complex to implement since enabling requires changing the ADC to trigger on the edge of a timer
-//probably also change to not read VMCU
-//both channels take 10us to sample (combined) and 15us to convert (combined)
-//probably only want to convert on some cycles since the frequency will likely be high
 static void mppt_pwm_enable(bool enabled){
     return;
 }

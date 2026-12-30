@@ -7,7 +7,6 @@
 #include "i2cutil.h"
 
 #define ADDR 0x60
-// !!!!!!!!!!!!!! CHECK IF NECESSARY
 #define TX_OUTPUT_PIN_1 0 // Used for WSPR/JS8 radio functions
 #define TX_OUTPUT_PIN_2 1
 
